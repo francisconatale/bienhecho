@@ -244,7 +244,7 @@ export function TrabajoDetail({
         navigator.canShare?.({ files: [file] })
       ) {
         try {
-          await navigator.share({ title: job.titulo, text, files: [file] });
+          await navigator.share({ files: [file] });
           return;
         } catch (err) {
           if (err instanceof Error && err.name === "AbortError") return;
