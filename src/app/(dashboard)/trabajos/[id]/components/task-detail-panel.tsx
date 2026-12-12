@@ -3,9 +3,8 @@
 import React, { useState, useRef } from "react";
 import { ChevronLeft, Pencil, Check, CalendarDays, ClipboardList, Flame, Loader2, Trash2 } from "lucide-react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { jobsService_getById } from "@/actions/jobs.actions";
-import { tasksService_getByJobId, tasksService_update, tasksService_delete } from "@/actions/tasks.actions";
-import { visitsService_getAll, visitsService_getVisitaTareas } from "@/actions/visits.actions";
+import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
+import { tasksService_getByJobId, tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 import { MobilePageHeader } from "@/components/ui/mobile-page-header";
@@ -24,10 +23,7 @@ interface TaskDetailPanelProps {
 export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: TaskDetailPanelProps) {
   const { data: job, isLoading: isJobsLoading } = useQuery({ queryKey: ["jobs", jobId], queryFn: () => jobsService_getById(jobId) });
   const { data: tasks = [], isLoading: isTasksLoading } = useQuery({ queryKey: ["tasks", jobId], queryFn: () => tasksService_getByJobId(jobId) });
-  const { data: visits = [], isLoading: isVisitsLoading } = useQuery({ queryKey: ["visits"], queryFn: visitsService_getAll });
-  const { data: visitaTareas = [], isLoading: isVisitaTareasLoading } = useQuery({ queryKey: ["visitTasks"], queryFn: visitsService_getVisitaTareas });
-
-  const isLoading = isJobsLoading || isTasksLoading || isVisitsLoading || isVisitaTareasLoading;
+  const isLoading = isJobsLoading || isTasksLoading;
 
   const queryClient = useQueryClient();
   const updateTaskMutation = useMutation({
@@ -72,7 +68,6 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
   };
 
   const isTogglingComplete = updateTaskMutation.isPending && updateTaskMutation.variables?.data?.completada !== undefined;
-  const isTogglingPriority = updateTaskMutation.isPending && updateTaskMutation.variables?.data?.prioridad !== undefined;
 
   const task = tasks.find((t) => t.id === taskId);
 
@@ -86,15 +81,6 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
   const cant = Number(cantidad) || 1;
   const pUnit = precioUnitario !== "" ? Number(precioUnitario) : null;
   const precioCalculado = pUnit !== null ? cant * pUnit : null;
-
-  const taskProgresses = visitaTareas
-    .filter((vt) => vt.tarea_id === taskId)
-    .map((vt) => ({
-      ...vt,
-      visita: visits.find((v) => v.id === vt.visita_id),
-    }))
-    .filter((vt) => vt.visita !== undefined)
-    .sort((a, b) => new Date(b.visita!.fecha).getTime() - new Date(a.visita!.fecha).getTime());
 
   const hasChanges =
     descripcion !== (task?.descripcion ?? "") ||
@@ -242,54 +228,6 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
               </div>
             </button>
 
-            <button
-              onClick={() => {
-                if (isEditing || isTogglingPriority) return;
-                const next = task.prioridad === "alta" ? "baja" : task.prioridad === "media" ? "alta" : "media";
-                updateTaskMutation.mutateAsync({ id: task.id, data: { prioridad: next }});
-              }}
-              disabled={isTogglingPriority}
-              className={cn(
-                "relative overflow-hidden p-4 md:p-5 rounded-xl text-left transition-[background-color,border-color,box-shadow] duration-300 flex flex-col gap-2 group select-none",
-                task.prioridad === "alta"
-                  ? "bg-orange-500/10 hover:bg-orange-500/15 border border-orange-500/20 shadow-inner"
-                  : task.prioridad === "media"
-                  ? "bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/20 shadow-inner"
-                  : "bg-surface/40 dark:bg-surface/10 hover:bg-surface/60 border border-white/20 dark:border-white/5 shadow-[0_4px_16px_rgba(0,0,0,0.02)] hover:shadow-lg",
-                isTogglingPriority && "opacity-70 cursor-wait"
-              )}
-            >
-              <span className={cn(
-                "relative z-10 text-[11px] font-bold transition-colors duration-300",
-                task.prioridad === "alta" ? "text-orange-500/70" : task.prioridad === "media" ? "text-amber-500/70" : "text-on-surface-variant/50"
-              )}>
-                Prioridad
-              </span>
-              <div className="relative z-10 flex items-center gap-3 mt-1">
-                <div
-                  className={cn(
-                    "w-7 h-7 rounded-[10px] border-[2.5px] flex items-center justify-center shrink-0 transition-all duration-300 group-active:scale-75",
-                    task.prioridad === "alta"
-                      ? "bg-orange-500 border-orange-500 shadow-[0_0_16px_rgba(249,115,22,0.4)]"
-                      : task.prioridad === "media"
-                      ? "bg-amber-500 border-amber-500 shadow-[0_0_16px_rgba(245,158,11,0.4)]"
-                      : "border-outline-variant/30 group-hover:border-orange-500/50 bg-surface/50 text-on-surface-variant/30 group-hover:text-orange-500/50"
-                  )}
-                >
-                  {isTogglingPriority
-                    ? <Loader2 className={cn("w-4 h-4 animate-spin", task.prioridad ? "text-white" : "text-orange-500/50")} strokeWidth={3} />
-                    : <Flame className={cn("w-4 h-4", task.prioridad === "alta" || task.prioridad === "media" ? "text-white" : "fill-current")} strokeWidth={task.prioridad === "alta" ? 3 : 2} />
-                  }
-                </div>
-                <span className={cn(
-                  "text-sm md:text-xl font-bold tracking-tight transition-colors duration-300 capitalize",
-                  task.prioridad === "alta" ? "text-orange-500" : task.prioridad === "media" ? "text-amber-500" : "text-on-surface group-hover:text-orange-500"
-                )}>
-                  {task.prioridad || "Baja"}
-                </span>
-              </div>
-            </button>
-
             <div className="relative overflow-hidden p-4 md:p-5 rounded-xl bg-surface dark:bg-surface/10 border border-white/20 dark:border-white/5 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex flex-col gap-2">
               <span className={cn(
                 "relative z-10 text-[11px] font-bold",
@@ -347,35 +285,6 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
             </div>
           </div>
         </div>
-
-        {taskProgresses.length > 0 && (
-          <div className="relative bg-surface/80 rounded-xl p-6 border border-white/20 dark:border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] space-y-5 transition-shadow duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.1)]">
-            <div className="relative z-10 flex items-center justify-between">
-              <h3 className="text-xs font-bold text-on-surface-variant/50">
-                Historial de Avance
-              </h3>
-              <ClipboardList className="w-4 h-4 text-on-surface-variant/40" strokeWidth={2.5} />
-            </div>
-            <div className="relative z-10 space-y-3 cursor-default select-none">
-              {taskProgresses.map((progress, idx) => (
-                <div
-                  key={`${progress.visita_id}-${idx}`}
-                  className="group flex flex-col gap-2 p-4 bg-surface dark:bg-surface/20 rounded-xl border border-white/10 dark:border-white/5 transition-colors duration-300 hover:bg-surface/60"
-                >
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-on-surface-variant/50">
-                    <CalendarDays className="w-3 h-3" />
-                    {new Date(progress.visita!.fecha).toLocaleDateString('es-AR', {
-                      weekday: 'long', day: 'numeric', month: 'short'
-                    })}
-                  </div>
-                  <p className="text-sm font-semibold text-on-surface leading-snug">
-                    {progress.nota_progreso || "Sin nota específica registrada en esta visita."}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         <div className="relative bg-surface/80 rounded-xl p-6 border border-white/20 dark:border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] space-y-6 transition-shadow duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.1)]">
 

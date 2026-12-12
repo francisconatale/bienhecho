@@ -533,22 +533,6 @@ CREATE TABLE public.cobros (
 ALTER TABLE public.cobros OWNER TO postgres;
 
 --
--- Name: conversations; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.conversations (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    status text DEFAULT 'IN_PROGRESS'::text NOT NULL,
-    user_id uuid NOT NULL,
-    cliente_id uuid,
-    trabajo_id uuid
-);
-
-
-ALTER TABLE public.conversations OWNER TO postgres;
-
---
 -- Name: materiales; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -566,23 +550,6 @@ CREATE TABLE public.materiales (
 
 
 ALTER TABLE public.materiales OWNER TO postgres;
-
---
--- Name: pending_steps; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.pending_steps (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    conversation_id uuid NOT NULL,
-    task_id uuid NOT NULL,
-    step_type text NOT NULL,
-    status text DEFAULT 'PENDING'::text NOT NULL,
-    attempts integer DEFAULT 0 NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
-);
-
-
-ALTER TABLE public.pending_steps OWNER TO postgres;
 
 --
 -- Name: perfiles; Type: TABLE; Schema: public; Owner: postgres
@@ -612,7 +579,6 @@ CREATE TABLE public.tareas (
     descripcion text NOT NULL,
     precio numeric(10,2),
     completada boolean DEFAULT false NOT NULL,
-    prioridad public.task_priority,
     fecha_vencimiento date,
     orden integer DEFAULT 0 NOT NULL,
     user_id uuid,
@@ -639,23 +605,6 @@ CREATE TABLE public.task_photos (
 
 
 ALTER TABLE public.task_photos OWNER TO postgres;
-
---
--- Name: tasks_snapshot; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.tasks_snapshot (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    conversation_id uuid NOT NULL,
-    description text NOT NULL,
-    quantity numeric,
-    status text DEFAULT 'PENDING'::text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    precio numeric
-);
-
-
-ALTER TABLE public.tasks_snapshot OWNER TO postgres;
 
 --
 -- Name: trabajos; Type: TABLE; Schema: public; Owner: postgres
@@ -705,38 +654,6 @@ CREATE TABLE public.transacciones (
 ALTER TABLE public.transacciones OWNER TO postgres;
 
 --
--- Name: visita_tareas; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.visita_tareas (
-    visita_id uuid NOT NULL,
-    tarea_id uuid NOT NULL,
-    nota_progreso text
-);
-
-
-ALTER TABLE public.visita_tareas OWNER TO postgres;
-
---
--- Name: visitas; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.visitas (
-    id uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
-    trabajo_id uuid NOT NULL,
-    fecha date NOT NULL,
-    hora_inicio time without time zone NOT NULL,
-    hora_fin time without time zone,
-    notas text,
-    estado public.visit_status DEFAULT 'planificada'::public.visit_status NOT NULL,
-    created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
-    user_id uuid
-);
-
-
-ALTER TABLE public.visitas OWNER TO postgres;
-
---
 -- Name: clientes clientes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -753,27 +670,11 @@ ALTER TABLE ONLY public.cobros
 
 
 --
--- Name: conversations conversations_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.conversations
-    ADD CONSTRAINT conversations_pkey PRIMARY KEY (id);
-
-
---
 -- Name: materiales materiales_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.materiales
     ADD CONSTRAINT materiales_pkey PRIMARY KEY (id);
-
-
---
--- Name: pending_steps pending_steps_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.pending_steps
-    ADD CONSTRAINT pending_steps_pkey PRIMARY KEY (id);
 
 
 --
@@ -801,14 +702,6 @@ ALTER TABLE ONLY public.task_photos
 
 
 --
--- Name: tasks_snapshot tasks_snapshot_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.tasks_snapshot
-    ADD CONSTRAINT tasks_snapshot_pkey PRIMARY KEY (id);
-
-
---
 -- Name: trabajos trabajos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -822,22 +715,6 @@ ALTER TABLE ONLY public.trabajos
 
 ALTER TABLE ONLY public.transacciones
     ADD CONSTRAINT transacciones_pkey PRIMARY KEY (id);
-
-
---
--- Name: visita_tareas visita_tareas_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.visita_tareas
-    ADD CONSTRAINT visita_tareas_pkey PRIMARY KEY (visita_id, tarea_id);
-
-
---
--- Name: visitas visitas_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.visitas
-    ADD CONSTRAINT visitas_pkey PRIMARY KEY (id);
 
 
 --
@@ -862,27 +739,6 @@ CREATE INDEX idx_cobros_user_id ON public.cobros USING btree (user_id);
 
 
 --
--- Name: idx_conversations_cliente_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_conversations_cliente_id ON public.conversations USING btree (cliente_id);
-
-
---
--- Name: idx_conversations_trabajo_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_conversations_trabajo_id ON public.conversations USING btree (trabajo_id);
-
-
---
--- Name: idx_conversations_user_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_conversations_user_id ON public.conversations USING btree (user_id);
-
-
---
 -- Name: idx_materiales_trabajo_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -894,20 +750,6 @@ CREATE INDEX idx_materiales_trabajo_id ON public.materiales USING btree (trabajo
 --
 
 CREATE INDEX idx_materiales_user_id ON public.materiales USING btree (user_id);
-
-
---
--- Name: idx_pending_steps_conversation_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_pending_steps_conversation_id ON public.pending_steps USING btree (conversation_id);
-
-
---
--- Name: idx_pending_steps_task_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_pending_steps_task_id ON public.pending_steps USING btree (task_id);
 
 
 --
@@ -939,13 +781,6 @@ CREATE INDEX idx_task_photos_user_id ON public.task_photos USING btree (user_id)
 
 
 --
--- Name: idx_tasks_snapshot_conversation_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_tasks_snapshot_conversation_id ON public.tasks_snapshot USING btree (conversation_id);
-
-
---
 -- Name: idx_trabajos_cliente_id; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -971,20 +806,6 @@ CREATE INDEX idx_transacciones_cliente_id ON public.transacciones USING btree (c
 --
 
 CREATE INDEX idx_transacciones_user_id ON public.transacciones USING btree (user_id);
-
-
---
--- Name: idx_visitas_trabajo_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_visitas_trabajo_id ON public.visitas USING btree (trabajo_id);
-
-
---
--- Name: idx_visitas_user_id; Type: INDEX; Schema: public; Owner: postgres
---
-
-CREATE INDEX idx_visitas_user_id ON public.visitas USING btree (user_id);
 
 
 --
@@ -1082,30 +903,6 @@ ALTER TABLE ONLY public.cobros
 
 
 --
--- Name: conversations conversations_cliente_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.conversations
-    ADD CONSTRAINT conversations_cliente_id_fkey FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
-
-
---
--- Name: conversations conversations_trabajo_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.conversations
-    ADD CONSTRAINT conversations_trabajo_id_fkey FOREIGN KEY (trabajo_id) REFERENCES public.trabajos(id) ON DELETE SET NULL;
-
-
---
--- Name: conversations conversations_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.conversations
-    ADD CONSTRAINT conversations_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-
---
 -- Name: materiales materiales_trabajo_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1119,22 +916,6 @@ ALTER TABLE ONLY public.materiales
 
 ALTER TABLE ONLY public.materiales
     ADD CONSTRAINT materiales_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-
---
--- Name: pending_steps pending_steps_conversation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.pending_steps
-    ADD CONSTRAINT pending_steps_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES public.conversations(id) ON DELETE CASCADE;
-
-
---
--- Name: pending_steps pending_steps_task_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.pending_steps
-    ADD CONSTRAINT pending_steps_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.tasks_snapshot(id) ON DELETE CASCADE;
 
 
 --
@@ -1175,14 +956,6 @@ ALTER TABLE ONLY public.task_photos
 
 ALTER TABLE ONLY public.task_photos
     ADD CONSTRAINT task_photos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-
---
--- Name: tasks_snapshot tasks_snapshot_conversation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.tasks_snapshot
-    ADD CONSTRAINT tasks_snapshot_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES public.conversations(id) ON DELETE CASCADE;
 
 
 --
@@ -1250,38 +1023,6 @@ ALTER TABLE ONLY public.transacciones
 
 
 --
--- Name: visita_tareas visita_tareas_tarea_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.visita_tareas
-    ADD CONSTRAINT visita_tareas_tarea_id_fkey FOREIGN KEY (tarea_id) REFERENCES public.tareas(id) ON DELETE CASCADE;
-
-
---
--- Name: visita_tareas visita_tareas_visita_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.visita_tareas
-    ADD CONSTRAINT visita_tareas_visita_id_fkey FOREIGN KEY (visita_id) REFERENCES public.visitas(id) ON DELETE CASCADE;
-
-
---
--- Name: visitas visitas_trabajo_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.visitas
-    ADD CONSTRAINT visitas_trabajo_id_fkey FOREIGN KEY (trabajo_id) REFERENCES public.trabajos(id) ON DELETE CASCADE;
-
-
---
--- Name: visitas visitas_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.visitas
-    ADD CONSTRAINT visitas_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-
---
 -- Name: clientes Users manage their own clientes; Type: POLICY; Schema: public; Owner: postgres
 --
 
@@ -1338,22 +1079,6 @@ CREATE POLICY "Users manage their own transacciones" ON public.transacciones USI
 
 
 --
--- Name: visita_tareas Users manage their own visita_tareas; Type: POLICY; Schema: public; Owner: postgres
---
-
-CREATE POLICY "Users manage their own visita_tareas" ON public.visita_tareas USING ((EXISTS ( SELECT 1
-   FROM public.visitas
-  WHERE ((visitas.id = visita_tareas.visita_id) AND (visitas.user_id = auth.uid())))));
-
-
---
--- Name: visitas Users manage their own visitas; Type: POLICY; Schema: public; Owner: postgres
---
-
-CREATE POLICY "Users manage their own visitas" ON public.visitas USING ((auth.uid() = user_id));
-
-
---
 -- Name: clientes; Type: ROW SECURITY; Schema: public; Owner: postgres
 --
 
@@ -1366,22 +1091,10 @@ ALTER TABLE public.clientes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cobros ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: conversations; Type: ROW SECURITY; Schema: public; Owner: postgres
---
-
-ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
-
---
 -- Name: materiales; Type: ROW SECURITY; Schema: public; Owner: postgres
 --
 
 ALTER TABLE public.materiales ENABLE ROW LEVEL SECURITY;
-
---
--- Name: pending_steps; Type: ROW SECURITY; Schema: public; Owner: postgres
---
-
-ALTER TABLE public.pending_steps ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: perfiles; Type: ROW SECURITY; Schema: public; Owner: postgres
@@ -1402,12 +1115,6 @@ ALTER TABLE public.tareas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.task_photos ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: tasks_snapshot; Type: ROW SECURITY; Schema: public; Owner: postgres
---
-
-ALTER TABLE public.tasks_snapshot ENABLE ROW LEVEL SECURITY;
-
---
 -- Name: trabajos; Type: ROW SECURITY; Schema: public; Owner: postgres
 --
 
@@ -1425,47 +1132,6 @@ ALTER TABLE public.transacciones ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY usuarios_su_perfil ON public.perfiles USING ((id = auth.uid()));
 
-
---
--- Name: conversations usuarios_sus_conversaciones; Type: POLICY; Schema: public; Owner: postgres
---
-
-CREATE POLICY usuarios_sus_conversaciones ON public.conversations USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
-
-
---
--- Name: pending_steps usuarios_sus_pending_steps; Type: POLICY; Schema: public; Owner: postgres
---
-
-CREATE POLICY usuarios_sus_pending_steps ON public.pending_steps USING ((EXISTS ( SELECT 1
-   FROM public.conversations
-  WHERE ((conversations.id = pending_steps.conversation_id) AND (conversations.user_id = auth.uid()))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM public.conversations
-  WHERE ((conversations.id = pending_steps.conversation_id) AND (conversations.user_id = auth.uid())))));
-
-
---
--- Name: tasks_snapshot usuarios_sus_tasks_snapshot; Type: POLICY; Schema: public; Owner: postgres
---
-
-CREATE POLICY usuarios_sus_tasks_snapshot ON public.tasks_snapshot USING ((EXISTS ( SELECT 1
-   FROM public.conversations
-  WHERE ((conversations.id = tasks_snapshot.conversation_id) AND (conversations.user_id = auth.uid()))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM public.conversations
-  WHERE ((conversations.id = tasks_snapshot.conversation_id) AND (conversations.user_id = auth.uid())))));
-
-
---
--- Name: visita_tareas; Type: ROW SECURITY; Schema: public; Owner: postgres
---
-
-ALTER TABLE public.visita_tareas ENABLE ROW LEVEL SECURITY;
-
---
--- Name: visitas; Type: ROW SECURITY; Schema: public; Owner: postgres
---
-
-ALTER TABLE public.visitas ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: SCHEMA public; Type: ACL; Schema: -; Owner: pg_database_owner
@@ -1577,30 +1243,12 @@ GRANT ALL ON TABLE public.cobros TO service_role;
 
 
 --
--- Name: TABLE conversations; Type: ACL; Schema: public; Owner: postgres
---
-
-GRANT ALL ON TABLE public.conversations TO anon;
-GRANT ALL ON TABLE public.conversations TO authenticated;
-GRANT ALL ON TABLE public.conversations TO service_role;
-
-
---
 -- Name: TABLE materiales; Type: ACL; Schema: public; Owner: postgres
 --
 
 GRANT ALL ON TABLE public.materiales TO anon;
 GRANT ALL ON TABLE public.materiales TO authenticated;
 GRANT ALL ON TABLE public.materiales TO service_role;
-
-
---
--- Name: TABLE pending_steps; Type: ACL; Schema: public; Owner: postgres
---
-
-GRANT ALL ON TABLE public.pending_steps TO anon;
-GRANT ALL ON TABLE public.pending_steps TO authenticated;
-GRANT ALL ON TABLE public.pending_steps TO service_role;
 
 
 --
@@ -1631,15 +1279,6 @@ GRANT ALL ON TABLE public.task_photos TO service_role;
 
 
 --
--- Name: TABLE tasks_snapshot; Type: ACL; Schema: public; Owner: postgres
---
-
-GRANT ALL ON TABLE public.tasks_snapshot TO anon;
-GRANT ALL ON TABLE public.tasks_snapshot TO authenticated;
-GRANT ALL ON TABLE public.tasks_snapshot TO service_role;
-
-
---
 -- Name: TABLE trabajos; Type: ACL; Schema: public; Owner: postgres
 --
 
@@ -1655,24 +1294,6 @@ GRANT ALL ON TABLE public.trabajos TO service_role;
 GRANT ALL ON TABLE public.transacciones TO anon;
 GRANT ALL ON TABLE public.transacciones TO authenticated;
 GRANT ALL ON TABLE public.transacciones TO service_role;
-
-
---
--- Name: TABLE visita_tareas; Type: ACL; Schema: public; Owner: postgres
---
-
-GRANT ALL ON TABLE public.visita_tareas TO anon;
-GRANT ALL ON TABLE public.visita_tareas TO authenticated;
-GRANT ALL ON TABLE public.visita_tareas TO service_role;
-
-
---
--- Name: TABLE visitas; Type: ACL; Schema: public; Owner: postgres
---
-
-GRANT ALL ON TABLE public.visitas TO anon;
-GRANT ALL ON TABLE public.visitas TO authenticated;
-GRANT ALL ON TABLE public.visitas TO service_role;
 
 
 --

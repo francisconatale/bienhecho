@@ -1,10 +1,10 @@
 "use client";
 
-import { useCuentaCorriente } from "@/hooks/use-cuenta-corriente";
+import { useCuentaCorriente } from "@/features/finanzas/hooks/use-cuenta-corriente";
 import { cn, formatCurrency } from "@/lib/utils";
 import { FileText } from "lucide-react";
 import { useState } from "react";
-import { AjusteManualForm } from "../../../components/ajuste-manual-form";
+import { AjusteManualForm } from "@/features/clientes/components/ajuste-manual-form";
 
 export function MetricasCuenta({ clienteId }: { clienteId: string }) {
   const { saldo: deudaTotal, transacciones } = useCuentaCorriente(clienteId);

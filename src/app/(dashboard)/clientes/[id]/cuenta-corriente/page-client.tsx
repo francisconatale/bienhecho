@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { notFound, useRouter } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { useQuery } from "@tanstack/react-query";
-import { clientsService_getById } from "@/actions/clients.actions";
+import { clientsService_getById } from "@/features/clientes/actions/clients.actions";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { MetricasCuenta } from "./components/metricas-cuenta";
 import { TransaccionesList } from "./components/transacciones-list";

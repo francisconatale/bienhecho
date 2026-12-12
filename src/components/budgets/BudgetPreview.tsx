@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { PDFData } from "@/lib/pdf/generate-budget";
-import type { PDFParams } from "@/lib/pdf/types";
-import { derivePDFColors } from "@/lib/pdf/derivePDFColors";
-import { createColorStrategy } from "@/lib/pdf/color-strategies";
-import { buildTasksList, buildMaterialsList } from "@/lib/pdf/budget-layout";
+import type { PDFData } from "@/features/trabajos/pdf/generate-budget";
+import type { PDFParams } from "@/features/trabajos/pdf/types";
+import { derivePDFColors } from "@/features/trabajos/pdf/derivePDFColors";
+import { createColorStrategy } from "@/features/trabajos/pdf/color-strategies";
+import { buildTasksList, buildMaterialsList } from "@/features/trabajos/pdf/budget-layout";
 
 interface BudgetPreviewProps {
   data: Pick<PDFData, "client" | "job" | "tasks" | "materiales" | "userProfile">;

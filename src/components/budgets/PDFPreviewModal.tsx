@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { BudgetPreview } from "./BudgetPreview";
-import type { PDFData } from "@/lib/pdf/generate-budget";
-import type { PDFParams } from "@/lib/pdf/types";
-import { DEFAULT_PDF_PARAMS } from "@/lib/pdf/types";
+import type { PDFData } from "@/features/trabajos/pdf/generate-budget";
+import type { PDFParams } from "@/features/trabajos/pdf/types";
+import { DEFAULT_PDF_PARAMS } from "@/features/trabajos/pdf/types";
 import { ColorPicker } from "@/components/ui/color-picker";
 
 interface PDFPreviewModalProps {

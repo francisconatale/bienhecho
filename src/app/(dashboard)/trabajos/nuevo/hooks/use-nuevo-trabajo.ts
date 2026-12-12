@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { clientsService_getAll } from "@/actions/clients.actions";
-import { jobsService_create } from "@/actions/jobs.actions";
+import { clientsService_getAll } from "@/features/clientes/actions/clients.actions";
+import { jobsService_create } from "@/features/trabajos/actions/jobs.actions";
 export const questions = [
   { id: "cliente", question: "¿Para qué cliente es este trabajo?", hint: "Seleccioná un cliente existente" },
   { id: "titulo", question: "¿Cómo se llama el trabajo?", hint: "Dale un nombre descriptivo" },

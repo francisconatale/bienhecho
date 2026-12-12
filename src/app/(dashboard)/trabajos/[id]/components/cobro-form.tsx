@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -61,7 +62,7 @@ export function CobroForm({ initialData, onSave, onCancel, hideFooter = false, i
       </div>
 
       <div className="flex gap-3">
-        <input
+        <Input
           type="number"
           inputMode="decimal"
           aria-label="Monto cobrado"
@@ -72,15 +73,15 @@ export function CobroForm({ initialData, onSave, onCancel, hideFooter = false, i
           min={0.01}
           step="any"
           autoFocus
-          className="w-1/2 bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-bold text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors"
+          className="w-1/2"
         />
-        <input
+        <Input
           type="date"
           value={fechaCobro}
           onChange={(e) => setFechaCobro(e.target.value)}
           onKeyDown={handleKeyDown}
           required
-          className="w-1/2 bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-bold text-on-surface outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors"
+          className="w-1/2"
         />
       </div>
 
@@ -98,13 +99,13 @@ export function CobroForm({ initialData, onSave, onCancel, hideFooter = false, i
           <option value="Tarjeta">Tarjeta</option>
           <option value="Otro">Otro</option>
         </select>
-        <input
+        <Input
           type="text"
           value={notas}
           onChange={(e) => setNotas(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Notas (opcional)"
-          className="w-1/2 bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-bold text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors"
+          className="w-1/2"
         />
       </div>
 

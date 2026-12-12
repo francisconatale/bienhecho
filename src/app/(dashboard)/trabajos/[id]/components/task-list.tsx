@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, ChevronDown } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { tasksService_getByJobId, tasksService_create } from "@/actions/tasks.actions";
+import { tasksService_getByJobId, tasksService_create } from "@/features/tareas/actions/tasks.actions";
 import { TaskItem } from "./task-item";
 import { TaskForm } from "./task-form";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -38,30 +38,13 @@ export function TaskList({ jobId, isJobPaid, onSelectTask }: TaskListProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
-  const getPriorityScore = (prioridad?: "alta" | "media" | "baja") => {
-    switch (prioridad) {
-      case "alta": return 3;
-      case "media": return 2;
-      case "baja": return 1;
-      default: return 0;
-    }
-  };
-
-  const jobTasks = [...jobTasksUnsorted]
-    .sort((a, b) => {
-      const scoreA = getPriorityScore(a.prioridad);
-      const scoreB = getPriorityScore(b.prioridad);
-      if (scoreA !== scoreB) {
-        return scoreB - scoreA;
-      }
-      return a.orden - b.orden;
-    });
+  const jobTasks = [...jobTasksUnsorted].sort((a, b) => a.orden - b.orden);
 
   const initialCount = 5;
   const visibleTasks = showAll ? jobTasks : jobTasks.slice(0, initialCount);
   const hasMore = !showAll && jobTasks.length > initialCount;
 
-  const handleAdd = async (data: { descripcion: string; cantidad?: number; precio_unitario?: number; precio: number | null; prioridad?: "alta" | "media" | "baja"; fecha_vencimiento?: string }) => {
+  const handleAdd = async (data: { descripcion: string; cantidad?: number; precio_unitario?: number; precio: number | null; fecha_vencimiento?: string }) => {
     try {
       await createTaskMutation.mutateAsync({
         trabajo_id: jobId,
@@ -71,7 +54,6 @@ export function TaskList({ jobId, isJobPaid, onSelectTask }: TaskListProps) {
         precio: data.precio,
         completada: false,
         orden: jobTasks.length,
-        prioridad: data.prioridad,
         fecha_vencimiento: data.fecha_vencimiento,
       });
     } catch (error) {

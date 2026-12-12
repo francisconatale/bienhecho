@@ -41,7 +41,6 @@ export function TopNav() {
   const isClientesActive = pathname.startsWith("/clientes");
   const isTrabajosActive = pathname.startsWith("/trabajos") && !pathname.includes("/tareas");
   const isTareasActive = pathname.startsWith("/tareas") || pathname.includes("/tareas/");
-  const isAgendaActive = pathname.startsWith("/agenda");
   const isAjustesActive = pathname.startsWith("/ajustes");
 
   return (
@@ -64,7 +63,6 @@ export function TopNav() {
             <NavItem label="Clientes" href="/clientes" active={isClientesActive} />
             <NavItem label="Trabajos" href="/trabajos" active={isTrabajosActive} />
             <NavItem label="Tareas" href="/tareas" active={isTareasActive} />
-            <NavItem label="Agenda" href="/agenda" active={isAgendaActive} />
             <NavItem label="Ajustes" href="/ajustes" active={isAjustesActive} />
           </nav>
         </div>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { JobStatus, Job } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { jobsService_update } from "@/actions/jobs.actions";
+import { jobsService_update } from "@/features/trabajos/actions/jobs.actions";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
 

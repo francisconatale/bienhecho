@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import React from "react";
-import { TareaDetailContent } from "./tarea-detail-content";
+import { TareaDetailContent } from "@/features/tareas/components/tarea-detail-content";
 
 export const metadata: Metadata = {
   title: "Detalle de Tarea",

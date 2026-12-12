@@ -1,17 +1,13 @@
 import { useState, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { jobsService_getDashboardStats, jobsService_getPaginated } from "@/actions/jobs.actions";
-import { visitsService_getUpcoming } from "@/actions/visits.actions";
-import { useProfile } from "@/hooks/use-profile";
-import { useClientAlerts } from "@/app/(dashboard)/tareas/hooks/use-client-alerts";
-import { Job, Client, Task, Visit } from "@/types";
-import { Profile } from "@/services/profile.service";
-
-import { ClientAlert } from "@/app/(dashboard)/tareas/hooks/use-client-alerts";
+import { jobsService_getDashboardStats, jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
+import { useProfile } from "@/features/perfil/hooks/use-profile";
+import { useClientAlerts, ClientAlert } from "@/features/tareas/hooks/use-client-alerts";
+import { Job, Client, Task } from "@/types";
+import { Profile } from "@/features/perfil/services/profile.service";
 
 export interface DashboardInitialData {
   stats?: { totalJobs: number; totalToInvoice: number };
-  upcomingVisits?: Visit[];
   paginatedData?: { data: Job[]; total: number };
   profile?: Profile | null;
   alerts?: ClientAlert[];
@@ -27,11 +23,6 @@ export function useDashboard(initialData?: DashboardInitialData) {
     initialData: initialData?.stats,
   });
 
-  const { data: upcomingVisits = [], isLoading: isLoadingVisits } = useQuery({
-    queryKey: ["upcomingVisits"],
-    queryFn: () => visitsService_getUpcoming(),
-    initialData: initialData?.upcomingVisits,
-  });
 
   const { data: paginatedData, isLoading: isLoadingPaginated } = useQuery({
     queryKey: ["jobs", "paginated", page, pageSize, ""],
@@ -68,14 +59,13 @@ export function useDashboard(initialData?: DashboardInitialData) {
     setPageSize: () => {},
   };
 
-  const isLoading = isLoadingStats || isLoadingVisits || isLoadingPaginated || isLoadingProfile;
+  const isLoading = isLoadingStats || isLoadingPaginated || isLoadingProfile;
 
 
 
   return {
     isLoading,
     stats: stats || { totalJobs: 0, totalToInvoice: 0 },
-    upcomingVisits,
     pagination,
     profile,
     alerts,

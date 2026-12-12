@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Trash2, Pencil, Loader2, Flame } from "lucide-react";
 import { Task } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksService_update, tasksService_delete } from "@/actions/tasks.actions";
+import { tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
 import { TaskForm } from "./task-form";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
     await updateTaskMutation.mutateAsync({ id: task.id, data: { completada: !task.completada } });
   };
 
-  const handleSave = async (data: { descripcion: string; cantidad?: number; precio_unitario?: number; precio: number | null; prioridad?: "alta" | "media" | "baja"; fecha_vencimiento?: string }) => {
+  const handleSave = async (data: { descripcion: string; cantidad?: number; precio_unitario?: number; precio: number | null; fecha_vencimiento?: string }) => {
     await updateTaskMutation.mutateAsync({ id: task.id, data });
     setIsEditing(false);
   };
@@ -112,16 +112,6 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
               >
                 {task.descripcion}
               </p>
-              {task.prioridad && (
-                <Flame className={cn(
-                  "w-[18px] h-[18px] shrink-0 md:mt-0.5",
-                  task.prioridad === "alta"
-                    ? "fill-orange-500 text-orange-500"
-                    : task.prioridad === "media"
-                    ? "fill-amber-500 text-amber-500"
-                    : "text-on-surface-variant/40"
-                )} />
-              )}
             </div>
             <div className="md:hidden mt-1.5 flex flex-col gap-0.5">
               {task.cantidad && task.precio_unitario && (
@@ -176,7 +166,7 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
         title="Editar tarea"
       >
         <TaskForm
-          initialData={{ descripcion: task.descripcion, cantidad: task.cantidad, precio_unitario: task.precio_unitario, precio: task.precio, prioridad: task.prioridad, fecha_vencimiento: task.fecha_vencimiento }}
+          initialData={{ descripcion: task.descripcion, cantidad: task.cantidad, precio_unitario: task.precio_unitario, precio: task.precio, fecha_vencimiento: task.fecha_vencimiento }}
           onSave={handleSave}
           onCancel={() => setIsEditing(false)}
           isSaving={updateTaskMutation.isPending}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCuentaCorriente } from "@/hooks/use-cuenta-corriente";
+import { useCuentaCorriente } from "@/features/finanzas/hooks/use-cuenta-corriente";
 import { cn, formatCurrency } from "@/lib/utils";
 
 export function TransaccionesList({ clienteId }: { clienteId: string }) {

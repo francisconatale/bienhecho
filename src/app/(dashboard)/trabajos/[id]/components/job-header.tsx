@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { User, Calendar, MapPin, Pencil, Check, Trash2 } from "lucide-react";
 import { Job, Client } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { jobsService_update } from "@/actions/jobs.actions";
+import { jobsService_update } from "@/features/trabajos/actions/jobs.actions";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 

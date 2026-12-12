@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { useQuery } from "@tanstack/react-query";
-import { jobsService_getById } from "@/actions/jobs.actions";
+import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { MaterialList } from "../components/material-list";
 import { getBackUrl } from "./navigation";
 import { MaterialesSkeleton } from "@/components/ui/skeletons";

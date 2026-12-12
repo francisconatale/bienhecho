@@ -8,7 +8,6 @@ export function ActionsList() {
     { href: "/trabajos/nuevo", icon: <PlusCircle size={17} strokeWidth={2.5} />, label: "Nuevo Trabajo" },
     { href: "/trabajos",       icon: <Briefcase  size={17} strokeWidth={2.5} />, label: "Ver Trabajos" },
     { href: "/clientes",       icon: <UserPlus   size={17} strokeWidth={2.5} />, label: "Clientes" },
-    { href: "/agenda",         icon: <CalendarDays size={17} strokeWidth={2.5} />, label: "Agenda" },
   ];
 
   return (

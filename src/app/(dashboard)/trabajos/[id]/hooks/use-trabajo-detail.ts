@@ -1,9 +1,9 @@
 import { useState, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { jobsService_getById, jobsService_update } from "@/actions/jobs.actions";
-import { tasksService_getByJobId } from "@/actions/tasks.actions";
-import { cobrosService_getByJobId, cobrosService_create } from "@/actions/cobros.actions";
-import { useBudgetPDF } from '@/hooks/use-budget-pdf';
+import { jobsService_getById, jobsService_update } from "@/features/trabajos/actions/jobs.actions";
+import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
+import { cobrosService_getByJobId, cobrosService_create } from "@/features/finanzas/actions/cobros.actions";
+import { useBudgetPDF } from '@/features/trabajos/hooks/use-budget-pdf';
 
 export function useTrabajoDetail(id: string) {
   const queryClient = useQueryClient();

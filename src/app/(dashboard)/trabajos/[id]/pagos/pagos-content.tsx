@@ -5,9 +5,10 @@ import { ChevronLeft } from "lucide-react";
 import { notFound, useRouter } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { useQuery } from "@tanstack/react-query";
-import { jobsService_getById } from "@/actions/jobs.actions";
+import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { PaymentsDashboard } from "../components/payments-dashboard";
 import { PagosSkeleton } from "@/components/ui/skeletons";
+import { QueryState } from "@/components/ui/query-state";
 
 interface PagosContentProps {
   id: string;
@@ -16,21 +17,20 @@ interface PagosContentProps {
 export function PagosContent({ id }: PagosContentProps) {
   const router = useRouter();
   const { popHistory } = useNavigationHistory();
-  const { data: job, isLoading } = useQuery({
+  const jobQuery = useQuery({
     queryKey: ["job", id],
     queryFn: () => jobsService_getById(id),
   });
 
-  if (isLoading) {
-    return <PagosSkeleton />;
-  }
-
-  if (!job) {
-    notFound();
-  }
-
   return (
-    <div className="relative w-full min-h-screen animate-fade-in-up bg-transparent">
+    <QueryState query={jobQuery} skeleton={<PagosSkeleton />}>
+      {(job) => {
+        if (!job) {
+          notFound();
+        }
+
+        return (
+          <div className="relative w-full min-h-screen animate-fade-in-up bg-transparent">
 
       {/* Mobile: simple back button */}
       <div className="md:hidden px-4 py-2.5 relative z-10">
@@ -68,5 +68,8 @@ export function PagosContent({ id }: PagosContentProps) {
         </div>
       </main>
     </div>
+        );
+      }}
+    </QueryState>
   );
 }

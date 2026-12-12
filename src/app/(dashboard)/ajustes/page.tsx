@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
-import { AccountSection } from "./components/account-section";
-import { SubscriptionSection } from "./components/subscription-section";
-import { PreferencesSection } from "./components/preferences-section";
-import { AccountActionsSection } from "./components/account-actions-section";
-import { profileService_get } from "@/actions/profile.actions";
+import { AccountSection } from "@/features/perfil/components/account-section";
+import { SubscriptionSection } from "@/features/perfil/components/subscription-section";
+import { PreferencesSection } from "@/features/perfil/components/preferences-section";
+import { AccountActionsSection } from "@/features/perfil/components/account-actions-section";
+import { profileService_get } from "@/features/perfil/actions/profile.actions";
 
 export const metadata: Metadata = {
   title: "Ajustes",

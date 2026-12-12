@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TrabajoDetailContent } from "./trabajo-detail-content";
+import { TrabajoDetailContent } from "@/features/trabajos/components/trabajo-detail-content";
 
 export const metadata: Metadata = {
   title: "Detalle de Trabajo",

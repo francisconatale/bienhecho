@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { JobList } from "./components/job-list";
-import { jobsService_getPaginated } from "@/actions/jobs.actions";
+import { JobList } from "@/features/trabajos/components/job-list";
+import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 
 export const metadata: Metadata = {
   title: "Trabajos",

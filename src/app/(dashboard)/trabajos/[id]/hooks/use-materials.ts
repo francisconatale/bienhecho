@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { materialsService_getByJobId, materialsService_create, materialsService_update, materialsService_delete } from "@/actions/materials.actions";
+import { materialsService_getByJobId, materialsService_create, materialsService_update, materialsService_delete } from "@/features/tareas/actions/materials.actions";
 import { Material } from "@/types";
 export const materialSchema = z.object({
   nombre_material: z.string().min(1, "El nombre es obligatorio"),

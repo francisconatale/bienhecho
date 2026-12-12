@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { DashboardContent } from "../dashboard-content";
 
-import { jobsService_getDashboardStats, jobsService_getPaginated } from "@/actions/jobs.actions";
-import { visitsService_getUpcoming } from "@/actions/visits.actions";
-import { profileService_get } from "@/actions/profile.actions";
+import { jobsService_getDashboardStats, jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
+import { profileService_get } from "@/features/perfil/actions/profile.actions";
 import { alertsService_getDashboardAlerts } from "@/actions/alerts.actions";
 
 export const metadata: Metadata = {
@@ -14,13 +13,11 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const [
     stats,
-    upcomingVisits,
     paginatedData,
     profile,
     alerts
   ] = await Promise.all([
     jobsService_getDashboardStats(),
-    visitsService_getUpcoming(),
     jobsService_getPaginated(1, 5, ""),
     profileService_get(),
     alertsService_getDashboardAlerts(),
@@ -28,7 +25,6 @@ export default async function DashboardPage() {
 
   const initialData = {
     stats,
-    upcomingVisits,
     paginatedData,
     profile,
     alerts,

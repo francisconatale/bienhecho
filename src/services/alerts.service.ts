@@ -1,5 +1,5 @@
 import { requireAuth } from "@/utils/supabase/require-auth";
-import { ClientAlert } from "@/app/(dashboard)/tareas/hooks/use-client-alerts";
+import { ClientAlert } from "@/features/tareas/hooks/use-client-alerts";
 
 export const alertsService = {
   getDashboardAlerts: async (): Promise<ClientAlert[]> => {

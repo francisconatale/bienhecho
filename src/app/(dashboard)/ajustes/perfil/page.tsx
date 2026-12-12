@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EditarPerfilContent } from "./perfil-content";
+import { EditarPerfilContent } from "@/features/perfil/components/perfil-content";
 
 export const metadata: Metadata = {
   title: "Editar Perfil",

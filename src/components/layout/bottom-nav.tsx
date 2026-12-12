@@ -96,12 +96,6 @@ export function BottomNav() {
         active={pathname.startsWith("/tareas") || pathname.includes("/tareas/")}
       />
       <NavItem
-        icon={<Calendar className="w-5 h-5" strokeWidth={2} />}
-        label="Agenda"
-        href="/agenda"
-        active={pathname.startsWith("/agenda")}
-      />
-      <NavItem
         icon={<Settings className="w-5 h-5" strokeWidth={2} />}
         label="Ajustes"
         href="/ajustes"

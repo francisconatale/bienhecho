@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ClientList } from "./components/client-list";
-import { clientsService_getPaginated } from "@/actions/clients.actions";
+import { ClientList } from "@/features/clientes/components/client-list";
+import { clientsService_getPaginated } from "@/features/clientes/actions/clients.actions";
 
 export const metadata: Metadata = {
   title: "Clientes",

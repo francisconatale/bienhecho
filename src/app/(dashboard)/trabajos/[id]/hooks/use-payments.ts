@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { cobrosService_getByJobId, cobrosService_create, cobrosService_update, cobrosService_delete } from "@/actions/cobros.actions";
-import { jobsService_getById } from "@/actions/jobs.actions";
+import { cobrosService_getByJobId, cobrosService_create, cobrosService_update, cobrosService_delete } from "@/features/finanzas/actions/cobros.actions";
+import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { Cobro } from "@/types";
 
 import { z } from "zod";

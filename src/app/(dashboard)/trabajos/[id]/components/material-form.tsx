@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false
     <div className="space-y-4">
       <div className="space-y-1.5">
         <label className="text-[11px] font-bold text-on-surface-variant/50">Nombre del Material</label>
-        <input
+        <Input
           type="text"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
@@ -55,14 +56,14 @@ export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false
           placeholder="Ej: Cemento Loma Negra..."
           aria-label="Nombre del material"
           autoFocus
-          className="w-full bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-bold text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors"
+          className="w-full"
         />
       </div>
 
       <div className="flex gap-4">
         <div className="space-y-1.5 w-1/3">
           <label className="text-[11px] font-bold text-on-surface-variant/50">Cantidad</label>
-          <input
+          <Input
             type="number"
             inputMode="decimal"
             value={cantidad}
@@ -72,12 +73,12 @@ export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false
             aria-label="Cantidad"
             min={0.01}
             step="any"
-            className="w-full bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-bold text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors"
+            className="w-full"
           />
         </div>
         <div className="space-y-1.5 flex-1">
           <label className="text-[11px] font-bold text-on-surface-variant/50">Precio Unitario</label>
-          <input
+          <Input
             type="number"
             inputMode="decimal"
             value={precioUnitario}
@@ -86,7 +87,7 @@ export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false
             placeholder="0.00"
             aria-label="Precio unitario"
             min={0}
-            className="w-full bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-bold text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors"
+            className="w-full"
           />
         </div>
       </div>
