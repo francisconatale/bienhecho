@@ -1,19 +1,24 @@
 "use client";
 
-import "@natscale/react-calendar/dist/main.css";
-import { Calendar } from "@natscale/react-calendar";
-import { useState, useCallback } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import {
+  Button,
+  Calendar,
+  CalendarCell,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHeader,
+  CalendarHeaderCell,
+  Heading,
+  I18nProvider,
+} from "react-aria-components";
+import {
+  CalendarDate,
+  type DateValue,
+  getLocalTimeZone,
+} from "@internationalized/date";
 import { cn } from "@/lib/utils";
-
-const MONTHS: Record<number, string> = {
-  0: "Enero", 1: "Febrero", 2: "Marzo", 3: "Abril",
-  4: "Mayo", 5: "Junio", 6: "Julio", 7: "Agosto",
-  8: "Septiembre", 9: "Octubre", 10: "Noviembre", 11: "Diciembre",
-};
-
-const WEEKDAYS: Record<number, string> = {
-  0: "Dom", 1: "Lun", 2: "Mar", 3: "Mié", 4: "Jue", 5: "Vie", 6: "Sáb",
-};
 
 interface DatePickerProps {
   value?: Date;
@@ -21,56 +26,83 @@ interface DatePickerProps {
   className?: string;
 }
 
+function toCalendarDate(date: Date): CalendarDate {
+  return new CalendarDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
 export function DatePicker({ value, onChange, className }: DatePickerProps) {
-  const [internalValue, setInternalValue] = useState<Date | undefined>(value);
+  const [internalValue, setInternalValue] = useState<CalendarDate | undefined>(
+    value ? toCalendarDate(value) : undefined
+  );
+
+  const selectedValue = useMemo(
+    () => (value ? toCalendarDate(value) : internalValue),
+    [value, internalValue]
+  );
 
   const handleChange = useCallback(
-    (val: unknown) => {
-      const date = Array.isArray(val) ? (val as Date[])[0] : (val as Date);
-      setInternalValue(date);
-      onChange?.(date);
+    (val: DateValue) => {
+      const next = new CalendarDate(val.year, val.month, val.day);
+      setInternalValue(next);
+      onChange?.(next.toDate(getLocalTimeZone()));
     },
-    [onChange],
+    [onChange]
   );
 
   return (
-    <div className={cn("rc-custom", className)}>
-      <style>{`
-        .rc-custom {
-          --rc-color-primary: #3D8B6E;
-          --rc-color-primary-light: rgba(61, 139, 110, 0.4);
-          --rc-color-primary-lighter: rgba(61, 139, 110, 0.08);
-          --rc-color-text-dark: #1A3020;
-          --rc-color-text-light: #FFFFFF;
-          --rc-color-bg-light: #FFFFFF;
-          --rc-color-border: #E8F2EB;
-          --rc-color-text-inactive: #B5D0BC;
-          --rc-color-text-hover: #E8F2EB;
-          --rc-color-border-root: #E8F2EB;
-        }
-        .dark .rc-custom {
-          --rc-color-primary: #6ECFB0;
-          --rc-color-primary-light: rgba(110, 207, 176, 0.4);
-          --rc-color-primary-lighter: rgba(110, 207, 176, 0.08);
-          --rc-color-text-dark: #E8F5E9;
-          --rc-color-text-light: #0A2E1A;
-          --rc-color-bg-light: #0D1F14;
-          --rc-color-border: #1A3D24;
-          --rc-color-text-inactive: #5A8A6A;
-          --rc-color-text-hover: #1A3D24;
-          --rc-color-border-root: #1A3D24;
-        }
-      `}</style>
+    <I18nProvider locale="es-AR">
       <Calendar
-        value={value || internalValue}
+        aria-label="Seleccionar fecha"
+        value={selectedValue}
         onChange={handleChange}
-        monthsLabel={MONTHS}
-        weekDaysLabel={WEEKDAYS}
-        startOfWeek={1}
-        hideAdjacentDates
-        fontSize={14}
-        size={320}
-      />
-    </div>
+        className={cn(
+          "w-full max-w-[320px] rounded-2xl border border-outline bg-surface p-3 text-on-surface",
+          className
+        )}
+      >
+        <header className="flex items-center justify-between pb-3">
+          <Button
+            slot="previous"
+            aria-label="Mes anterior"
+            className="p-1.5 rounded-xl text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors data-focus-visible:ring-2 data-focus-visible:ring-ring outline-none"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <Heading className="text-sm font-semibold capitalize text-on-surface" />
+          <Button
+            slot="next"
+            aria-label="Mes siguiente"
+            className="p-1.5 rounded-xl text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors data-focus-visible:ring-2 data-focus-visible:ring-ring outline-none"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </header>
+
+        <CalendarGrid weekdayStyle="short" className="w-full border-collapse">
+          <CalendarGridHeader>
+            {(day) => (
+              <CalendarHeaderCell className="pb-2 text-center text-[11px] font-semibold uppercase text-on-surface-variant">
+                {day}
+              </CalendarHeaderCell>
+            )}
+          </CalendarGridHeader>
+          <CalendarGridBody>
+            {(date) => (
+              <CalendarCell
+                date={date}
+                className={cn(
+                  "flex h-9 w-9 mx-auto items-center justify-center rounded-xl text-sm font-medium transition-colors outline-none cursor-pointer",
+                  "data-outside-month:hidden",
+                  "data-hovered:bg-surface-variant",
+                  "data-selected:bg-primary data-selected:text-on-primary data-selected:font-semibold",
+                  "data-disabled:opacity-40 data-disabled:cursor-not-allowed",
+                  "data-focus-visible:ring-2 data-focus-visible:ring-ring"
+                )}
+              />
+            )}
+          </CalendarGridBody>
+        </CalendarGrid>
+      </Calendar>
+    </I18nProvider>
   );
 }
