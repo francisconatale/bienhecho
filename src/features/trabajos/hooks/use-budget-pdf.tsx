@@ -10,6 +10,7 @@ import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions
 import { materialsService_getByJobId } from "@/features/tareas/actions/materials.actions";
 import { getPublicLogoUrl } from "@/lib/storage-utils";
 import { useProfile } from "@/features/perfil/hooks/use-profile";
+import { profileService_get } from "@/features/perfil/actions/profile.actions";
 
 export function useBudgetPDF() {
   const queryClient = useQueryClient();
@@ -41,14 +42,22 @@ export function useBudgetPDF() {
       throw new Error("No hay tareas con precio ni materiales para generar el presupuesto");
     }
 
+    const resolvedProfile =
+      profile ??
+      (await queryClient.fetchQuery({
+        queryKey: ["profile"],
+        queryFn: () => profileService_get(),
+        staleTime: 1000 * 60 * 60 * 24,
+      }));
+
     const userProfile = {
-      name: profile?.nombre || "Prestador de Servicios",
-      company: profile?.nombre || "Mi Empresa",
-      address: profile?.direccion || "Domicilio Comercial S/D",
-      cuit: profile?.cuit || undefined,
-      matricula: profile?.matricula || undefined,
-      trade: job.titulo || profile?.rubro || "Servicios Profesionales",
-      logo_url: profile?.logo_path ? getPublicLogoUrl(profile.logo_path) : undefined,
+      name: resolvedProfile?.nombre || "Prestador de Servicios",
+      company: resolvedProfile?.nombre || "Mi Empresa",
+      address: resolvedProfile?.direccion || "Domicilio Comercial S/D",
+      cuit: resolvedProfile?.cuit || undefined,
+      matricula: resolvedProfile?.matricula || undefined,
+      trade: job.titulo || resolvedProfile?.rubro || "Servicios Profesionales",
+      logo_url: resolvedProfile?.logo_path ? getPublicLogoUrl(resolvedProfile.logo_path) : undefined,
     };
 
     return { client, job, tasks: jobTasks, materiales: jobMateriales, userProfile };
