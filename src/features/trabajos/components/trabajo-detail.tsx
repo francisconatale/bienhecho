@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { NavBar } from "@/components/ui/nav-bar";
 import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator } from "react-aria-components";
-import { MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { MoreVertical, Pencil, Trash2, Share2 } from "lucide-react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { useTrabajoDetail } from "@/app/(dashboard)/trabajos/[id]/hooks/use-trabajo-detail";
 import { JobSummaryCards } from "@/app/(dashboard)/trabajos/[id]/components/job-summary-cards";
@@ -227,6 +227,21 @@ export function TrabajoDetail({
     };
   }, [job?.estado, handleVerPDF]);
 
+  const handleCompartirWhatsApp = useCallback(async () => {
+    if (!job) return;
+    const total = job.total_estimado || job.presupuesto || 0;
+    const text = `Presupuesto: ${job.titulo}\nTotal estimado: $${total.toLocaleString("es-AR")}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: job.titulo, text });
+        return;
+      } catch {
+        // User cancelled or share failed; fall back to wa.me
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }, [job]);
+
   const handleDeleteJob = useCallback(() => {
     if (!job) return;
     confirm({
@@ -331,6 +346,13 @@ export function TrabajoDetail({
                   >
                     <FileDown className="w-4 h-4 text-on-surface-variant" />
                     <span>{job.estado === "borrador" ? "Generar presupuesto" : "Ver PDF"}</span>
+                  </MenuItem>
+                  <MenuItem
+                    onAction={handleCompartirWhatsApp}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
+                  >
+                    <Share2 className="w-4 h-4 text-on-surface-variant" />
+                    <span>Compartir por WhatsApp</span>
                   </MenuItem>
                   <MenuItem
                     onAction={handlePersonalizarPDF}
