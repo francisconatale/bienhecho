@@ -71,7 +71,6 @@ export function MaterialList({ jobId }: MaterialListProps) {
             <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Agregar
           </button>
         }
-        topContent={undefined}
         renderRow={(material) => (
           <MaterialItem material={material} jobId={jobId} />
         )}

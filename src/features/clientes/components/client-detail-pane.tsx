@@ -113,13 +113,12 @@ export function ClientDetailPane({
   const { register, formState: { errors } } = form;
 
   return (
-    <div className="flex-1 overflow-y-auto relative w-full h-full min-h-full flex flex-col">
-      <AuroraBackground preset="perfil" />
-
-      <form onSubmit={onSubmit} className="relative z-10 px-4 pt-28 pb-24 md:pt-8 md:pb-8 max-w-[1200px] w-full mx-auto flex flex-col gap-6">
+    <div className="flex-1 relative w-full flex flex-col">
+      <form onSubmit={onSubmit} className="relative z-10 w-full flex flex-col gap-4">
         
-        {/* 1. Header Card */}
-        <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl p-5 md:p-6 border border-outline-variant/20 shadow-sm flex flex-col md:flex-row md:items-start justify-between gap-6 overflow-hidden w-full">
+        {/* 1. Header Card (solo en modo edición) */}
+        {isEditing && (
+        <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex flex-col md:flex-row md:items-start justify-between gap-6 overflow-hidden w-full">
           <div className="flex flex-row items-start gap-4 md:gap-6 w-full min-w-0">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-3xl shrink-0 mt-0.5">
               {client.nombre.charAt(0)}
@@ -199,6 +198,7 @@ export function ClientDetailPane({
             )}
           </div>
         </div>
+        )}
 
         {/* 2. Cuenta Corriente Card */}
         <Link
