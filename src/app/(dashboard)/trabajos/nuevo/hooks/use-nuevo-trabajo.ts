@@ -102,6 +102,7 @@ export function useNuevoTrabajo() {
       setPresupuesto,
       setFechaInicio,
       setFechaFinEstimada,
+      setCurrentQ,
       next,
       prev,
       handleSave,

@@ -26,6 +26,7 @@ import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator }
 import { MoreVertical, Pencil, Trash2, Share2 } from "lucide-react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { useTrabajoDetail } from "@/app/(dashboard)/trabajos/[id]/hooks/use-trabajo-detail";
+import { useBudgetPDF } from "@/features/trabajos/hooks/use-budget-pdf";
 import { JobSummaryCards } from "@/app/(dashboard)/trabajos/[id]/components/job-summary-cards";
 import { EmitPdfDialog } from "@/app/(dashboard)/trabajos/[id]/components/emit-pdf-dialog";
 import { JobHeader } from "@/app/(dashboard)/trabajos/[id]/components/job-header";
@@ -98,6 +99,7 @@ export function TrabajoDetail({
   } = useTrabajoDetail(id);
 
   const { profile } = useProfile();
+  const { getPDFFile } = useBudgetPDF();
 
   const [isHeaderEditing, setIsHeaderEditing] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -231,16 +233,39 @@ export function TrabajoDetail({
     if (!job) return;
     const total = job.total_estimado || job.presupuesto || 0;
     const text = `Presupuesto: ${job.titulo}\nTotal estimado: $${total.toLocaleString("es-AR")}`;
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: job.titulo, text });
-        return;
-      } catch {
-        // User cancelled or share failed; fall back to wa.me
+
+    setPdfError(null);
+    setPdfDownloading(true);
+    try {
+      const { file, fileName } = await getPDFFile(job.id);
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.share &&
+        navigator.canShare?.({ files: [file] })
+      ) {
+        try {
+          await navigator.share({ title: job.titulo, text, files: [file] });
+          return;
+        } catch (err) {
+          if (err instanceof Error && err.name === "AbortError") return;
+        }
       }
+
+      // Fallback for desktop browsers that don't support sharing files via Web Share API:
+      // download the PDF so the user can attach it, and open WhatsApp.
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setPdfError(err instanceof Error ? err.message : "No se pudo generar el PDF para compartir");
+    } finally {
+      setPdfDownloading(false);
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-  }, [job]);
+  }, [job, getPDFFile, setPdfError]);
 
   const handleDeleteJob = useCallback(() => {
     if (!job) return;
@@ -462,17 +487,10 @@ export function TrabajoDetail({
               <div className="order-1 lg:col-start-1 space-y-4">
                 <div className="hidden md:flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2 text-sm font-medium text-on-surface-variant/60">
-                    {isEmbedded ? (
-                      onBack && (
-                        <button onClick={onBack} className="xl:hidden flex items-center gap-1 hover:text-primary transition-colors">
-                          <ChevronLeft className="w-4 h-4" />
-                          Volver
-                        </button>
-                      )
-                    ) : (
-                      <button onClick={() => router.push(popHistory(backDest))} className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer">
+                    {isEmbedded && onBack && (
+                      <button onClick={onBack} className="xl:hidden flex items-center gap-1 hover:text-primary transition-colors">
                         <ChevronLeft className="w-4 h-4" />
-                        Volver a {backLabel}
+                        Volver
                       </button>
                     )}
                   </div>

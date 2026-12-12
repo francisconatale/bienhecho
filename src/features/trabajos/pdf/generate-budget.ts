@@ -121,8 +121,9 @@ export async function generateBudgetPDF(
     materiales,
     userProfile,
   }: PDFData,
-  params?: PDFParams
-): Promise<void> {
+  params?: PDFParams,
+  options?: { openInNewTab?: boolean }
+): Promise<{ file: File; fileName: string }> {
   const [{ default: jsPDF }, autoTable] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
@@ -503,6 +504,12 @@ export async function generateBudgetPDF(
     creator: "Bien Hecho"
   });
   
-  const pdfBlobUrl = doc.output("bloburl");
-  window.open(pdfBlobUrl.toString(), "_blank");
+  if (options?.openInNewTab !== false) {
+    const pdfBlobUrl = doc.output("bloburl");
+    window.open(pdfBlobUrl.toString(), "_blank");
+  }
+
+  const blob = doc.output("blob");
+  const file = new File([blob], fileName, { type: "application/pdf" });
+  return { file, fileName };
 }

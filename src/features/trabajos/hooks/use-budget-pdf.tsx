@@ -59,5 +59,10 @@ export function useBudgetPDF() {
     await generateBudgetPDF(data, params);
   };
 
-  return { downloadPDF, getBudgetData };
+  const getPDFFile = async (jobId: string, params?: PDFParams) => {
+    const data = await getBudgetData(jobId);
+    return generateBudgetPDF(data, params, { openInNewTab: false });
+  };
+
+  return { downloadPDF, getBudgetData, getPDFFile };
 }
