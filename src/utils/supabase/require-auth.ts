@@ -3,7 +3,7 @@ import { createClient } from "./server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-export const getAuthUser = cache(async () => {
+const getAuthUser = cache(async () => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return { supabase, user };

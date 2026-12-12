@@ -14,10 +14,10 @@ import { AuroraBackground } from "@/components/ui/aurora-background";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { useNavigationOrigin } from "@/contexts/navigation-origin-context";
 
-export function getStatusColor(estado: string): string {
+function getStatusColor(estado: string): string {
   switch (estado) {
     case "pagado":
-      return "bg-[#E8F5E9] text-[#2E7D32] dark:bg-[#2E7D32]/20 dark:text-[#81C784]";
+      return "bg-primary-container text-on-primary-container";
     case "presupuestado":
       return "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400";
     case "borrador":
@@ -27,10 +27,10 @@ export function getStatusColor(estado: string): string {
   }
 }
 
-export function getStatusDotColor(estado: string): string {
+function getStatusDotColor(estado: string): string {
   switch (estado) {
     case "pagado":
-      return "bg-[#4CAF50]";
+      return "bg-success";
     case "presupuestado":
       return "bg-amber-500";
     case "borrador":
@@ -214,9 +214,9 @@ export function ClientDetailPane({
               <span className={cn(
                 "text-[22px] md:text-2xl font-bold tabular-nums truncate",
                 deudaTotal > 0
-                  ? "text-[#DC2626] dark:text-[#FCA5A5]"
+                  ? "text-error"
                   : deudaTotal < 0
-                    ? "text-[#16A34A] dark:text-[#86EFAC]"
+                    ? "text-success"
                     : "text-on-surface"
               )}>
                 {deudaTotal === 0 ? "$0" : `${deudaTotal > 0 ? "-" : ""}${formatCurrency(Math.abs(deudaTotal))}`}
@@ -225,9 +225,9 @@ export function ClientDetailPane({
             <div className={cn(
               "w-10 h-10 rounded-full flex items-center justify-center shrink-0",
               deudaTotal > 0
-                ? "bg-[#DC2626]/10 text-[#DC2626] dark:bg-[#DC2626]/20 dark:text-[#FCA5A5]"
+                ? "bg-error-container text-on-error-container"
                 : deudaTotal < 0
-                  ? "bg-[#16A34A]/10 text-[#16A34A] dark:bg-[#16A34A]/20 dark:text-[#86EFAC]"
+                  ? "bg-primary-container text-on-primary-container"
                   : "bg-on-surface/5 text-on-surface-variant"
             )}>
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -12,4 +12,3 @@ export const ClientSchema = z.object({
   created_at: z.string(),
 });
 
-export type Client = z.infer<typeof ClientSchema>;

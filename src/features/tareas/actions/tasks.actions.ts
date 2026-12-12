@@ -2,9 +2,6 @@
 
 import { tasksService } from "@/features/tareas/services/tasks.service";
 
-export const tasksService_getAll: typeof tasksService.getAll = async (...args) =>
-  tasksService.getAll(...args);
-
 export const tasksService_getPaginated: typeof tasksService.getPaginated = async (...args) =>
   tasksService.getPaginated(...args);
 

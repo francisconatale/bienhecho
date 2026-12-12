@@ -5,7 +5,7 @@ import { Cobro } from "@/types";
 
 import { z } from "zod";
 
-export const cobroSchema = z.object({
+const cobroSchema = z.object({
   monto_cobrado: z.coerce.number().min(0.01, "El monto debe ser mayor a 0"),
   fecha_cobro: z.string().min(1, "La fecha es obligatoria"),
   forma_pago: z.string().optional(),

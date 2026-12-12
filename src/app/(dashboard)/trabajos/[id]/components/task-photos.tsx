@@ -9,7 +9,6 @@ import { PhotoUpload } from "./photo-upload";
 import { cn } from "@/lib/utils";
 import { taskPhotosService_getByTaskId, taskPhotosService_uploadFile, taskPhotosService_create, taskPhotosService_delete } from "@/features/tareas/actions/task-photos.actions";
 import { useConfirm } from "@/hooks/use-confirm";
-import { TareaPhotosSkeleton } from "@/components/ui/skeletons";
 
 interface TaskPhotosProps {
   tareaId: string;
@@ -121,7 +120,7 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
   }, [viewerPhotoIndex, goToPrev, goToNext, closeViewer]);
 
   if (isLoading) {
-    return <TareaPhotosSkeleton />;
+    return null;
   }
 
   return (

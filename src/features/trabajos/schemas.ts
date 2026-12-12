@@ -21,5 +21,3 @@ export const JobSchema = z.object({
   clientes: ClientSchema.nullable().optional(),
 });
 
-export type JobStatus = z.infer<typeof JobStatusSchema>;
-export type Job = z.infer<typeof JobSchema>;

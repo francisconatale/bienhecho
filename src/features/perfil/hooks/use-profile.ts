@@ -1,5 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { profileService_get, profileService_update } from "@/features/perfil/actions/profile.actions";
+import { useQuery } from "@tanstack/react-query";
+import { profileService_get } from "@/features/perfil/actions/profile.actions";
 import type { Profile } from "@/features/perfil/services/profile.service";
 import { useAuth } from "@/contexts/auth-context";
 
@@ -25,16 +25,4 @@ export function useProfile(initialData?: Profile | null) {
     error,
     refetchProfile: refetch,
   };
-}
-
-export function useUpdateProfile() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (updates: Partial<Pick<Profile, "nombre" | "rubro">>) =>
-      profileService_update(updates),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
-    },
-  });
 }

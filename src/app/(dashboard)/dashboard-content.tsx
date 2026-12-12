@@ -1,6 +1,5 @@
 "use client";
 
-import { DashboardSkeleton } from "@/components/ui/skeletons";
 import { useDashboard } from "./hooks/use-dashboard";
 import { ActionsList } from "./components/actions-list";
 import { AlertsList } from "./components/alerts-list";
@@ -33,7 +32,7 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
   if (isLoading) {
     return (
       <main id="main-content">
-        <DashboardSkeleton />
+        null
       </main>
     );
   }

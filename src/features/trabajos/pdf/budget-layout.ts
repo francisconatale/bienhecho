@@ -32,11 +32,6 @@ export const LAYOUT = {
   deParaLineGap: 5,
 } as const;
 
-export function getPageLayout(pageWidth: number) {
-  const colWidth = (pageWidth - LAYOUT.margin * 2) / 2;
-  return { pageWidth, colWidth };
-}
-
 export interface LayoutItem {
   desc: string;
   qty: number;

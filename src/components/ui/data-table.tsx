@@ -20,10 +20,8 @@ interface DataTableProps<T> {
   title?: string;
   actions?: ReactNode;
   emptyMessage?: string;
-  topContent?: ReactNode;
   footerRow?: ReactNode;
   renderRow?: (item: T) => ReactNode;
-  rowLabel?: (item: T) => string;
 }
 
 export function DataTable<T>({
@@ -35,10 +33,8 @@ export function DataTable<T>({
   title,
   actions,
   emptyMessage = "No hay datos.",
-  topContent,
   footerRow,
   renderRow,
-  rowLabel,
 }: DataTableProps<T>) {
   return (
     <div className="bg-surface/80 dark:bg-surface/50 backdrop-blur-sm rounded-xl overflow-hidden border border-outline-variant/15 shadow-sm">
@@ -52,8 +48,6 @@ export function DataTable<T>({
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
       )}
-
-      {topContent}
 
       <div className="overflow-x-auto w-full">
         <table className="w-full">
@@ -107,7 +101,6 @@ export function DataTable<T>({
                           (e.key === "Enter" || e.key === " ") && onRowClick(item),
                         tabIndex: 0,
                         role: "button",
-                        "aria-label": rowLabel ? `Ver detalle de ${rowLabel(item)}` : undefined,
                       }
                     : {})}
                 >

@@ -9,7 +9,6 @@ import { useClickOutside } from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
 import { MobilePageHeader } from "@/components/ui/mobile-page-header";
 import { TaskPhotos } from "./task-photos";
-import { TareaDetailSkeleton } from "@/components/ui/skeletons";
 import { useConfirm } from "@/hooks/use-confirm";
 
 interface TaskDetailPanelProps {
@@ -120,7 +119,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
     }
   });
 
-  if (isLoading) return <TareaDetailSkeleton />;
+  if (isLoading) return null;
   if (!job || !task) return null;
 
   return (

@@ -1,263 +1,156 @@
 "use client";
 
-import { useState, useRef, useMemo, useEffect, useDeferredValue } from "react";
-import { Briefcase, Pencil, X, Check } from "lucide-react";
+import { useState, useDeferredValue } from "react";
+import { useRouter } from "next/navigation";
+import { GridList, GridListItem } from "react-aria-components";
+import { Briefcase, Search, ChevronRight, MapPin } from "lucide-react";
+import { NavBar } from "@/components/ui/nav-bar";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { jobsService_delete, jobsService_getPaginated, jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
+import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 import { Job } from "@/types";
 import { useServerPagination } from "@/hooks/use-server-pagination";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { TrabajoDetail } from "./trabajo-detail";
-import { JobStatusSelector } from "@/app/(dashboard)/trabajos/[id]/components/job-status";
-import { MobileHeaderActions } from "@/components/ui/mobile-header-actions";
-import { MasterDetail } from "@/components/ui/master-detail";
-import { MasterDetailSkeleton } from "@/components/ui/skeletons";
-import { useConfirm } from "@/hooks/use-confirm";
-import { AuroraBackground } from "@/components/ui/aurora-background";
 import { useDebounce } from "@/hooks/use-debounce";
-
+import { PaginationButtons } from "@/components/ui/pagination-buttons";
+import { QueryState } from "@/components/ui/query-state";
 import { formatCurrency } from "@/lib/utils";
 
+const STATUS_LABELS: Record<string, string> = {
+  borrador: "Borrador",
+  presupuestado: "Presupuestado",
+  pagado: "Pagado",
+};
 
-
-export function JobList({ initialData }: { initialData?: { data: Job[], total: number } }) {
-  const searchParams = useSearchParams();
+export function JobList({ initialData }: { initialData?: { data: Job[]; total: number } }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const queryClient = useQueryClient();
-  const [ConfirmDialog, confirm] = useConfirm();
-
-  const deleteJobMutation = useMutation({
-    mutationFn: (id: string) => jobsService_delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["clients"] });
-    }
-  });
-
   const [search, setSearch] = useState("");
-  const selectedId = searchParams.get("id");
-
-  const handleSelectedIdChange = (id: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (id) {
-      params.set("id", id);
-      params.delete("dir");
-      params.delete("task");
-      params.delete("view");
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
-    } else {
-      params.delete("id");
-      params.delete("dir");
-      params.delete("task");
-      params.delete("view");
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    }
-  };
-
-  const isBackDirection = searchParams.get("dir") === "back";
-
-  const [editTargetId, setEditTargetId] = useState<string | null>(null);
-  const [isHeaderEditing, setIsHeaderEditing] = useState(false);
-  const editingJobIdRef = useRef<string | null>(null);
-
-  const [page, setPage] = useState(1);
-  const pageSize = 10;
-  
-  // Use debounce to prevent querying the server on every keystroke
   const debouncedSearch = useDebounce(search, 300);
+  const deferredSearch = useDeferredValue(debouncedSearch);
+  const pag = useServerPagination(12);
 
-  const { data, isLoading } = useQuery({ 
-    queryKey: ["jobs", "paginated", page, pageSize, debouncedSearch], 
-    queryFn: () => jobsService_getPaginated(page, pageSize, debouncedSearch),
-    initialData: page === 1 && debouncedSearch === "" ? initialData : undefined,
+  const jobsQuery = useQuery({
+    queryKey: ["jobs", "paginated", pag.currentPage, pag.pageSize, deferredSearch],
+    queryFn: () =>
+      jobsService_getPaginated(pag.currentPage, pag.pageSize, deferredSearch || undefined),
     placeholderData: keepPreviousData,
+    initialData:
+      pag.currentPage === 1 && !deferredSearch && initialData ? initialData : undefined,
   });
 
-  const jobs = data?.data || [];
-  const total = data?.total || 0;
-
-  const serverPag = useServerPagination(total, pageSize);
-
-  // Since we already made useServerPagination:
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const isFirstPage = page === 1;
-  const isLastPage = page >= totalPages;
-
-  const pag = {
-    paginatedItems: jobs as any[],
-    currentPage: page,
-    totalPages,
-    totalItems: total,
-    pageSize,
-    isFirstPage,
-    isLastPage,
-    goToPage: (p: number) => setPage(Math.max(1, Math.min(p, totalPages))),
-    nextPage: () => !isLastPage && setPage(p => p + 1),
-    prevPage: () => !isFirstPage && setPage(p => p - 1),
-    setPageSize: () => {},
-  };
-  
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const { data: missingJobData, isLoading: isLoadingMissing } = useQuery({
-    queryKey: ["job", selectedId],
-    queryFn: () => jobsService_getById(selectedId!),
-    enabled: !!selectedId && !jobs.some(j => j.id === selectedId),
-  });
-
-  const selectedInPage = jobs.find((j) => j.id === selectedId) || null;
-  const selected = selectedInPage || missingJobData || null;
-
-  if ((isLoading && jobs.length === 0) || isLoadingMissing) {
-    return <MasterDetailSkeleton />;
-  }
+  const total = jobsQuery.data?.total ?? jobsQuery.data?.data.length ?? 0;
 
   return (
-    <div className="flex flex-col flex-1 bg-transparent relative overflow-hidden">
+    <div className="flex flex-col flex-1 w-full">
+      <NavBar
+        title="Trabajos"
+        subtitle={`${total} ${total === 1 ? "trabajo" : "trabajos"} registrados`}
+        actionLabel="+"
+        onAction={() => router.push("/trabajos/nuevo")}
+      />
 
-      <MasterDetail
-        detailAnimationClass={isBackDirection ? "animate-slide-in-left" : "animate-page-in"}
-        selectedId={selectedId}
-        selectedItem={selected}
-        onSelectedChange={handleSelectedIdChange}
-        hideMobileBackButton={!!searchParams.get("task") || !!searchParams.get("view")}
-        items={jobs}
-        getItemId={(j: any) => j.id}
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Filtrar trabajos..."
-        countLabel="trabajos"
-        mobileTitle="Trabajos"
-        mobileDescription="Gestioná tus proyectos."
-        detailTitle={(job) => job.titulo}
-        detailRightAction={(job) => {
-          const isThisEditing = isHeaderEditing && editingJobIdRef.current === job.id;
-          return (
-            <MobileHeaderActions
-              isEditing={isThisEditing}
-              onEditStart={() => {
-                editingJobIdRef.current = job.id;
-                setEditTargetId(job.id);
-              }}
-              onCancel={() => {
-                document.querySelector<HTMLButtonElement>('[data-job-header-cancel]')?.click();
-              }}
-              onSave={() => {
-                document.querySelector<HTMLButtonElement>('[data-job-header-save]')?.click();
-              }}
-              onDelete={() => {
-                confirm({
-                  title: "Eliminar Trabajo",
-                  description: `¿Estás seguro de que querés eliminar el trabajo "${job.titulo}"? Todas sus tareas, visitas y materiales se borrarán, pero los cobros y transacciones registrados se conservarán.`,
-                  confirmText: "Eliminar",
-                  variant: "danger",
-                  action: async () => {
-                    await deleteJobMutation.mutateAsync(job.id);
-                    if (selectedId === job.id) {
-                      handleSelectedIdChange(null);
-                    }
-                  }
-                });
-              }}
-            />
-          );
-        }}
-        pagination={pag as any}
-        creationHref="/trabajos/nuevo"
-        renderItem={(job: any, isSelected) => {
-          const tareas = Array.isArray(job.tareas) ? job.tareas : [];
-          const done = tareas.filter((t: any) => t.completada).length;
-          const pct = tareas.length ? Math.round((done / tareas.length) * 100) : 0;
-          return (
-            <button
-              onClick={() => handleSelectedIdChange(job.id)}
-              className={`relative group w-full text-left px-4 md:px-5 py-4 transition-colors duration-200 cursor-pointer md:rounded-none md:border-0 md:border-b md:border-outline-variant/5 md:bg-transparent md:shadow-none hover:bg-black/[0.02] dark:hover:bg-white/[0.02] md:hover:bg-on-surface/5 ${
-                isSelected ? "md:bg-primary/15 dark:md:bg-primary/25 md:border-b-outline-variant/5" : ""
-              }`}
-            >
-              {isSelected && <div className="hidden md:block absolute left-0 top-0 bottom-0 w-1 bg-primary shadow-[0_0_8px_var(--color-primary)]" />}
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className={`w-8 h-8 flex items-center justify-center shrink-0 transition-colors duration-[180ms] ${
-                  isSelected ? "text-primary" : "text-on-surface-variant/40"
-                }`}>
-                  <Briefcase className="w-5 h-5" strokeWidth={1.5} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className={`font-semibold text-sm md:text-base truncate transition-colors ${isSelected ? "text-primary" : "text-on-surface"}`}>{job.titulo}</div>
-                  <div className="flex items-center justify-between gap-2 mt-1.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-on-surface/5 text-on-surface-variant/80 capitalize">
-                      {job.estado.replace(/_/g, " ")}
-                    </span>
-                    <span className="text-[13px] font-semibold text-on-surface tabular-nums shrink-0">
-                      {formatCurrency(job.presupuesto || 0)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="h-1 flex-1 rounded-full bg-on-surface/5 overflow-hidden">
-                      <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${pct}%` }} />
-                    </div>
-                    <span className="text-[11px] font-medium text-on-surface-variant/60 tabular-nums shrink-0">{pct}%</span>
-                  </div>
-                </div>
-              </div>
-            </button>
-          );
-        }}
-        renderRailItem={(job, isActive) => (
-          <button
-            onClick={() => handleSelectedIdChange(job.id)}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-90 ${
-              isActive
-                ? "bg-primary text-white shadow-md shadow-primary/30"
-                : "bg-on-surface/5 text-on-surface-variant hover:bg-on-surface/10"
-            }`}
-            title={job.titulo}
-          >
-            <Briefcase className="w-4 h-4" strokeWidth={2} />
-          </button>
-        )}
-        renderDetail={(job) => (
-          <TrabajoDetail
-            id={job.id}
-            isEmbedded
-            onBack={() => {
-              handleSelectedIdChange(null);
-              setIsHeaderEditing(false);
-              editingJobIdRef.current = null;
-            }}
-            startEditing={editTargetId === job.id}
-            onEditStarted={() => setEditTargetId(null)}
-            onEditingChange={(editing) => {
-              setIsHeaderEditing(editing);
-              if (!editing) editingJobIdRef.current = null;
-            }}
-          />
-        )}
-        emptyDetail={
-          <div className="flex-1 flex items-start justify-center pt-16 text-on-surface-variant relative">
-            <div className="text-center z-10 relative">
-              <Briefcase className="w-8 h-8 md:w-12 md:h-12 mx-auto mb-2 opacity-15" />
-              <p className="text-xs md:text-base font-medium">Seleccioná un trabajo</p>
-            </div>
+      <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
+
+      {/* Search bar */}
+      <div className="relative max-w-md">
+        <Search className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            pag.goToPage(1);
+          }}
+          placeholder="Buscar por descripción, dirección o cliente..."
+          className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+        />
+      </div>
+
+      {/* Content */}
+      <QueryState
+        query={jobsQuery}
+        isEmpty={(data) => data.data.length === 0}
+        skeleton={
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-36 rounded-2xl bg-surface border border-outline animate-pulse" />
+            ))}
           </div>
         }
-        emptyState={
-          <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
-            <Briefcase className="w-16 h-16 md:w-20 md:h-20 text-on-surface-variant/20 mb-6" strokeWidth={1} />
-            <h3 className="text-base md:text-lg font-bold text-on-surface mb-1.5">
-              Seleccioná un trabajo
+        empty={
+          <div className="flex-1 flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border border-dashed border-outline bg-surface-container/50">
+            <Briefcase className="w-12 h-12 text-on-surface-variant/30 mb-4" strokeWidth={1.5} />
+            <h3 className="text-base font-semibold text-on-surface mb-1">
+              {search ? "No se encontraron trabajos" : "Todavía no tenés trabajos"}
             </h3>
-            <p className="text-xs md:text-sm text-on-surface-variant max-w-[260px] leading-relaxed">
-              Elegí un trabajo de la lista o creá uno nuevo para hacer seguimiento de presupuestos, tareas y pagos.
+            <p className="text-sm text-on-surface-variant max-w-xs">
+              {search
+                ? "Probá con otro término de búsqueda."
+                : "Creá tu primer trabajo para empezar a presupuestar."}
             </p>
           </div>
         }
-      />
-      <ConfirmDialog />
+      >
+        {(data) => (
+          <>
+            <GridList
+              aria-label="Lista de trabajos"
+              layout="grid"
+              items={data.data}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 outline-none"
+            >
+              {(job) => (
+                <GridListItem
+                  id={job.id}
+                  textValue={job.titulo}
+                  href={`/trabajos/${job.id}`}
+                  className="group relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all cursor-pointer"
+                >
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-[15px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        {job.clientes?.nombre || "Sin cliente"}
+                      </h3>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-container text-on-primary-container shrink-0">
+                        {STATUS_LABELS[job.estado] ?? job.estado}
+                      </span>
+                    </div>
+                    <p className="text-sm text-on-surface-variant line-clamp-2">
+                      {job.titulo}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-outline/40 text-xs">
+                    <span className="text-on-surface-variant">
+                      {job.created_at
+                        ? new Date(job.created_at).toLocaleDateString("es-AR", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : ""}
+                    </span>
+                    <span className="text-base font-bold text-on-surface tabular-nums">
+                      {formatCurrency(job.total_estimado || job.presupuesto || 0)}
+                    </span>
+                  </div>
+                </GridListItem>
+              )}
+            </GridList>
+
+            {data.total > pag.pageSize && (
+              <div className="pt-2">
+                <PaginationButtons
+                  currentPage={pag.currentPage}
+                  totalPages={Math.ceil(data.total / pag.pageSize)}
+                  totalItems={data.total}
+                  pageSize={pag.pageSize}
+                  onPageChange={pag.goToPage}
+                />
+              </div>
+            )}
+          </>
+        )}
+      </QueryState>
+      </div>
     </div>
   );
 }

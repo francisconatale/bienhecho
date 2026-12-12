@@ -1,23 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { User, Users } from "lucide-react";
+import { GridList, GridListItem } from "react-aria-components";
+import { Search, Plus, Users, Phone, Mail, MapPin, ChevronRight } from "lucide-react";
+import { NavBar } from "@/components/ui/nav-bar";
 import { ClientForm } from "./client-form";
 import { Modal } from "@/components/ui/modal";
-import { MasterDetail } from "@/components/ui/master-detail";
-import { MobileHeaderActions } from "@/components/ui/mobile-header-actions";
-import { ClientDetailPane } from "./client-detail-pane";
-import { ClientItem } from "./client-item";
-import { MasterDetailSkeleton } from "@/components/ui/skeletons";
+import { PaginationButtons } from "@/components/ui/pagination-buttons";
 import { useClients } from "../hooks/use-clients";
-import { AuroraBackground } from "@/components/ui/aurora-background";
 import { Client } from "@/types";
 
-export function ClientList({ initialData }: { initialData?: { data: Client[], total: number } }) {
+export function ClientList({ initialData }: { initialData?: { data: Client[]; total: number } }) {
   const {
     search,
     setSearch,
-    selectedId,
     handleSelectedIdChange,
     showCreationForm,
     setShowCreationForm,
@@ -33,96 +28,135 @@ export function ClientList({ initialData }: { initialData?: { data: Client[], to
     ConfirmDialog,
   } = useClients(initialData);
 
-  // Reset selectedJobId when client changes
-  const handleClientChange = (id: string | null) => {
-    handleSelectedIdChange(id);
-    setShowCreationForm(false);
+  const handleCloseDetail = () => {
+    handleSelectedIdChange(null);
+    setIsEditing(false);
   };
 
   if (isLoading && filtered.length === 0) {
-    return <MasterDetailSkeleton />;
+    return null;
   }
 
   return (
-    <div className="flex flex-col flex-1 bg-transparent relative overflow-hidden">
-      <MasterDetail<Client>
-        selectedId={selectedId}
-        selectedItem={selected}
-        onSelectedChange={handleClientChange}
-        items={filtered as Client[]}
-        getItemId={(c) => c.id}
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Filtrar clientes..."
-        countLabel="cliente(s)"
-        mobileTitle="Clientes"
-        mobileDescription="Gestioná tus clientes."
-        detailTitle={(client) => client.nombre}
-        detailRightAction={(client) => (
-          <MobileHeaderActions
-            isEditing={isEditing}
-            hasChanges={isEditing}
-            onEditStart={() => setIsEditing(true)}
-            onCancel={() => setIsEditing(false)}
-            onSave={() => {
-              document.querySelector<HTMLButtonElement>('[data-client-save]')?.click();
-            }}
-            onDelete={() => handleDelete(client)}
-          />
-        )}
-        pagination={pag}
-        onToggleCreation={handleToggleCreation}
-        renderItem={(client, isSelected) => (
-          <ClientItem
-            client={client}
-            isSelected={isSelected}
-            onSelect={handleSelectedIdChange}
-          />
-        )}
-        renderRailItem={(client, isActive) => (
-          <button
-            onClick={() => { handleSelectedIdChange(client.id); setShowCreationForm(false); }}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-all duration-200 ease-spring cursor-pointer active:scale-[0.96] ${
-              isActive
-                ? "bg-primary text-white shadow-md shadow-primary/30"
-                : "bg-primary/10 text-primary/70 hover:bg-primary/20"
-            }`}
-            title={client.nombre}
-          >
-            {client.nombre.charAt(0)}
-          </button>
-        )}
-        renderDetail={(client) => (
-          <ClientDetailPane
-            client={client}
-            onDelete={handleDelete}
-            onBack={() => handleClientChange(null)}
-            isEditing={isEditing}
-            setIsEditing={setIsEditing}
-          />
-        )}
-        emptyDetail={
-          <div className="flex-1 flex items-start justify-center pt-16 text-on-surface-variant relative">
-            <AuroraBackground preset="perfil" />
-            <div className="text-center z-10 relative">
-              <User className="w-8 h-8 md:w-12 md:h-12 mx-auto mb-2 opacity-15" />
-              <p className="text-xs md:text-base font-medium">Seleccioná un cliente</p>
-            </div>
-          </div>
-        }
-        emptyState={
-          <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
-            <Users className="w-16 h-16 md:w-20 md:h-20 text-on-surface-variant/20 mb-6" strokeWidth={1} />
-            <h3 className="text-base md:text-lg font-bold text-on-surface mb-1.5">
-              Seleccioná un cliente
-            </h3>
-            <p className="text-xs md:text-sm text-on-surface-variant max-w-[260px] leading-relaxed">
-              Elegí un cliente de la lista o creá uno nuevo para empezar a gestionar sus trabajos.
-            </p>
-          </div>
-        }
+    <div className="flex flex-col flex-1 w-full">
+      <NavBar
+        title="Clientes"
+        subtitle={`${filtered.length} ${filtered.length === 1 ? "cliente" : "clientes"} registrados`}
+        actionLabel="+"
+        onAction={handleToggleCreation}
       />
 
+      <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
+
+      {/* Search bar */}
+      <div className="relative max-w-md">
+        <Search className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por nombre, teléfono o email..."
+          className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+        />
+      </div>
+
+      {/* Content */}
+      {filtered.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border border-dashed border-outline bg-surface-container/50">
+          <Users className="w-12 h-12 text-on-surface-variant/30 mb-4" strokeWidth={1.5} />
+          <h3 className="text-base font-semibold text-on-surface mb-1">
+            {search ? "No se encontraron clientes" : "Todavía no tenés clientes"}
+          </h3>
+          <p className="text-sm text-on-surface-variant max-w-xs mb-5">
+            {search
+              ? "Probá con otro término de búsqueda."
+              : "Agregá tu primer cliente para empezar a gestionar sus trabajos y presupuestos."}
+          </p>
+          {!search && (
+            <button
+              type="button"
+              onClick={handleToggleCreation}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-outline text-sm font-medium text-on-surface hover:bg-surface-variant transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Crear cliente</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <GridList
+            aria-label="Lista de clientes"
+            layout="grid"
+            items={filtered as Client[]}
+            className="ios-list md:bg-transparent md:rounded-none md:divide-y-0 md:shadow-none md:overflow-visible md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4 outline-none"
+          >
+            {(client) => (
+              <GridListItem
+                id={client.id}
+                textValue={client.nombre}
+                href={`/clientes/${client.id}`}
+                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:rounded-2xl md:bg-surface md:shadow-[0_2px_12px_rgba(0,0,0,0.04)] md:dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] md:hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)] md:active:bg-surface"
+              >
+                <div className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-primary-container text-on-primary-container font-semibold text-sm flex items-center justify-center shrink-0">
+                      {client.nombre.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                        {client.nombre}
+                      </h3>
+                      <p className="text-xs text-on-surface-variant truncate mt-0.5 md:hidden">
+                        {client.telefono || client.email || client.direccion || "Sin datos de contacto"}
+                      </p>
+                      {client.direccion && (
+                        <p className="hidden md:flex text-xs text-on-surface-variant truncate items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3 shrink-0 text-on-surface-variant/70" />
+                          <span className="truncate">{client.direccion}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-on-surface-variant/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 md:mt-1" />
+                </div>
+
+                <div className="hidden md:flex flex-col gap-1.5 pt-3.5 border-t border-outline/60 text-xs text-on-surface-variant">
+                  {client.telefono && (
+                    <div className="flex items-center gap-2 truncate">
+                      <Phone className="w-3.5 h-3.5 text-on-surface-variant/70 shrink-0" />
+                      <span className="truncate">{client.telefono}</span>
+                    </div>
+                  )}
+                  {client.email && (
+                    <div className="flex items-center gap-2 truncate">
+                      <Mail className="w-3.5 h-3.5 text-on-surface-variant/70 shrink-0" />
+                      <span className="truncate">{client.email}</span>
+                    </div>
+                  )}
+                  {!client.telefono && !client.email && (
+                    <span className="text-on-surface-variant/60 italic">Sin datos de contacto</span>
+                  )}
+                </div>
+              </GridListItem>
+            )}
+          </GridList>
+
+          {pag && pag.totalPages > 1 && (
+            <div className="pt-2">
+              <PaginationButtons
+                currentPage={pag.currentPage}
+                totalPages={pag.totalPages}
+                totalItems={pag.totalItems}
+                pageSize={pag.pageSize}
+                onPageChange={pag.goToPage}
+              />
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Create Client Modal */}
       <Modal
         isOpen={showCreationForm}
         onClose={() => setShowCreationForm(false)}
@@ -135,6 +169,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[], to
       </Modal>
 
       <ConfirmDialog />
+      </div>
     </div>
   );
 }

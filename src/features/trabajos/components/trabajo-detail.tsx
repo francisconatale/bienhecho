@@ -21,9 +21,10 @@ import { useMaterials } from "@/app/(dashboard)/trabajos/[id]/hooks/use-material
 import { usePayments } from "@/app/(dashboard)/trabajos/[id]/hooks/use-payments";
 import { cn } from "@/lib/utils";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
-import { MobilePageHeader } from "@/components/ui/mobile-page-header";
+import { NavBar } from "@/components/ui/nav-bar";
+import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator } from "react-aria-components";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
-import { TrabajoDetailSkeleton } from "@/components/ui/skeletons";
 import { useTrabajoDetail } from "@/app/(dashboard)/trabajos/[id]/hooks/use-trabajo-detail";
 import { JobSummaryCards } from "@/app/(dashboard)/trabajos/[id]/components/job-summary-cards";
 import { EmitPdfDialog } from "@/app/(dashboard)/trabajos/[id]/components/emit-pdf-dialog";
@@ -208,6 +209,24 @@ export function TrabajoDetail({
     }
   }, [job, downloadPDF]);
 
+  useEffect(() => {
+    const onVerPdf = () => {
+      if (job?.estado === "borrador") {
+        handleEmitPresupuesto();
+      } else {
+        handleVerPDF();
+      }
+    };
+    const onPersonalizarPdf = () => handlePersonalizarPDF();
+
+    document.addEventListener("ver-pdf-job", onVerPdf);
+    document.addEventListener("personalizar-pdf-job", onPersonalizarPdf);
+    return () => {
+      document.removeEventListener("ver-pdf-job", onVerPdf);
+      document.removeEventListener("personalizar-pdf-job", onPersonalizarPdf);
+    };
+  }, [job?.estado, handleVerPDF]);
+
   const handleDeleteJob = useCallback(() => {
     if (!job) return;
     confirm({
@@ -244,7 +263,7 @@ export function TrabajoDetail({
 
   if (!job) {
     if (isLoadingJob) {
-      return <TrabajoDetailSkeleton />;
+      return null;
     }
     if (isEmbedded) return null;
     notFound();
@@ -273,15 +292,65 @@ export function TrabajoDetail({
       )}
 
       {!isEmbedded && !selectedTaskId && (
-        <MobilePageHeader
+        <NavBar
+          title={job.titulo}
+          subtitle={client?.nombre || job.clientes?.nombre}
+          backLabel="Trabajos"
           onBack={() => router.push(popHistory(backDest))}
-          isEditing={isHeaderEditing}
-          hasChanges={headerHasChanges}
-          onEditStart={job.estado !== "pagado" ? () => setIsHeaderEditing(true) : undefined}
-          onCancel={() => setIsHeaderEditing(false)}
-          onSave={() => {
-            document.querySelector<HTMLButtonElement>('[data-job-header-save]')?.click();
-          }}
+          rightContent={
+            <MenuTrigger>
+              <AriaButton
+                aria-label="Más opciones del trabajo"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 rounded-xl text-[var(--primary,var(--color-primary))] hover:bg-on-surface/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              >
+                <MoreVertical className="w-5 h-5" />
+              </AriaButton>
+              <Popover
+                placement="bottom end"
+                className="min-w-[190px] rounded-2xl bg-surface border border-outline/60 shadow-lg p-1.5 z-50 outline-none"
+              >
+                <Menu className="outline-none flex flex-col gap-0.5">
+                  {job.estado !== "pagado" && (
+                    <MenuItem
+                      onAction={() => setIsHeaderEditing(true)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4 text-on-surface-variant" />
+                      <span>Editar</span>
+                    </MenuItem>
+                  )}
+                  <MenuItem
+                    onAction={() => {
+                      if (job.estado === "borrador") {
+                        handleEmitPresupuesto();
+                      } else {
+                        handleVerPDF();
+                      }
+                    }}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
+                  >
+                    <FileDown className="w-4 h-4 text-on-surface-variant" />
+                    <span>{job.estado === "borrador" ? "Generar presupuesto" : "Ver PDF"}</span>
+                  </MenuItem>
+                  <MenuItem
+                    onAction={handlePersonalizarPDF}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
+                  >
+                    <Palette className="w-4 h-4 text-on-surface-variant" />
+                    <span>Personalizar PDF</span>
+                  </MenuItem>
+                  <Separator className="h-px bg-outline/50 my-1" />
+                  <MenuItem
+                    onAction={handleDeleteJob}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-error hover:bg-error-container focus:bg-error-container outline-none cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>Eliminar</span>
+                  </MenuItem>
+                </Menu>
+              </Popover>
+            </MenuTrigger>
+          }
         />
       )}
 
@@ -298,12 +367,11 @@ export function TrabajoDetail({
       )}
       {/* View overlays (mobile) */}
       {!selectedTaskId && viewParam && (
-        <div className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden pt-28 px-4 pb-8">
-          <MobilePageHeader 
-            onBack={handleViewClose} 
-            isEditing={false} 
-            onCancel={() => {}} 
-            onSave={() => {}} 
+        <div className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden pt-4 px-4 pb-8">
+          <NavBar
+            title={job.titulo}
+            backLabel="Volver"
+            onBack={handleViewClose}
           />
           <div className="mt-2 mb-6">
             <h2 className="text-2xl font-black text-on-surface tracking-tight">
@@ -319,8 +387,8 @@ export function TrabajoDetail({
         "relative flex-1 w-full mx-auto",
         (selectedTaskId || viewParam) ? "hidden md:block" : "",
         isEmbedded 
-          ? "px-4 pt-28 pb-28 md:pt-6 md:px-8 max-w-full" 
-          : "px-4 pt-28 pb-28 md:px-8 md:pt-8 md:pb-12 max-w-[1400px] md:mt-0"
+          ? "px-4 pt-4 pb-28 md:pt-6 md:px-8 max-w-full" 
+          : "px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-12 max-w-[1400px] md:mt-0"
       )}>
         <div className={cn(
           "w-full",
@@ -397,42 +465,6 @@ export function TrabajoDetail({
                 isEmbedded ? "2xl:sticky 2xl:top-8" : "lg:sticky lg:top-32"
               )}>
                 <div className="relative overflow-hidden bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl border border-white/20 dark:border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
-                  
-                  {/* Progress Section */}
-                  <div className="p-4 md:p-5 flex flex-col gap-3">
-                    <div className="flex items-end justify-between">
-                      <h3 className="text-xs font-semibold text-on-surface-variant/70">Progreso</h3>
-                      {isLoadingTasks ? (
-                        <span className="w-20 h-4 bg-outline-variant/10 rounded animate-pulse" />
-                      ) : (
-                        <span className="text-xs font-bold text-on-surface-variant/50">
-                          {jobTasks.filter(t => t.completada).length} / {jobTasks.length} completadas
-                        </span>
-                      )}
-                    </div>
-                    
-                    {isLoadingTasks ? (
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1 h-3 bg-outline-variant/10 rounded-full animate-pulse" />
-                        <span className="w-8 h-4 bg-outline-variant/10 rounded animate-pulse" />
-                      </div>
-                    ) : (
-                      (() => {
-                        const total = jobTasks.length;
-                        const completed = jobTasks.filter((t) => t.completada).length;
-                        const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
-                        
-                        return (
-                          <div className="flex items-center gap-3">
-                            <div className="flex-1 h-3 bg-on-surface/5 dark:bg-black/20 rounded-full overflow-hidden relative">
-                              <div className="absolute top-0 left-0 h-full bg-primary transition-[width] duration-[600ms] ease-out" style={{ width: `${percentage}%` }} />
-                            </div>
-                            <span className="text-xs font-bold text-on-surface w-8 text-right">{percentage}%</span>
-                          </div>
-                        );
-                      })()
-                    )}
-                  </div>
 
                   <div className="h-px w-full bg-outline-variant/10" />
 
@@ -447,6 +479,10 @@ export function TrabajoDetail({
                       </span>
                       
                       <div className="flex flex-col gap-1 mt-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-on-surface-variant/70">Estado</span>
+                          <span className="text-xs font-bold text-on-surface capitalize">{job.estado}</span>
+                        </div>
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-medium text-on-surface-variant/70">Tareas</span>
                           {isLoadingTasks ? (
@@ -466,51 +502,6 @@ export function TrabajoDetail({
                       </div>
                     </div>
 
-                    <div className="pt-2">
-                      {job.estado === "borrador" ? (
-                        <>
-                          <button
-                            onClick={handleDownloadPDF}
-                            disabled={!hasItemsForBudget || generatingAction !== null}
-                            className={cn(
-                              "w-full py-3.5 rounded-xl font-bold text-[13px] transition-[background-color,transform] duration-200 ease-spring flex items-center justify-center gap-2",
-                              hasItemsForBudget
-                                ? "bg-primary text-white hover:bg-primary-dark active:scale-[0.96] ease-spring shadow-sm"
-                                : "bg-surface-variant text-on-surface-variant/70 cursor-not-allowed"
-                            )}
-                          >
-                            <FileDown className="w-4 h-4" strokeWidth={2.5} />
-                            Generar Presupuesto
-                          </button>
-                          <button
-                            onClick={handlePersonalizarPDF}
-                            disabled={!hasItemsForBudget || generatingAction !== null}
-                            className="w-full py-3 rounded-xl font-bold text-[12px] transition-[background-color,transform] duration-200 ease-spring flex items-center justify-center gap-2 bg-on-surface/5 text-on-surface-variant hover:bg-on-surface/10 active:scale-[0.96] ease-spring cursor-pointer mt-2"
-                          >
-                            <Palette className="w-3.5 h-3.5" strokeWidth={2.5} />
-                            Personalizar PDF
-                          </button>
-                        </>
-                      ) : (
-                        <div className="flex flex-col gap-2">
-                          <button
-                            onClick={handleVerPDF}
-                            disabled={generatingAction !== null || pdfDownloading}
-                            className="w-full py-3.5 rounded-xl font-bold text-[13px] transition-[background-color,transform] duration-200 ease-spring flex items-center justify-center gap-2 bg-primary text-white hover:bg-primary-dark active:scale-[0.96] ease-spring shadow-sm"
-                          >
-                            {pdfDownloading ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} /> : <FileDown className="w-4 h-4" strokeWidth={2.5} />}
-                            {pdfDownloading ? "Generando..." : "Ver PDF"}
-                          </button>
-                          <button
-                            onClick={handlePersonalizarPDF}
-                            className="w-full py-3 rounded-xl font-bold text-[12px] transition-[background-color,transform] duration-200 ease-spring flex items-center justify-center gap-2 bg-on-surface/5 text-on-surface-variant hover:bg-on-surface/10 active:scale-[0.96] ease-spring cursor-pointer"
-                          >
-                            <Palette className="w-3.5 h-3.5" strokeWidth={2.5} />
-                            Personalizar PDF
-                          </button>
-                        </div>
-                      )}
-                      
                       {pdfError && (
                         <p className="text-xs font-medium text-red-500 text-center mt-2">
                           {pdfError}
@@ -538,7 +529,6 @@ export function TrabajoDetail({
                           {marcarPagadoMutation.isPending ? "Procesando..." : "Marcar como Pagado"}
                         </button>
                       )}
-                    </div>
                   </div>
                 </div>
               </div>

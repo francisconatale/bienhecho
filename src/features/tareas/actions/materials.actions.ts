@@ -2,9 +2,6 @@
 
 import { materialsService } from "@/features/tareas/services/materials.service";
 
-export const materialsService_getAll: typeof materialsService.getAll = async (...args) =>
-  materialsService.getAll(...args);
-
 export const materialsService_getByJobId: typeof materialsService.getByJobId = async (...args) =>
   materialsService.getByJobId(...args);
 

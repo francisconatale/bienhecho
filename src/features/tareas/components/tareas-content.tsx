@@ -7,7 +7,6 @@ import { TareasFilter } from "./tareas-filter";
 import { TareasList } from "./tareas-list";
 import { ArrowLeft, LayoutList, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TareasSkeletonContent } from "@/components/ui/skeletons";
 import { TareasInitialData } from "../hooks/use-tareas";
 
 export function TareasContent({ initialData }: { initialData?: TareasInitialData }) {
@@ -98,7 +97,7 @@ export function TareasContent({ initialData }: { initialData?: TareasInitialData
         </div>
 
         {isLoading ? (
-          <TareasSkeletonContent />
+          null
         ) : (
           <div className={cn(
             "flex flex-col w-full", 

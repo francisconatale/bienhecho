@@ -9,7 +9,6 @@ import { clientsService_getById } from "@/features/clientes/actions/clients.acti
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { MetricasCuenta } from "./components/metricas-cuenta";
 import { TransaccionesList } from "./components/transacciones-list";
-import { CuentaCorrienteSkeleton, MetricasCuentaSkeleton, TransaccionesListSkeleton } from "@/components/ui/skeletons";
 
 export function CuentaCorrientePageClient({ id }: { id: string }) {
   const router = useRouter();
@@ -23,7 +22,7 @@ export function CuentaCorrientePageClient({ id }: { id: string }) {
     return (
       <>
         <AuroraBackground preset="perfil" />
-        <CuentaCorrienteSkeleton />
+        null
       </>
     );
   }
@@ -65,12 +64,12 @@ export function CuentaCorrientePageClient({ id }: { id: string }) {
         </div>
 
         <div className="space-y-6 relative">
-          <Suspense fallback={<MetricasCuentaSkeleton />}>
+          <Suspense fallback={null}>
             <MetricasCuenta clienteId={client.id} />
           </Suspense>
           
           <div className="grid grid-cols-1 gap-6">
-            <Suspense fallback={<TransaccionesListSkeleton />}>
+            <Suspense fallback={null}>
               <TransaccionesList clienteId={client.id} />
             </Suspense>
           </div>

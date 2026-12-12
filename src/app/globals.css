@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@radix-ui/colors/green.css";
+@import "@radix-ui/colors/green-dark.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==================================================
@@ -19,10 +21,22 @@
   --color-gray-900: #111827;
   --color-gray-950: #030712;
 
-  /* Colores Verdes */
+  /* Colores Primarios (Ink / Slate) */
+  --color-slate-50: #F8FAFC;
+  --color-slate-600: #475569;
+  --color-slate-800: #1E293B;
+  --color-slate-900: #0F172A;
+
+  /* Colores Acento (Terracotta / Copper) */
+  --color-terracotta-50: #FFF7ED;
+  --color-terracotta-500: #EA580C;
+  --color-terracotta-600: #C2410C;
+  --color-terracotta-900: #7C2D12;
+
+  /* Colores Verdes (Success semántico) */
   --color-green-50: #F0FDF4;
-  --color-green-500: #22C55E;
-  --color-green-600: #16A34A;
+  --color-green-500: #16A34A;
+  --color-green-600: #15803D;
   --color-green-900: #14532D;
 
   /* Colores Rojos */
@@ -41,54 +55,54 @@
    ================================================== */
 /* Declarados en @theme para generar las clases utilitarias (ej: bg-primary, text-on-surface) */
 @theme {
-  /* Marca */
-  --color-primary: var(--color-green-600);
-  --color-primary-dark: var(--color-green-900);
-  --color-secondary: var(--color-green-500);
-  --color-success: var(--color-green-500);
+  /* Marca (Radix Colors: green) */
+  --color-primary: var(--green-9);
+  --color-primary-dark: var(--green-10);
+  --color-secondary: var(--green-9);
+  --color-success: var(--green-9);
   
-  /* Fondos */
-  --color-background: var(--color-gray-50);
-  --color-grouped-bg-light: var(--color-gray-50);
-  --color-grouped-bg-dark: var(--color-gray-900);
+  /* Fondos (neutros sutilmente salvia) */
+  --color-background: #EEF2EF;
+  --color-grouped-bg-light: #EEF2EF;
+  --color-grouped-bg-dark: #141416;
   
   /* Superficies */
   --color-surface: var(--color-white);
-  --color-surface: var(--color-white);
-  --color-surface-container: var(--color-gray-50);
+  --color-surface-container: #EEF2EF;
   --color-surface-container-low: var(--color-white);
-  --color-surface-container-high: var(--color-gray-200);
-  --color-surface-container-highest: var(--color-gray-300);
-  --color-surface-variant: var(--color-gray-100);
+  --color-surface-container-high: #E4EBE6;
+  --color-surface-container-highest: #D2DDD6;
+  --color-surface-variant: #F4F7F5;
   
   /* Textos / Íconos */
-  --color-on-background: var(--color-gray-900);
-  --color-on-surface: var(--color-gray-900);
-  --color-on-surface-variant: var(--color-gray-500);
+  --color-on-background: #18201B;
+  --color-on-surface: #18201B;
+  --color-on-surface-variant: #5A665E;
   --color-on-primary: var(--color-white);
   --color-on-secondary: var(--color-white);
-  --color-on-success: var(--color-green-900);
+  --color-on-success: var(--color-white);
   
   /* Bordes */
-  --color-outline: var(--color-gray-200);
-  --color-outline-variant: var(--color-gray-300);
+  --color-outline: #D2DDD6;
+  --color-outline-variant: #B8C7BD;
   
   /* Error */
-  --color-error: var(--color-red-500);
+  --color-error: #C23B32;
+  --color-warning: #B7791F;
   --color-on-error: var(--color-white);
   --color-error-container: var(--color-red-100);
   --color-on-error-container: var(--color-red-800);
 
   /* Acento */
-  --color-accent: var(--color-amber-500);
-  --color-accent-dark: var(--color-amber-600);
-  --color-accent-foreground: var(--color-gray-900);
+  --color-accent: var(--green-9);
+  --color-accent-dark: var(--green-10);
+  --color-accent-foreground: var(--color-white);
 
   /* Containers (semánticos faltantes) */
-  --color-primary-container: var(--color-green-50);
-  --color-secondary-container: var(--color-green-50);
-  --color-on-primary-container: var(--color-green-900);
-  --color-on-secondary-container: var(--color-green-900);
+  --color-primary-container: var(--green-3);
+  --color-secondary-container: var(--green-3);
+  --color-on-primary-container: var(--green-11);
+  --color-on-secondary-container: var(--green-11);
   --color-ring: var(--color-primary);
   --color-input: var(--color-outline);
   --color-popover: var(--color-white);
@@ -149,53 +163,63 @@
   --glass-thin-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
-/* Sobrescritura de semánticos para el modo oscuro */
+/* Sobrescritura de semánticos para el modo oscuro (Radix custom: accent-dark #33D17A, gray-dark #5E5C64) */
 html.dark, :root.dark {
   /* Fondos */
-  --color-background: var(--color-gray-900);
-  --color-grouped-bg-light: var(--color-gray-900);
-  --color-grouped-bg-dark: var(--color-gray-950);
+  --color-background: #1E1E24;
+  --color-grouped-bg-light: #1E1E24;
+  --color-grouped-bg-dark: #18181D;
   
   /* Superficies */
-  --color-surface: var(--color-gray-800);
-  --color-surface-container: var(--color-gray-700);
-  --color-surface-container-low: var(--color-gray-800);
-  --color-surface-variant: var(--color-gray-700);
+  --color-surface: #282830;
+  --color-surface-container: #303039;
+  --color-surface-container-low: #282830;
+  --color-surface-container-high: #383842;
+  --color-surface-container-highest: #44434E;
+  --color-surface-variant: #303039;
   
   /* Textos / Íconos */
-  --color-on-background: var(--color-gray-100);
-  --color-on-surface: var(--color-gray-100);
-  --color-on-surface-variant: var(--color-gray-400);
+  --color-on-background: #F4F4F6;
+  --color-on-surface: #F4F4F6;
+  --color-on-surface-variant: #B4B2BC;
   
   /* Bordes */
-  --color-outline: var(--color-gray-600);
-  --color-outline-variant: var(--color-gray-700);
+  --color-outline: #52505A;
+  --color-outline-variant: #52505A;
   
-  /* Marca */
-  --color-primary: var(--color-green-500);
-  --color-primary-dark: var(--color-green-600);
-  --color-on-primary: var(--color-green-50);
+  /* Marca (hereda --green-* de green-dark.css) */
+  --color-primary: var(--green-9);
+  --color-primary-dark: var(--green-10);
+  --color-on-primary: var(--color-white);
   
   /* Secondary & Success */
-  --color-secondary: var(--color-green-600);
-  --color-success: var(--color-green-500);
-  --color-on-success: var(--color-green-900);
+  --color-secondary: var(--green-9);
+  --color-success: var(--green-9);
+  --color-on-success: var(--color-white);
+
+  /* Error & Warning */
+  --color-error: #EF4444;
+  --color-warning: var(--color-amber-400);
+  --color-on-error: var(--color-white);
+  --color-error-container: rgba(239, 68, 68, 0.16);
+  --color-on-error-container: #FCA5A5;
 
   /* Acento */
-  --color-accent: var(--color-amber-400);
-  --color-accent-dark: var(--color-amber-500);
+  --color-accent: var(--green-9);
+  --color-accent-dark: var(--green-10);
+  --color-accent-foreground: var(--color-white);
 
   /* Containers (dark) */
-  --color-primary-container: var(--color-gray-800);
-  --color-secondary-container: var(--color-gray-800);
-  --color-on-primary-container: var(--color-green-50);
-  --color-on-secondary-container: var(--color-green-50);
+  --color-primary-container: var(--green-3);
+  --color-secondary-container: var(--green-3);
+  --color-on-primary-container: var(--green-11);
+  --color-on-secondary-container: var(--green-11);
   --color-ring: var(--color-primary);
   --color-input: var(--color-outline);
-  --color-popover: var(--color-gray-800);
-  --color-popover-foreground: var(--color-gray-100);
-  --color-muted: var(--color-gray-700);
-  --color-muted-foreground: var(--color-gray-400);
+  --color-popover: #282830;
+  --color-popover-foreground: #F4F4F6;
+  --color-muted: #303039;
+  --color-muted-foreground: #B4B2BC;
 
   /* Materiales Vidrio (dark) */
   --glass-thick-bg: rgba(24, 24, 27, 0.85);
@@ -233,10 +257,17 @@ html.dark, :root.dark {
   .pt-safe { padding-top: env(safe-area-inset-top); }
   
   .input-field {
-    @apply w-full bg-on-surface/5 border border-outline-variant/20 px-4 py-3 text-sm font-normal text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all;
+    @apply w-full min-h-[48px] bg-on-surface/5 border border-outline-variant/20 px-4 py-3 text-base font-normal text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all;
     border-radius: var(--input-radius);
   }
-  textarea.input-field { @apply text-sm; }
+  textarea.input-field { @apply text-base; }
+
+  .ios-list {
+    @apply flex flex-col bg-surface rounded-2xl divide-y divide-outline/40 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] overflow-hidden;
+  }
+  .ios-list-item {
+    @apply flex items-center justify-between gap-3 px-4 py-3.5 active:bg-surface-container-high/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors cursor-pointer;
+  }
 
   @keyframes page-transition {
     from { opacity: 0; transform: translateY(8px); }

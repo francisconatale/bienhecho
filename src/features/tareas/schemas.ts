@@ -35,6 +35,3 @@ export const MaterialSchema = z.object({
   created_at: z.string(),
 });
 
-export type Task = z.infer<typeof TaskSchema>;
-export type TaskPhoto = z.infer<typeof TaskPhotoSchema>;
-export type Material = z.infer<typeof MaterialSchema>;

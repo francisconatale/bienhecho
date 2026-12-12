@@ -32,7 +32,7 @@ export function WizardNavigation({ currentQ, isLast, canAdvance, canSave, isLoad
           disabled={!canAdvance()}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all cursor-pointer ${
             canAdvance()
-              ? "bg-primary text-white shadow-sm shadow-primary/20 hover:bg-primary-dark active:scale-95"
+              ? "bg-primary text-on-primary shadow-sm shadow-primary/20 hover:bg-primary-dark active:scale-95"
               : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed"
           }`}
         >
@@ -45,12 +45,12 @@ export function WizardNavigation({ currentQ, isLast, canAdvance, canSave, isLoad
           disabled={!canSave || isLoading}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all cursor-pointer ${
             canSave && !isLoading
-              ? "bg-primary text-white shadow-sm shadow-primary/20 hover:bg-primary-dark active:scale-95"
+              ? "bg-primary text-on-primary shadow-sm shadow-primary/20 hover:bg-primary-dark active:scale-95"
               : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed"
           }`}
         >
           {isLoading ? (
-            <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <div className="w-3.5 h-3.5 border-2 border-on-primary/30 border-t-on-primary rounded-full animate-spin" />
           ) : (
             <Sparkles className="w-3.5 h-3.5" strokeWidth={2.5} />
           )}

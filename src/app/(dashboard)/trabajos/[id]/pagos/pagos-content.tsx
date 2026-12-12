@@ -7,7 +7,6 @@ import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { useQuery } from "@tanstack/react-query";
 import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { PaymentsDashboard } from "../components/payments-dashboard";
-import { PagosSkeleton } from "@/components/ui/skeletons";
 import { QueryState } from "@/components/ui/query-state";
 
 interface PagosContentProps {
@@ -23,7 +22,7 @@ export function PagosContent({ id }: PagosContentProps) {
   });
 
   return (
-    <QueryState query={jobQuery} skeleton={<PagosSkeleton />}>
+    <QueryState query={jobQuery} skeleton={null}>
       {(job) => {
         if (!job) {
           notFound();

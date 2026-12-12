@@ -8,7 +8,6 @@ import { useQuery } from "@tanstack/react-query";
 import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { MaterialList } from "../components/material-list";
 import { getBackUrl } from "./navigation";
-import { MaterialesSkeleton } from "@/components/ui/skeletons";
 
 interface MaterialesPageInnerProps {
   id: string;
@@ -25,7 +24,7 @@ export function MaterialesContent({ id }: MaterialesPageInnerProps) {
   });
 
   if (isLoading) {
-    return <MaterialesSkeleton />;
+    return null;
   }
 
   if (!job) {

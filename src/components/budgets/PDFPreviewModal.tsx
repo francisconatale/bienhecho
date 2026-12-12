@@ -89,7 +89,7 @@ export function PDFPreviewModal({ data, onDownload, onCancel, loading = false }:
                 step="0.1"
                 value={params.logoScale}
                 onChange={handleLogoScaleChange}
-                className="w-20 accent-[#3D8B6E] cursor-pointer"
+                className="w-20 accent-primary cursor-pointer"
               />
               <span className="text-xs font-bold text-on-surface-variant w-6 text-right">
                 {Math.round(params.logoScale * 100)}%

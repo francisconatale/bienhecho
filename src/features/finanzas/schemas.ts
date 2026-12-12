@@ -28,7 +28,3 @@ export const TransaccionCuentaCorrienteSchema = z.object({
   created_at: z.string(),
 });
 
-export type TransaccionTipo = z.infer<typeof TransaccionTipoSchema>;
-export type TransaccionOrigen = z.infer<typeof TransaccionOrigenSchema>;
-export type Cobro = z.infer<typeof CobroSchema>;
-export type TransaccionCuentaCorriente = z.infer<typeof TransaccionCuentaCorrienteSchema>;
