@@ -534,7 +534,7 @@ export function TrabajoDetail({
               </div>
 
               {/* Item 3: Summary Cards (Left column on desktop, 3rd on mobile) */}
-              <div className="order-3 lg:col-start-1 mt-0 md:mt-2">
+              <div className="order-3 lg:col-start-1 mt-4">
                 <JobSummaryCards jobId={job.id} from={from} pushHistory={pushHistory} />
               </div>
 
