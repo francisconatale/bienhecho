@@ -1,16 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { Row } from "./row";
 import { Lock } from "lucide-react";
 import { SectionLabel } from "./section-label";
 import { useConfirm } from "@/hooks/use-confirm";
+import { ChangePasswordModal } from "./change-password-modal";
 
 export function AccountActionsSection() {
   const router = useRouter();
   const { signOut } = useAuth();
   const [ConfirmDialog, confirm] = useConfirm();
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
   const handleLogout = async () => {
     confirm({
@@ -35,6 +38,7 @@ export function AccountActionsSection() {
           icon={<Lock className="w-4 h-4 text-primary" strokeWidth={2} />}
           iconBg="bg-primary/10"
           label="Cambiar Contraseña"
+          onClick={() => setPasswordModalOpen(true)}
         />
       </div>
 
@@ -43,6 +47,10 @@ export function AccountActionsSection() {
       </div>
 
       <ConfirmDialog />
+      <ChangePasswordModal
+        isOpen={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+      />
     </section>
   );
 }

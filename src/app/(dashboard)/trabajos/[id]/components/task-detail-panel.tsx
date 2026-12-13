@@ -7,7 +7,8 @@ import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { tasksService_getByJobId, tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
-import { MobilePageHeader } from "@/components/ui/mobile-page-header";
+import { MobileHeaderActions } from "@/components/ui/mobile-header-actions";
+import { NavBar } from "@/components/ui/nav-bar";
 import { TaskPhotos } from "./task-photos";
 import { useConfirm } from "@/hooks/use-confirm";
 
@@ -126,18 +127,25 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
     <>
       {/* Mobile: header with back */}
       <div className="md:hidden">
-        <MobilePageHeader
+        <NavBar
+          title="Tarea"
+          subtitle={task.descripcion}
+          backLabel={backLabel ?? job.titulo}
           onBack={onBack}
-          isEditing={isEditing}
-          hasChanges={hasChanges}
-          onEditStart={() => setIsEditing(true)}
-          onCancel={handleCancel}
-          onSave={handleSave}
-          onDelete={onDelete ? handleDelete : undefined}
+          rightContent={
+            <MobileHeaderActions
+              isEditing={isEditing}
+              hasChanges={hasChanges}
+              onEditStart={() => setIsEditing(true)}
+              onCancel={handleCancel}
+              onSave={handleSave}
+              onDelete={onDelete ? handleDelete : undefined}
+            />
+          }
         />
       </div>
 
-      <main className="relative flex-1 px-4 pt-24 pb-24 space-y-6 max-w-4xl mx-auto w-full md:pt-6 md:pb-12">
+      <main className="relative flex-1 px-4 pt-4 pb-24 space-y-6 max-w-4xl mx-auto w-full md:pt-6 md:pb-12">
         {/* Desktop Breadcrumb */}
         <div className="hidden md:flex items-center mb-4">
           <div className="flex items-center gap-2 text-sm font-medium text-on-surface-variant/60">

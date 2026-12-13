@@ -5,16 +5,7 @@ import { ActionsList } from "./components/actions-list";
 import { AlertsList } from "./components/alerts-list";
 import { ActivityList } from "./components/activity-list";
 import { StatCards } from "./components/stat-cards";
-
-
-
-function Greeting({ displayName, className }: { displayName: string; className: string }) {
-  return (
-    <h1 className={className}>
-      ¡Hola, {displayName}!
-    </h1>
-  );
-}
+import { NavBar } from "@/components/ui/nav-bar";
 
 import { DashboardInitialData } from "./hooks/use-dashboard";
 
@@ -39,13 +30,14 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
 
   return (
     <>
+      <NavBar
+        title="Dashboard"
+        subtitle={displayName ? `¡Hola, ${displayName}!` : undefined}
+      />
       <main id="main-content">
-        <div className="flex flex-col px-4 md:px-10 xl:px-16 pt-14 md:pt-12 pb-28 md:pb-16 gap-5 md:gap-8 w-full max-w-[1400px] mx-auto">
-          <div className="flex items-center justify-between gap-6 pt-4">
-            <Greeting displayName={displayName} className="text-display text-on-surface" />
-            <div className="hidden md:block">
-              <ActionsList />
-            </div>
+        <div className="flex flex-col px-4 md:px-10 xl:px-16 pt-4 md:pt-6 pb-28 md:pb-16 gap-5 md:gap-8 w-full max-w-[1400px] mx-auto">
+          <div className="hidden md:block">
+            <ActionsList />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-start">

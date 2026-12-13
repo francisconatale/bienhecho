@@ -10,7 +10,6 @@ import {
   CheckSquare,
   Settings,
   Plus,
-  ChevronsUpDown,
 } from "lucide-react";
 
 interface SidebarItemProps {
@@ -121,27 +120,6 @@ export function SidebarNav() {
           />
         </nav>
       </div>
-
-      {/* Bottom Account Card */}
-      <Link
-        href="/ajustes"
-        className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-surface border border-outline hover:border-outline-variant transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-primary text-on-primary text-xs font-semibold flex items-center justify-center shrink-0">
-            BH
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-[12.5px] font-medium text-on-surface truncate">
-              Mi cuenta
-            </span>
-            <span className="text-[11px] text-on-surface-variant truncate">
-              Configuración
-            </span>
-          </div>
-        </div>
-        <ChevronsUpDown className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
-      </Link>
     </aside>
   );
 }

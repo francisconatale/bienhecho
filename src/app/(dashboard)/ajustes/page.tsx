@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
+import { NavBar } from "@/components/ui/nav-bar";
 import { AccountSection } from "@/features/perfil/components/account-section";
-import { SubscriptionSection } from "@/features/perfil/components/subscription-section";
 import { PreferencesSection } from "@/features/perfil/components/preferences-section";
 import { AccountActionsSection } from "@/features/perfil/components/account-actions-section";
 import { profileService_get } from "@/features/perfil/actions/profile.actions";
@@ -38,12 +38,9 @@ export default async function AjustesPage() {
     <div className="relative w-full min-h-screen">
       <AuroraBackground preset="ajustes" />
 
-      <main className="relative flex-1 px-5 md:px-8 lg:px-12 pt-16 pb-32 w-full">
-        <div className="max-w-7xl mx-auto mb-8 pl-1">
-          <h1 className="text-[38px] leading-tight font-extrabold text-on-surface tracking-tight">
-            Ajustes
-          </h1>
-        </div>
+      <NavBar title="Ajustes" subtitle="Configurá tu cuenta y preferencias" />
+
+      <main className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto items-start">
           <div className="lg:col-span-8 flex flex-col space-y-6">
             <Suspense fallback={<SectionFallback />}>
@@ -54,9 +51,6 @@ export default async function AjustesPage() {
             </Suspense>
           </div>
           <div className="lg:col-span-4 flex flex-col space-y-6">
-            <Suspense fallback={<SectionFallback />}>
-              <SubscriptionSection />
-            </Suspense>
             <Suspense fallback={<SectionFallback />}>
               <AccountActionsSection />
             </Suspense>
