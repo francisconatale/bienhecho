@@ -1,6 +1,7 @@
 import { TareasEmpty } from "./tareas-empty";
 import { PriorityTaskGroup } from "./priority-task-group";
 import { TareaItem } from "./tarea-item";
+import { TareasListSkeleton } from "./tareas-skeleton";
 import type { FilterType, CategoryType } from "../hooks/use-tareas";
 import { PaginationButtons } from "@/components/ui/pagination-buttons";
 
@@ -24,12 +25,17 @@ interface TareasListProps {
   onDelete: (taskId: string) => void;
   pendingId?: string | null;
   pag: any;
+  isLoading?: boolean;
 }
 
-export function TareasList({ groupedTasks, categoryCounts, filter, category, setCategory, onToggle, onTogglePriority, onDelete, pendingId, pag }: TareasListProps) {
+export function TareasList({ groupedTasks, categoryCounts, filter, category, setCategory, onToggle, onTogglePriority, onDelete, pendingId, pag, isLoading = false }: TareasListProps) {
   const { alta, media, baja, completadas } = groupedTasks;
   const isResumen = category === "resumen";
   const activeTasks = category === "alta" ? alta : category === "media" ? media : baja;
+
+  if (isLoading) {
+    return <TareasListSkeleton showFilters={false} />;
+  }
 
   if (filter === "completadas") {
     if (completadas.length === 0) return <TareasEmpty filter={filter} />;

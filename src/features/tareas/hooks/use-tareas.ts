@@ -46,8 +46,10 @@ export function useTareas(initialData?: TareasInitialData) {
     placeholderData: keepPreviousData,
   });
 
+  const isPaginatedView = category !== "resumen" || filter === "completadas";
   const hasAnyData = !!(resumen?.alta?.length || resumen?.media?.length || resumen?.baja?.length || paginated?.data?.length);
   const isLoading = !hasAnyData && (isLoadingCounts || isLoadingResumen || isLoadingPaginated);
+  const isViewLoading = isPaginatedView ? (!paginated && isLoadingPaginated) : (!resumen && isLoadingResumen);
 
   const updateTaskMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<any> }) => tasksService_update(id, data),
@@ -150,6 +152,7 @@ export function useTareas(initialData?: TareasInitialData) {
 
   return {
     isLoading,
+    isViewLoading,
     filter,
     setFilter,
     category,

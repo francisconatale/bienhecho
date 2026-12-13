@@ -11,6 +11,7 @@ import { MobileHeaderActions } from "@/components/ui/mobile-header-actions";
 import { NavBar } from "@/components/ui/nav-bar";
 import { TaskPhotos } from "./task-photos";
 import { useConfirm } from "@/hooks/use-confirm";
+import { TareaDetailSkeleton } from "@/features/tareas/components/tarea-detail-skeleton";
 
 interface TaskDetailPanelProps {
   jobId: string;
@@ -18,9 +19,10 @@ interface TaskDetailPanelProps {
   onBack: () => void;
   backLabel?: string;
   onDelete?: () => void;
+  skeleton?: React.ReactNode;
 }
 
-export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: TaskDetailPanelProps) {
+export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete, skeleton }: TaskDetailPanelProps) {
   const { data: job, isLoading: isJobsLoading } = useQuery({ queryKey: ["jobs", jobId], queryFn: () => jobsService_getById(jobId) });
   const { data: tasks = [], isLoading: isTasksLoading } = useQuery({ queryKey: ["tasks", jobId], queryFn: () => tasksService_getByJobId(jobId) });
   const isLoading = isJobsLoading || isTasksLoading;
@@ -120,7 +122,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
     }
   });
 
-  if (isLoading) return null;
+  if (isLoading) return <>{skeleton ?? <TareaDetailSkeleton />}</>;
   if (!job || !task) return null;
 
   return (

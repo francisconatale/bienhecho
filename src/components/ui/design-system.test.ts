@@ -229,4 +229,27 @@ describe("Design System tokens & consistency", () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it("ensures every dashboard route segment has a sibling loading.tsx and no loading-null flickers", () => {
+    const dashboardDir = path.join(SRC_DIR, "app", "(dashboard)");
+    const pageFiles = collectSourceFiles(dashboardDir).filter((f) => path.basename(f) === "page.tsx");
+    const missingLoading: string[] = [];
+
+    for (const pageFile of pageFiles) {
+      const loadingFile = path.join(path.dirname(pageFile), "loading.tsx");
+      if (!fs.existsSync(loadingFile)) {
+        missingLoading.push(path.relative(ROOT, pageFile));
+      }
+    }
+    expect(missingLoading).toEqual([]);
+
+    const noNullLoadingFiles = [
+      "features/tareas/components/tareas-content.tsx",
+      "app/(dashboard)/trabajos/[id]/components/task-detail-panel.tsx",
+    ];
+    for (const rel of noNullLoadingFiles) {
+      const content = fs.readFileSync(path.join(SRC_DIR, rel), "utf8");
+      expect(content, `${rel} must not return null while isLoading`).not.toMatch(/isLoading\s*\?\s*null|if\s*\(\s*isLoading\s*\)\s*return\s+null/);
+    }
+  });
 });

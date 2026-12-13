@@ -120,7 +120,12 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
   }, [viewerPhotoIndex, goToPrev, goToNext, closeViewer]);
 
   if (isLoading) {
-    return null;
+    return (
+      <div className="space-y-3">
+        <span className="text-[11px] font-bold text-on-surface-variant/40">Fotos</span>
+        <div className="h-20 rounded-xl bg-outline-variant/10 animate-pulse" />
+      </div>
+    );
   }
 
   return (

@@ -4,11 +4,13 @@ import { NavBar } from "@/components/ui/nav-bar";
 import { useTareas } from "../hooks/use-tareas";
 import { TareasFilter } from "./tareas-filter";
 import { TareasList } from "./tareas-list";
+import { TareasListSkeleton } from "./tareas-skeleton";
 import { TareasInitialData } from "../hooks/use-tareas";
 
 export function TareasContent({ initialData }: { initialData?: TareasInitialData }) {
   const {
     isLoading,
+    isViewLoading,
     filter,
     setFilter,
     category,
@@ -39,7 +41,9 @@ export function TareasContent({ initialData }: { initialData?: TareasInitialData
       />
 
       <div className="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-10 xl:px-16 py-4 md:py-6 pb-24 md:pb-10 space-y-6">
-        {isLoading ? null : (
+        {isLoading ? (
+          <TareasListSkeleton showFilters={!isSpecialized} />
+        ) : (
           <div className="flex flex-col w-full space-y-6">
             {!isSpecialized && (
               <TareasFilter
@@ -61,6 +65,7 @@ export function TareasContent({ initialData }: { initialData?: TareasInitialData
               onDelete={deleteTask}
               pendingId={pendingId}
               pag={pag}
+              isLoading={isViewLoading}
             />
           </div>
         )}

@@ -1,6 +1,11 @@
+"use client";
+
 import { Check, Briefcase, Flame, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
+import { tasksService_getById, tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
 
 interface TareaItemProps {
   task: any; // Type as needed, ideally Task with job and client attached
@@ -12,6 +17,29 @@ interface TareaItemProps {
 }
 
 export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending = false }: TareaItemProps) {
+  const queryClient = useQueryClient();
+
+  const handlePrefetch = () => {
+    queryClient.setQueryData(["tasks", task.id], (prev: any) => prev ?? task);
+    void queryClient.prefetchQuery({
+      queryKey: ["tasks", task.id],
+      queryFn: () => tasksService_getById(task.id),
+      staleTime: 60_000,
+    });
+    if (task.trabajo_id) {
+      void queryClient.prefetchQuery({
+        queryKey: ["jobs", task.trabajo_id],
+        queryFn: () => jobsService_getById(task.trabajo_id),
+        staleTime: 60_000,
+      });
+      void queryClient.prefetchQuery({
+        queryKey: ["tasks", task.trabajo_id],
+        queryFn: () => tasksService_getByJobId(task.trabajo_id),
+        staleTime: 60_000,
+      });
+    }
+  };
+
   return (
     <div className="group flex items-center gap-4 px-4 py-3 bg-transparent tap-surface md:hover-surface">
       {/* Top Row: Checkbox & Title */}
@@ -36,7 +64,12 @@ export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending 
           ) : null}
         </button>
 
-        <Link href={`/tareas/${task.id}`} className="flex-1 min-w-0">
+        <Link
+          href={`/tareas/${task.id}`}
+          onPointerEnter={handlePrefetch}
+          onTouchStart={handlePrefetch}
+          className="flex-1 min-w-0"
+        >
           <p
             className={cn(
               "font-bold transition-[color,text-decoration-color] duration-[180ms] line-clamp-2 text-sm",
