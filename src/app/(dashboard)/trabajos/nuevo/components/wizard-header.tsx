@@ -14,7 +14,7 @@ export function WizardHeader() {
       subtitle="Respondé paso a paso para crear un nuevo trabajo."
       backLabel="Volver"
       onBack={() =>
-        router.push(preselectId ? `/clientes?clienteId=${preselectId}` : "/trabajos")
+        router.push(preselectId ? `/clientes/${preselectId}` : "/trabajos")
       }
     />
   );

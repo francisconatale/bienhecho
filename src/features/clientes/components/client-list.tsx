@@ -103,7 +103,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
             <button
               type="button"
               onClick={handleToggleCreation}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-outline text-sm font-medium text-on-surface hover:bg-surface-variant transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-outline text-sm font-medium text-on-surface md:hover-surface tap-press focus-ring cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Crear cliente</span>

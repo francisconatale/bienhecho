@@ -328,7 +328,7 @@ export function TrabajoDetail({
   const hasItemsForBudget = hasTasksWithPrice || totalMateriales > 0;
 
   const backLabel = from === "/tareas" ? "Tareas" : from === "/clientes" && client ? client.nombre : "Trabajos";
-  const backDest = from === "/tareas" ? "/tareas" : from === "/clientes" && client?.id ? `/clientes?clienteId=${client.id}` : "/trabajos";
+  const backDest = from === "/tareas" ? "/tareas" : from === "/clientes" && client?.id ? `/clientes/${client.id}` : "/trabajos";
 
   return (
     <div className={cn("relative w-full flex flex-col", isEmbedded ? "min-h-full h-full flex-1" : "min-h-screen")}>
@@ -347,7 +347,7 @@ export function TrabajoDetail({
         <NavBar
           title={job.titulo}
           subtitle={client?.nombre || job.clientes?.nombre}
-          backLabel="Trabajos"
+          backLabel={backLabel}
           onBack={() => router.push(popHistory(backDest))}
           rightContent={
             <MenuTrigger>

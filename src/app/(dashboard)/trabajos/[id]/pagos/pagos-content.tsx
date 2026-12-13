@@ -35,7 +35,7 @@ export function PagosContent({ id }: PagosContentProps) {
         title="Cuentas a Cobrar"
         subtitle={job.titulo}
         backLabel="Volver"
-        onBack={() => router.push(popHistory(`/trabajos?id=${id}`))}
+        onBack={() => router.push(popHistory(`/trabajos/${id}`))}
       />
 
       <div className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full space-y-6">

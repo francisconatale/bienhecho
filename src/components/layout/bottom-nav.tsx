@@ -65,7 +65,7 @@ export function BottomNav() {
   }
 
   const clientesHref = origin?.section === "clientes"
-    ? `/clientes?clienteId=${origin.clienteId}`
+    ? `/clientes/${origin.clienteId}`
     : "/clientes";
 
   return (

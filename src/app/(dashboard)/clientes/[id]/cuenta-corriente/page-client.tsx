@@ -41,7 +41,7 @@ function CuentaCorrienteContent({ id }: { id: string }) {
         title="Cuenta Corriente"
         subtitle={client.nombre}
         backLabel="Volver"
-        onBack={() => router.push(popHistory(`/clientes?clienteId=${id}`))}
+        onBack={() => router.push(popHistory(`/clientes/${id}`))}
       />
 
       <div className="relative z-10 flex-1 px-4 py-4 pb-28 md:px-8 lg:px-10 xl:px-16 md:py-6 md:pb-12 max-w-[1400px] mx-auto w-full space-y-6">
@@ -59,7 +59,7 @@ function CuentaCorrienteContent({ id }: { id: string }) {
 
 export function CuentaCorrientePageClient({ id }: { id: string }) {
   return (
-    <Suspense fallback={<CuentaCorrienteSkeleton backHref={`/clientes?clienteId=${id}`} />}>
+    <Suspense fallback={<CuentaCorrienteSkeleton backHref={`/clientes/${id}`} />}>
       <CuentaCorrienteContent id={id} />
     </Suspense>
   );

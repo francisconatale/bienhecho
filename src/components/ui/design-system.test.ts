@@ -184,6 +184,14 @@ describe("Design System tokens & consistency", () => {
 
     const clientDetail = fs.readFileSync(path.join(SRC_DIR, "features/clientes/components/client-detail-pane.tsx"), "utf8");
     expect(clientDetail).toContain("/trabajos/${job.id}");
-    expect(clientDetail).not.toContain("/trabajos?id=");
+
+    const staleRouteOffenders: string[] = [];
+    for (const file of uiFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (/\/trabajos\?id=|\/clientes\?clienteId=/.test(content)) {
+        staleRouteOffenders.push(path.relative(ROOT, file));
+      }
+    }
+    expect(staleRouteOffenders).toEqual([]);
   });
 });

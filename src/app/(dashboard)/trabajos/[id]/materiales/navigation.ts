@@ -7,8 +7,8 @@ export function getBackUrl(
   // Preserva from y clienteId para que el trabajo detail
   // sepa a dónde volver después
   const params = new URLSearchParams();
-  params.set("id", jobId);
   if (from) params.set("from", from);
   if (from === "/clientes" && clienteId) params.set("clienteId", clienteId);
-  return `/trabajos?${params.toString()}`;
+  const query = params.toString();
+  return query ? `/trabajos/${jobId}?${query}` : `/trabajos/${jobId}`;
 }
