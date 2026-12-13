@@ -34,7 +34,7 @@ function CuentaCorrienteContent({ id }: { id: string }) {
   }
 
   return (
-    <div className="relative w-full min-h-screen animate-fade-in-up bg-transparent">
+    <div className="relative w-full min-h-screen bg-transparent">
       <AuroraBackground preset="perfil" />
 
       <NavBar

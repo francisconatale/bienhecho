@@ -25,6 +25,7 @@ import { NavBar } from "@/components/ui/nav-bar";
 import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator } from "react-aria-components";
 import { MoreVertical, Pencil, Trash2, Share2 } from "lucide-react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
+import { TrabajoDetailSkeleton } from "./trabajo-detail-skeleton";
 import { useTrabajoDetail } from "@/app/(dashboard)/trabajos/[id]/hooks/use-trabajo-detail";
 import { useBudgetPDF } from "@/features/trabajos/hooks/use-budget-pdf";
 import { JobSummaryCards } from "@/app/(dashboard)/trabajos/[id]/components/job-summary-cards";
@@ -315,7 +316,7 @@ export function TrabajoDetail({
 
   if (!job) {
     if (isLoadingJob) {
-      return null;
+      return isEmbedded ? null : <TrabajoDetailSkeleton />;
     }
     if (isEmbedded) return null;
     notFound();

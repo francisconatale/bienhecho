@@ -14,6 +14,7 @@ import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
 import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
 import { Client } from "@/types";
+import { ClientesSkeleton } from "./clientes-skeleton";
 
 export function ClientList({ initialData }: { initialData?: { data: Client[]; total: number } }) {
   const {
@@ -64,7 +65,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
   };
 
   if (isLoading && filtered.length === 0) {
-    return null;
+    return <ClientesSkeleton />;
   }
 
   return (

@@ -6,6 +6,7 @@ import { AlertsList } from "./components/alerts-list";
 import { ActivityList } from "./components/activity-list";
 import { StatCards } from "./components/stat-cards";
 import { NavBar } from "@/components/ui/nav-bar";
+import { DashboardSkeleton } from "./components/dashboard-skeleton";
 
 import { DashboardInitialData } from "./hooks/use-dashboard";
 
@@ -21,7 +22,7 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
   const displayName = profile?.nombre || "";
 
   if (isLoading) {
-    return null;
+    return <DashboardSkeleton />;
   }
 
   return (

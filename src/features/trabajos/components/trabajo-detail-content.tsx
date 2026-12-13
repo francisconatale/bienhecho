@@ -2,6 +2,7 @@
 
 import React, { Suspense } from "react";
 import { TrabajoDetail } from "../components/trabajo-detail";
+import { TrabajoDetailSkeleton } from "./trabajo-detail-skeleton";
 
 interface TrabajoDetailContentProps {
   id: string;
@@ -9,7 +10,7 @@ interface TrabajoDetailContentProps {
 
 export function TrabajoDetailContent({ id }: TrabajoDetailContentProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<TrabajoDetailSkeleton />}>
       <TrabajoDetail id={id} />
     </Suspense>
   );

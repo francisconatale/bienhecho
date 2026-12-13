@@ -8,6 +8,7 @@ import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { NavBar } from "@/components/ui/nav-bar";
 import { MaterialList } from "../components/material-list";
 import { getBackUrl } from "./navigation";
+import { MaterialesSkeleton } from "./materiales-skeleton";
 
 interface MaterialesPageInnerProps {
   id: string;
@@ -24,7 +25,7 @@ export function MaterialesContent({ id }: MaterialesPageInnerProps) {
   });
 
   if (isLoading) {
-    return null;
+    return <MaterialesSkeleton />;
   }
 
   if (!job) {
@@ -34,7 +35,7 @@ export function MaterialesContent({ id }: MaterialesPageInnerProps) {
   const backUrl = getBackUrl(from, job.id, job.cliente_id);
 
   return (
-    <div className="relative w-full min-h-screen animate-fade-in-up bg-transparent">
+    <div className="relative w-full min-h-screen bg-transparent">
 
       <NavBar
         title="Materiales"

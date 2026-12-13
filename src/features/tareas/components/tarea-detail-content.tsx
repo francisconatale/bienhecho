@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { tasksService_getById } from "@/features/tareas/actions/tasks.actions";
 import { TaskDetailPanel } from "@/app/(dashboard)/trabajos/[id]/components/task-detail-panel";
+import { TareaDetailSkeleton } from "./tarea-detail-skeleton";
 
 interface TareaPageClientProps {
   id: string;
@@ -15,7 +16,7 @@ export function TareaDetailContent({ id }: TareaPageClientProps) {
   const { data: task, isLoading } = useQuery({ queryKey: ["tasks", id], queryFn: () => tasksService_getById(id) });
 
   if (isLoading) {
-    return null;
+    return <TareaDetailSkeleton />;
   }
 
   if (!task) {

@@ -8,6 +8,7 @@ import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
 import { NavBar } from "@/components/ui/nav-bar";
 import { PaymentsDashboard } from "../components/payments-dashboard";
 import { QueryState } from "@/components/ui/query-state";
+import { PagosSkeleton } from "./pagos-skeleton";
 
 interface PagosContentProps {
   id: string;
@@ -22,14 +23,14 @@ export function PagosContent({ id }: PagosContentProps) {
   });
 
   return (
-    <QueryState query={jobQuery} skeleton={null}>
+    <QueryState query={jobQuery} skeleton={<PagosSkeleton />}>
       {(job) => {
         if (!job) {
           notFound();
         }
 
         return (
-          <div className="relative w-full min-h-screen animate-fade-in-up bg-transparent">
+          <div className="relative w-full min-h-screen bg-transparent">
 
       <NavBar
         title="Cuentas a Cobrar"

@@ -216,4 +216,17 @@ describe("Design System tokens & consistency", () => {
     }
     expect(staleRouteOffenders).toEqual([]);
   });
+
+  it("has no Suspense fallback={null} in dashboard routes or features", () => {
+    const offenders: string[] = [];
+    for (const file of uiFiles) {
+      const rel = path.relative(SRC_DIR, file).replace(/\\/g, "/");
+      if (!rel.startsWith("app/(dashboard)/") && !rel.startsWith("features/")) continue;
+      const content = fs.readFileSync(file, "utf8");
+      if (/Suspense\s+fallback=\{null\}/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });
