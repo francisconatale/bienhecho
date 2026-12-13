@@ -36,8 +36,9 @@ export function Row(props: RowProps) {
   if (props.type === "destructive") {
     return (
       <button
+        type="button"
         onClick={props.onClick}
-        className={`w-full flex items-center justify-center px-4 py-3 min-h-[52px] hover:bg-error/10 transition-colors text-center ${borderClass}`}
+        className={`w-full flex items-center justify-center px-4 py-3 min-h-[52px] hover:bg-error/10 tap-surface focus-ring text-center cursor-pointer ${borderClass}`}
       >
         <span className="font-bold text-error">{props.label}</span>
       </button>
@@ -61,11 +62,11 @@ export function Row(props: RowProps) {
     );
   }
 
-  // nav row
   return (
     <button
+      type="button"
       onClick={props.onClick}
-      className={`${base} w-full text-left hover:bg-surface-variant/10 group`}
+      className={`${base} w-full text-left hover:bg-surface-variant/10 tap-surface focus-ring group cursor-pointer`}
     >
       <div
         className={`w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center shrink-0`}

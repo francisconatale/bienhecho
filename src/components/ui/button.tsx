@@ -3,16 +3,18 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const variantClasses = {
-  primary: "bg-primary text-white hover:bg-primary/90 shadow-md",
+  primary: "bg-primary text-on-primary hover:bg-primary-dark shadow-md",
   secondary: "bg-on-surface/5 text-on-surface hover:bg-on-surface/10",
+  outline: "border border-outline bg-surface text-on-surface hover:bg-surface-variant",
   ghost: "bg-transparent text-on-surface-variant hover:bg-on-surface/5",
-  danger: "bg-red-600 text-white hover:bg-red-700 shadow-md",
+  danger: "bg-error text-on-error hover:bg-error-dark shadow-md",
 } as const;
 
 const sizeClasses = {
   sm: "px-3 py-2 text-xs rounded-lg",
   md: "px-4 py-2.5 text-xs rounded-xl",
   lg: "px-5 py-3.5 text-sm rounded-xl",
+  icon: "p-2.5 rounded-xl min-w-[40px] min-h-[40px]",
 } as const;
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -41,7 +43,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={disabled || isLoading}
         className={cn(
-          "inline-flex items-center justify-center gap-2 font-bold transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:pointer-events-none",
+          "inline-flex items-center justify-center gap-2 font-bold tap-press focus-ring cursor-pointer disabled:opacity-50 disabled:pointer-events-none",
           variantClasses[variant],
           sizeClasses[size],
           className

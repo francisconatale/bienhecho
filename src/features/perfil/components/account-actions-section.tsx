@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
-import { Row } from "./row";
+import { Row } from "@/components/ui/row";
 import { Lock } from "lucide-react";
-import { SectionLabel } from "./section-label";
+import { SectionLabel } from "@/components/ui/section-label";
 import { useConfirm } from "@/hooks/use-confirm";
 import { ChangePasswordModal } from "./change-password-modal";
 
@@ -32,7 +32,7 @@ export function AccountActionsSection() {
   return (
     <section>
       <SectionLabel label="Seguridad & Acciones" />
-      <div className="bg-surface/80 rounded-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.5)] border border-outline-variant/20 overflow-hidden mb-6">
+      <div className="bg-surface/80 rounded-xl shadow-sheet border border-outline-variant/20 overflow-hidden mb-6">
         <Row
           type="nav"
           icon={<Lock className="w-4 h-4 text-primary" strokeWidth={2} />}
@@ -42,7 +42,7 @@ export function AccountActionsSection() {
         />
       </div>
 
-      <div className="bg-surface/80 rounded-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.5)] border border-error/20 overflow-hidden">
+      <div className="bg-surface/80 rounded-xl shadow-sheet border border-error/20 overflow-hidden">
         <Row type="destructive" label="Cerrar Sesión" onClick={handleLogout} />
       </div>
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CircleUserRound, ChevronRight } from "lucide-react";
-import { SectionLabel } from "./section-label";
+import { SectionLabel } from "@/components/ui/section-label";
 import { useProfile } from "@/features/perfil/hooks/use-profile";
 import { useAuth } from "@/contexts/auth-context";
 
@@ -16,7 +16,7 @@ export function AccountSection({ initialData, email: initialEmail }: { initialDa
   return (
     <section>
       <SectionLabel label="Cuenta" />
-      <div className="bg-surface/80 rounded-xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_40px_-16px_rgba(0,0,0,0.5)] border border-outline-variant/20 overflow-hidden">
+      <div className="bg-surface/80 rounded-xl shadow-sheet border border-outline-variant/20 overflow-hidden">
         <Link
           href="/ajustes/perfil"
           className="w-full flex items-center gap-4 px-5 py-4 hover:bg-surface-variant/10 transition-colors text-left group"

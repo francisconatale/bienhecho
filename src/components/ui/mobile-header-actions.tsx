@@ -27,7 +27,7 @@ export function MobileHeaderActions({
           type="button"
           onClick={onCancel}
           disabled={isSaving}
-          className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-on-surface/10 text-on-surface-variant transition-[background-color,transform] duration-200 ease-spring active:scale-[0.96] cursor-pointer disabled:opacity-50"
+          className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-on-surface/10 text-on-surface-variant tap-press cursor-pointer disabled:opacity-50"
           aria-label="Cancelar"
         >
           <X className="w-5 h-5" />
@@ -37,9 +37,9 @@ export function MobileHeaderActions({
           onClick={onSave}
           disabled={!hasChanges || isSaving}
           className={cn(
-            "w-10 h-10 rounded-full flex items-center justify-center transition-[background-color,transform] duration-200 ease-spring active:scale-[0.96] cursor-pointer",
+            "w-10 h-10 rounded-full flex items-center justify-center tap-press cursor-pointer",
             hasChanges && !isSaving
-              ? "bg-primary text-white shadow-md hover:bg-primary-dark"
+              ? "bg-primary text-on-primary shadow-md hover:bg-primary-dark"
               : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed"
           )}
           aria-label="Guardar"
@@ -60,7 +60,7 @@ export function MobileHeaderActions({
         <button
           type="button"
           onClick={onEditStart}
-          className="w-10 h-10 rounded-full bg-on-surface/5 hover:bg-on-surface/10 flex items-center justify-center transition-[background-color,transform] duration-200 ease-spring active:scale-[0.96] text-on-surface-variant hover:text-primary cursor-pointer"
+          className="w-10 h-10 rounded-full bg-on-surface/5 hover:bg-on-surface/10 flex items-center justify-center tap-press text-on-surface-variant hover:text-primary cursor-pointer"
           aria-label="Editar"
         >
           <Pencil className="w-4 h-4 text-on-surface" strokeWidth={2.5} />
@@ -70,7 +70,7 @@ export function MobileHeaderActions({
         <button
           type="button"
           onClick={onDelete}
-          className="w-10 h-10 rounded-full bg-on-surface/5 hover:bg-on-surface/10 flex items-center justify-center transition-[background-color,transform] duration-200 ease-spring active:scale-[0.96] text-on-surface-variant hover:text-error cursor-pointer"
+          className="w-10 h-10 rounded-full bg-on-surface/5 hover:bg-on-surface/10 flex items-center justify-center tap-press text-on-surface-variant hover:text-error cursor-pointer"
           aria-label="Eliminar"
         >
           <Trash2 className="w-4 h-4" strokeWidth={2.5} />

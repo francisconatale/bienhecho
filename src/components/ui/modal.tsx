@@ -17,8 +17,21 @@ interface ModalProps {
   title: string;
   children: React.ReactNode;
   position?: "auto" | "center";
+  size?: "sm" | "md" | "lg";
   footer?: React.ReactNode;
 }
+
+const SIZE_CLASSES = {
+  sm: "max-w-sm",
+  md: "max-w-lg",
+  lg: "max-w-2xl",
+} as const;
+
+const SM_SIZE_CLASSES = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-lg",
+  lg: "sm:max-w-2xl",
+} as const;
 
 export function Modal({
   isOpen,
@@ -26,6 +39,7 @@ export function Modal({
   title,
   children,
   position = "auto",
+  size = "md",
   footer,
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -46,11 +60,11 @@ export function Modal({
 
   const sheetClasses =
     position === "center"
-      ? "rounded-3xl border border-outline-variant/15 animate-in fade-in zoom-in-95 duration-200 max-w-lg max-h-[85vh] m-4 sm:m-0"
+      ? `rounded-3xl border border-outline-variant/15 animate-in fade-in zoom-in-95 duration-200 ${SIZE_CLASSES[size]} max-h-[85vh] m-4 sm:m-0`
       : isSheet
         ? "rounded-t-[28px] rounded-b-none border-t border-outline-variant/15" +
           (isClosing ? " pointer-events-none" : "")
-        : "rounded-t-[28px] rounded-b-none sm:rounded-3xl border-t sm:border border-outline-variant/15 animate-in fade-in-0 slide-in-from-bottom-[100%] sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-300 sm:duration-200 sm:max-w-lg sm:max-h-[85vh]";
+        : `rounded-t-[28px] rounded-b-none sm:rounded-3xl border-t sm:border border-outline-variant/15 animate-in fade-in-0 slide-in-from-bottom-[100%] sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-300 sm:duration-200 ${SM_SIZE_CLASSES[size]} sm:max-h-[85vh]`;
 
   return (
     <ModalOverlay
@@ -94,7 +108,7 @@ export function Modal({
             <AriaButton
               onPress={requestClose}
               aria-label="Cerrar"
-              className="p-2 -mr-2 rounded-full hover:bg-outline-variant/10 transition-[background-color,color,transform] duration-200 ease-spring active:scale-[0.96] text-on-surface-variant hover:text-on-surface focus:outline-none data-focus-visible:ring-2 data-focus-visible:ring-primary/20 hit-padding bg-surface/50 sm:bg-transparent"
+              className="p-2 -mr-2 rounded-full hover:bg-outline-variant/10 tap-press focus-ring text-on-surface-variant hover:text-on-surface hit-padding bg-surface/50 sm:bg-transparent"
             >
               <X className="w-5 h-5" />
             </AriaButton>

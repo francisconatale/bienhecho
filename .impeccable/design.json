@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T18:59:00.000Z",
+  "title": "Design System: Bien Hecho",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Workshop Green",
+        "canonical": "#30A46C",
+        "tonalRamp": ["#0D2E1E", "#144830", "#1C6242", "#218358", "#2B9A66", "#30A46C", "#78CCA1", "#E6F6EB"]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Sage Canvas",
+        "canonical": "#EEF2EF",
+        "tonalRamp": ["#18201B", "#2A352E", "#415046", "#5A665E", "#8A988F", "#B8C7BD", "#D2DDD6", "#EEF2EF"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#1E1E24", "#282830", "#303039", "#52505A", "#B4B2BC", "#E4EBE6", "#F4F7F5", "#FFFFFF"]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Ledger Red",
+        "canonical": "#C23B32",
+        "tonalRamp": ["#450A0A", "#7F1D1D", "#991B1B", "#A63028", "#C23B32", "#EF4444", "#FCA5A5", "#FEE2E2"]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Estimate Amber",
+        "canonical": "#B7791F",
+        "tonalRamp": ["#451A03", "#78350F", "#92400E", "#B45309", "#B7791F", "#F59E0B", "#FBBF24", "#FEF3C7"]
+      },
+      "info": {
+        "role": "info",
+        "displayName": "Draft Blue",
+        "canonical": "#3B82F6",
+        "tonalRamp": ["#172554", "#1E3A8A", "#1D4ED8", "#2563EB", "#3B82F6", "#60A5FA", "#93C5FD", "#DBEAFE"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles and primary job or task headers." },
+      "heading": { "displayName": "Heading", "purpose": "Modal titles, section headers, and detail panes." },
+      "body": { "displayName": "Body", "purpose": "Primary descriptions, list items, and form copy." },
+      "caption": { "displayName": "Caption", "purpose": "Metadata, section labels, and status pills." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 2px 12px rgba(0, 0, 0, 0.04)", "purpose": "Default list items, search bars, and grouped cards." },
+      { "name": "card-hover", "value": "0 6px 20px rgba(0, 0, 0, 0.07)", "purpose": "Interactive desktop cards on pointer hover." },
+      { "name": "panel", "value": "0 8px 32px rgba(0, 0, 0, 0.06)", "purpose": "Sticky summary panels, dashboards, and dialogs." },
+      { "name": "sheet", "value": "0 8px 32px -12px rgba(0, 0, 0, 0.1)", "purpose": "Settings sections and grouped option sheets." },
+      { "name": "primary-glow", "value": "0 4px 12px color-mix(in srgb, #30A46C 30%, transparent)", "purpose": "Active toggles and primary confirmation CTAs." }
+    ],
+    "motion": [
+      { "name": "ease-spring", "value": "cubic-bezier(0.175, 0.885, 0.32, 1.275)", "purpose": "Tactile button presses and interactive micro-feedback." },
+      { "name": "ease-momentum", "value": "cubic-bezier(0.34, 1.2, 0.64, 1)", "purpose": "Sheet and drawer momentum transitions." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call to action for creating jobs, saving changes, or emitting quotes.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Guardar trabajo</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--color-primary, #30A46C); color: var(--color-on-primary, #FFFFFF); border: none; border-radius: 12px; padding: 10px 16px; font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); transition: background-color 0.2s, transform 0.15s; } .ds-btn-primary:hover { background: var(--color-primary-dark, #2B9A66); } .ds-btn-primary:active { transform: scale(0.95); } .ds-btn-primary:focus-visible { outline: 2px solid rgba(48,164,108,0.4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Low-emphasis secondary actions and modal cancellations.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Cancelar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: rgba(24,32,27,0.05); color: var(--color-on-surface, #18201B); border: none; border-radius: 12px; padding: 10px 16px; font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color 0.2s, transform 0.15s; } .ds-btn-secondary:hover { background: rgba(24,32,27,0.1); } .ds-btn-secondary:active { transform: scale(0.95); } .ds-btn-secondary:focus-visible { outline: 2px solid rgba(48,164,108,0.4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive confirmations such as deleting a client, job, or account.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Eliminar</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--color-error, #C23B32); color: var(--color-on-error, #FFFFFF); border: none; border-radius: 12px; padding: 10px 16px; font-family: Inter, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); transition: background-color 0.2s, transform 0.15s; } .ds-btn-danger:hover { background: var(--color-error-dark, #A63028); } .ds-btn-danger:active { transform: scale(0.95); } .ds-btn-danger:focus-visible { outline: 2px solid rgba(194,59,50,0.4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard 48px form input for client, job, and material fields.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Ej. Acme Corp\" />",
+      "css": ".ds-input { width: 100%; min-height: 48px; background: rgba(24,32,27,0.05); border: 1px solid rgba(184,199,189,0.25); border-radius: 12px; padding: 12px 16px; font-family: Inter, sans-serif; font-size: 16px; color: var(--color-on-surface, #18201B); outline: none; transition: border-color 0.2s, box-shadow 0.2s; } .ds-input::placeholder { color: rgba(90,102,94,0.6); } .ds-input:focus { border-color: var(--color-primary, #30A46C); box-shadow: 0 0 0 4px rgba(48,164,108,0.1); }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Elevated search bar used on Clients and Jobs list views.",
+      "html": "<div class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"text\" placeholder=\"Buscar...\" /></div>",
+      "css": ".ds-search-wrap { position: relative; max-width: 448px; } .ds-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--color-on-surface-variant, #5A665E); pointer-events: none; } .ds-search-input { width: 100%; min-height: 48px; padding: 12px 16px 12px 40px; border-radius: 16px; border: none; background: var(--color-surface, #FFFFFF); color: var(--color-on-surface, #18201B); font-family: Inter, sans-serif; font-size: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); outline: none; transition: box-shadow 0.2s; } .ds-search-input:focus { box-shadow: 0 0 0 2px rgba(48,164,108,0.3); }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "description": "Compact status indicator for job states (Pagado, Presupuestado, Borrador).",
+      "html": "<span class=\"ds-pill-paid\">Pagado</span>",
+      "css": ".ds-pill-paid { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 9999px; background: var(--color-primary-container, #E6F6EB); color: var(--color-on-primary-container, #218358); font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; }"
+    },
+    {
+      "name": "Work Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Interactive card surface for jobs and clients on desktop grids.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Instalación eléctrica</div><div class=\"ds-card-sub\">Av. Corrientes 1240</div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: var(--color-surface, #FFFFFF); color: var(--color-on-surface, #18201B); box-shadow: 0 2px 12px rgba(0,0,0,0.04); cursor: pointer; transition: box-shadow 0.2s, transform 0.15s; } .ds-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.07); } .ds-card:active { transform: scale(0.99); } .ds-card-title { font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; } .ds-card-sub { font-family: Inter, sans-serif; font-size: 13px; color: var(--color-on-surface-variant, #5A665E); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Workshop Ledger",
+    "overview": "Bien Hecho is designed as a calm, tactile, and precise digital ledger for tradespeople and service professionals managing jobs, clients, materials, and quotes. Instead of loud SaaS gradients or decorative chrome, the interface pairs a soft sage-tinted canvas with crisp white work surfaces so numbers, client details, and job statuses remain effortless to scan in both office and field lighting.\n\nEvery interaction favors physical clarity and restraint: generous touch targets (48px minimum on inputs and list rows), tabular numerals for financial figures, and subtle tonal elevation that separates interactive cards from the grouped background without heavy borders.",
+    "keyCharacteristics": [
+      "Sage-neutral grouped canvas (`#EEF2EF` light, `#1E1E24` dark) paired with clean card surfaces.",
+      "Single focused brand accent (`Radix Green 9`) reserved for primary actions, active navigation, and completion states.",
+      "Compact, optical Inter type scale with tabular figures for prices and totals.",
+      "Mobile-first list and bottom-sheet ergonomics that expand cleanly into multi-column desktop grids."
+    ],
+    "rules": [
+      {
+        "name": "The Single-Accent Rule",
+        "body": "Reserve brand green strictly for primary actions, active states, and completed statuses; never use raw Tailwind palette utilities (`bg-emerald-500`, `bg-red-500`, `bg-amber-100`) outside semantic tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Glass Restraint Rule",
+        "body": "Reserve `glass-thick` and `glass-thin` exclusively for floating overlays, sticky headers, and dialogs—never apply backdrop blur to static list cards.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic color tokens (`bg-error`, `text-error`, `bg-warning-container`, `bg-info-container`, `bg-primary-container`) for all states and feedback.",
+      "Do use `shadow-card`, `shadow-card-hover`, `shadow-panel`, and `shadow-sheet` instead of arbitrary `shadow-[...]` values.",
+      "Do reuse `Button`, `Input`, `SearchInput`, `Modal`, `Row`, and `Toggle` from `src/components/ui/` before creating feature-local equivalents.",
+      "Do maintain `44px–48px` minimum touch targets on mobile actions and inputs."
+    ],
+    "donts": [
+      "Don't hardcode hex colors, `rgba(...)` shadows, or raw Tailwind palette classes (`bg-red-500`, `bg-emerald-500`, `bg-amber-100`) in UI components.",
+      "Don't use `text-white` on semantic buttons or badges—pair `bg-primary` with `text-on-primary` and `bg-error` with `text-on-error`.",
+      "Don't create custom modal overlays with raw `<div>` backdrops when `Modal` from `src/components/ui/modal.tsx` covers the interaction."
+    ]
+  }
+}

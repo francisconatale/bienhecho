@@ -1,5 +1,8 @@
+"use client";
+
+import { AlertTriangle, HelpCircle } from "lucide-react";
 import { Modal } from "./modal";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { Button } from "./button";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -25,52 +28,63 @@ export function ConfirmModal({
   isLoading = false,
 }: ConfirmModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} position="center">
-      <div className="flex flex-col items-center text-center space-y-4 pt-4 pb-2">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      position="center"
+      size="sm"
+      footer={
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            onClick={onClose}
+            disabled={isLoading}
+            className="flex-1"
+          >
+            {cancelText}
+          </Button>
+          <Button
+            type="button"
+            variant={variant === "danger" ? "danger" : "primary"}
+            size="lg"
+            isLoading={isLoading}
+            onClick={() => {
+              if (!isLoading) onConfirm();
+            }}
+            className={
+              variant === "warning"
+                ? "flex-1 bg-warning text-on-primary hover:bg-warning/90"
+                : "flex-1"
+            }
+          >
+            {confirmText}
+          </Button>
+        </div>
+      }
+    >
+      <div className="flex flex-col items-center text-center pt-2 pb-4">
         <div
-          className={`p-4 rounded-full ${
+          className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${
             variant === "danger"
-              ? "bg-error/10 text-error"
+              ? "bg-error-container text-on-error-container"
               : variant === "warning"
-              ? "bg-accent-dark/10 text-accent-dark"
-              : "bg-primary/10 text-primary"
+                ? "bg-warning-container text-on-warning-container"
+                : "bg-primary-container text-on-primary-container"
           }`}
         >
-          <AlertTriangle className="w-8 h-8" />
+          {variant === "danger" || variant === "warning" ? (
+            <AlertTriangle className="w-7 h-7" strokeWidth={2} />
+          ) : (
+            <HelpCircle className="w-7 h-7" strokeWidth={2} />
+          )}
         </div>
-        <p className="text-on-surface-variant font-medium text-sm px-4">
+
+        <p className="text-sm text-on-surface-variant leading-relaxed">
           {description}
         </p>
-      </div>
-
-      <div className="flex gap-3 mt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={isLoading}
-          className="flex-1 px-4 py-3 rounded-xl font-bold text-sm text-on-surface-variant bg-surface-variant hover:bg-surface-variant/70 transition-[background-color,transform] duration-200 ease-spring active:scale-[0.96] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-primary/20"
-        >
-          {cancelText}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (!isLoading) {
-              onConfirm();
-            }
-          }}
-          disabled={isLoading}
-          className={`flex-1 px-4 py-3 rounded-xl font-bold text-sm text-white transition-[background-color,transform] duration-200 ease-spring active:scale-[0.96] shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-primary/20 ${
-            variant === "danger"
-              ? "bg-error hover:brightness-110 shadow-red-500/20"
-              : variant === "warning"
-              ? "bg-accent-dark hover:brightness-110 shadow-yellow-500/20"
-              : "bg-primary hover:bg-primary-dark shadow-primary/20"
-          }`}
-        >
-          {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-          {confirmText}
-        </button>
       </div>
     </Modal>
   );

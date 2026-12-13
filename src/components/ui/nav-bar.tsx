@@ -62,7 +62,7 @@ export function NavBar({
       {/* Mobile / standard NavBar */}
       <header
         className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] bg-surface/90 backdrop-blur-xl transition-all duration-200 motion-reduce:transition-none ${
-          scrolled ? "shadow-[0_2px_10px_rgba(0,0,0,0.05)]" : ""
+          scrolled ? "shadow-card" : ""
         } ${
           largeTitle ? "md:hidden" : ""
         }`}
@@ -82,7 +82,7 @@ export function NavBar({
                 type="button"
                 onClick={onBack}
                 aria-label={backLabel ? `Volver a ${backLabel}` : "Volver"}
-                className="inline-flex items-center justify-start gap-0.5 min-w-[44px] min-h-[44px] px-1.5 -ml-1 rounded-lg text-[17px] leading-none font-normal text-[var(--primary,var(--color-primary))] hover:opacity-75 active:opacity-50 transition-opacity motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary,var(--color-primary))] cursor-pointer"
+                className="inline-flex items-center justify-start gap-0.5 min-w-[44px] min-h-[44px] px-1.5 -ml-1 rounded-lg text-[17px] leading-none font-normal text-primary md:hover:opacity-75 tap-opacity motion-reduce:transition-none focus-ring cursor-pointer"
               >
                 <ChevronLeft className="w-6 h-6 shrink-0 -ml-1" strokeWidth={2.25} />
                 {backLabel && <span className="truncate">{backLabel}</span>}
@@ -116,12 +116,12 @@ export function NavBar({
                 type="button"
                 onClick={onAction}
                 disabled={actionDisabled}
-                className={`inline-flex items-center justify-end min-w-[44px] min-h-[44px] px-2 -mr-1 rounded-lg leading-none transition-opacity motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary,var(--color-primary))] ${
+                className={`inline-flex items-center justify-end min-w-[44px] min-h-[44px] px-2 -mr-1 rounded-lg leading-none tap-opacity motion-reduce:transition-none focus-ring ${
                   actionLabel === "+" ? "text-[28px] font-bold" : "text-[17px] font-semibold"
                 } ${
                   actionDisabled
-                    ? "text-[var(--muted,var(--color-on-surface-variant))] opacity-50 cursor-not-allowed"
-                    : "text-[var(--primary,var(--color-primary))] hover:opacity-75 active:opacity-50 cursor-pointer"
+                    ? "text-on-surface-variant opacity-50 cursor-not-allowed"
+                    : "text-primary md:hover:opacity-75 cursor-pointer"
                 }`}
               >
                 <span className="truncate">{actionLabel}</span>
@@ -156,10 +156,10 @@ export function NavBar({
                   type="button"
                   onClick={onAction}
                   disabled={actionDisabled}
-                  className={`inline-flex items-center justify-center min-w-[44px] min-h-[40px] px-3.5 rounded-xl text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary,var(--color-primary))] ${
+                  className={`inline-flex items-center justify-center min-w-[44px] min-h-[40px] px-3.5 rounded-xl text-sm font-semibold tap-press motion-reduce:transition-none focus-ring ${
                     actionDisabled
-                      ? "bg-surface-container-high text-[var(--muted,var(--color-on-surface-variant))] opacity-50 cursor-not-allowed"
-                      : "bg-[var(--primary,var(--color-primary))] text-on-primary hover:opacity-90 cursor-pointer"
+                      ? "bg-surface-container-high text-on-surface-variant opacity-50 cursor-not-allowed"
+                      : "bg-primary text-on-primary hover:bg-primary-dark cursor-pointer"
                   }`}
                 >
                   {actionLabel}

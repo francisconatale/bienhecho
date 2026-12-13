@@ -41,7 +41,7 @@ export function ColorPicker({ color, onChange, className = "" }: ColorPickerProp
         <Button
           aria-label="Seleccionar color"
           className={cn(
-            "w-9 h-9 rounded-lg border border-outline-variant/20 cursor-pointer overflow-hidden p-0.5 transition-[transform,border-color] duration-200 ease-spring active:scale-[0.96] outline-none data-focus-visible:ring-2 data-focus-visible:ring-primary/40 hit-padding",
+            "w-9 h-9 rounded-lg border border-outline-variant/20 cursor-pointer overflow-hidden p-0.5 tap-press focus-ring hit-padding",
             className
           )}
         >

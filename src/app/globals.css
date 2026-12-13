@@ -4,50 +4,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==================================================
-   1. PRIMITIVOS (Valores crudos)
+   1. PRIMITIVOS (Valores crudos y elevaciones por tema)
    ================================================== */
 :root {
-  /* Colores Neutrales */
   --color-white: #FFFFFF;
-  --color-gray-50: #F5F5F7;
   --color-gray-100: #F3F4F6;
-  --color-gray-200: #E5E5EA;
-  --color-gray-300: #D1D1D6;
-  --color-gray-400: #9CA3AF;
   --color-gray-500: #6E6E73;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1F2937;
   --color-gray-900: #111827;
-  --color-gray-950: #030712;
 
-  /* Colores Primarios (Ink / Slate) */
-  --color-slate-50: #F8FAFC;
-  --color-slate-600: #475569;
-  --color-slate-800: #1E293B;
-  --color-slate-900: #0F172A;
+  /* Estados semánticos base */
+  --color-red-100: #FEE2E2;
+  --color-red-800: #991B1B;
+  --color-amber-100: #FEF3C7;
+  --color-amber-400: #FBBF24;
+  --color-amber-700: #B45309;
+  --color-blue-100: #DBEAFE;
+  --color-blue-400: #60A5FA;
+  --color-blue-500: #3B82F6;
+  --color-blue-700: #1D4ED8;
 
-  /* Colores Acento (Terracotta / Copper) */
-  --color-terracotta-50: #FFF7ED;
-  --color-terracotta-500: #EA580C;
-  --color-terracotta-600: #C2410C;
-  --color-terracotta-900: #7C2D12;
+  /* Elevaciones (Light) */
+  --elevation-control: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --elevation-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --elevation-card-hover: 0 6px 20px rgba(0, 0, 0, 0.07);
+  --elevation-panel: 0 8px 32px rgba(0, 0, 0, 0.06);
+  --elevation-sheet: 0 8px 32px -12px rgba(0, 0, 0, 0.1);
+  --elevation-primary-glow: 0 4px 12px color-mix(in srgb, var(--green-9) 30%, transparent);
 
-  /* Colores Verdes (Success semántico) */
-  --color-green-50: #F0FDF4;
-  --color-green-500: #16A34A;
-  --color-green-600: #15803D;
-  --color-green-900: #14532D;
+  /* Interacción y feedback táctil */
+  --press-scale: 0.96;
+  --press-scale-subtle: 0.985;
+  --press-duration: 150ms;
+  --press-ease: var(--ease-spring);
+  --tap-surface: color-mix(in srgb, var(--color-surface-container-high) 55%, transparent);
+  --hover-surface: color-mix(in srgb, var(--color-on-surface) 5%, transparent);
+  --tap-opacity: 0.5;
+  --focus-ring-width: 2px;
+  --focus-ring-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  --disabled-opacity: 0.5;
 
-  /* Colores Rojos */
-  --color-red-100: #fee2e2;
-  --color-red-500: #ef4444;
-  --color-red-800: #991b1b;
-
-  /* Colores Ámbar */
-  --color-amber-400: #fbbf24;
-  --color-amber-500: #f59e0b;
-  --color-amber-600: #d97706;
+  /* Input Field */
+  --input-radius: var(--radius-xl);
 }
 
 /* ==================================================
@@ -86,19 +83,27 @@
   --color-outline: #D2DDD6;
   --color-outline-variant: #B8C7BD;
   
-  /* Error */
+  /* Error, Warning, Info & Success containers */
   --color-error: #C23B32;
+  --color-error-dark: #A63028;
   --color-warning: #B7791F;
+  --color-info: var(--color-blue-500);
   --color-on-error: var(--color-white);
   --color-error-container: var(--color-red-100);
   --color-on-error-container: var(--color-red-800);
+  --color-warning-container: var(--color-amber-100);
+  --color-on-warning-container: var(--color-amber-700);
+  --color-info-container: var(--color-blue-100);
+  --color-on-info-container: var(--color-blue-700);
+  --color-success-container: var(--green-3);
+  --color-on-success-container: var(--green-11);
 
   /* Acento */
   --color-accent: var(--green-9);
   --color-accent-dark: var(--green-10);
   --color-accent-foreground: var(--color-white);
 
-  /* Containers (semánticos faltantes) */
+  /* Containers */
   --color-primary-container: var(--green-3);
   --color-secondary-container: var(--green-3);
   --color-on-primary-container: var(--green-11);
@@ -110,21 +115,26 @@
   --color-muted: var(--color-gray-100);
   --color-muted-foreground: var(--color-gray-500);
 
+  /* Elevación */
+  --shadow-control: var(--elevation-control);
+  --shadow-card: var(--elevation-card);
+  --shadow-card-hover: var(--elevation-card-hover);
+  --shadow-panel: var(--elevation-panel);
+  --shadow-sheet: var(--elevation-sheet);
+  --shadow-primary-glow: var(--elevation-primary-glow);
+
   /* Typography */
   --font-sans: var(--font-inter);
-  --font-footnote: var(--font-inter);
-  --font-label-caps: var(--font-inter);
-  --font-headline: var(--font-inter);
   --font-body: var(--font-inter);
-  --font-headline-large: var(--font-inter);
-  --font-headline-large-mobile: var(--font-inter);
   --font-mono: var(--font-inter);
-  --font-tabular-nums: var(--font-inter);
   
   /* Radius & Spacing */
   --radius-default: 0.25rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.75rem;
+  --radius-pill: 9999px;
   --spacing-safe-area-inset: 16px;
   --spacing-gutter: 12px;
   --spacing-stack-gap: 8px;
@@ -199,12 +209,32 @@ html.dark, :root.dark {
   --color-success: var(--green-9);
   --color-on-success: var(--color-white);
 
-  /* Error & Warning */
+  /* Error, Warning, Info & Success */
   --color-error: #EF4444;
+  --color-error-dark: #DC2626;
   --color-warning: var(--color-amber-400);
+  --color-info: var(--color-blue-400);
   --color-on-error: var(--color-white);
   --color-error-container: rgba(239, 68, 68, 0.16);
   --color-on-error-container: #FCA5A5;
+  --color-warning-container: rgba(245, 158, 11, 0.18);
+  --color-on-warning-container: var(--color-amber-400);
+  --color-info-container: rgba(59, 130, 246, 0.18);
+  --color-on-info-container: var(--color-blue-400);
+  --color-success-container: var(--green-3);
+  --color-on-success-container: var(--green-11);
+
+  /* Elevaciones (Dark) */
+  --elevation-control: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --elevation-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --elevation-card-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --elevation-panel: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --elevation-sheet: 0 20px 40px -16px rgba(0, 0, 0, 0.5);
+  --elevation-primary-glow: 0 4px 12px color-mix(in srgb, var(--green-9) 35%, transparent);
+
+  /* Interacción (Dark) */
+  --tap-surface: color-mix(in srgb, var(--color-surface-container-high) 70%, transparent);
+  --hover-surface: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
 
   /* Acento */
   --color-accent: var(--green-9);
@@ -232,14 +262,6 @@ html.dark, :root.dark {
   --glass-thin-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
-/* ==================================================
-   3. COMPONENTES (Propiedades específicas por componente)
-   ================================================== */
-:root {
-  /* Input Field */
-  --input-radius: var(--radius-xl);
-}
-
 /* Base resets and defaults */
 @layer base {
   html {
@@ -247,6 +269,15 @@ html.dark, :root.dark {
   }
   input, textarea, select {
     font-family: inherit;
+    caret-color: var(--color-primary);
+  }
+  button, a, [role="button"], [role="switch"], [role="checkbox"], summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    color: var(--color-on-surface);
   }
   body {
     @apply bg-grouped-bg-light text-on-background antialiased transition-colors duration-200;
@@ -259,16 +290,16 @@ html.dark, :root.dark {
   .pt-safe { padding-top: env(safe-area-inset-top); }
   
   .input-field {
-    @apply w-full min-h-[48px] bg-on-surface/5 border border-outline-variant/20 px-4 py-3 text-base font-normal text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all;
+    @apply w-full min-h-[48px] bg-on-surface/5 border border-outline-variant/25 px-4 py-3 text-base font-normal text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all;
     border-radius: var(--input-radius);
   }
   textarea.input-field { @apply text-base; }
 
   .ios-list {
-    @apply flex flex-col bg-surface rounded-2xl divide-y divide-outline/40 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] overflow-hidden;
+    @apply flex flex-col bg-surface rounded-2xl divide-y divide-outline/40 shadow-card overflow-hidden;
   }
   .ios-list-item {
-    @apply flex items-center justify-between gap-3 px-4 py-3.5 active:bg-surface-container-high/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors cursor-pointer;
+    @apply flex items-center justify-between gap-3 px-4 py-3.5 tap-surface focus-ring cursor-pointer;
   }
 
   @keyframes page-transition {
@@ -307,6 +338,61 @@ html.dark, :root.dark {
     content: '';
     position: absolute;
     inset: -8px;
+  }
+}
+
+@utility tap-surface {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--press-duration);
+  transition-timing-function: ease-out;
+  &:active:not(:disabled),
+  &[data-pressed]:not(:disabled) {
+    background-color: var(--tap-surface);
+  }
+}
+
+@utility hover-surface {
+  &:hover:not(:disabled),
+  &[data-hovered]:not(:disabled) {
+    background-color: var(--hover-surface);
+  }
+}
+
+@utility tap-opacity {
+  transition-property: opacity;
+  transition-duration: var(--press-duration);
+  transition-timing-function: ease-out;
+  &:active:not(:disabled),
+  &[data-pressed]:not(:disabled) {
+    opacity: var(--tap-opacity);
+  }
+}
+
+@utility focus-ring {
+  &:focus-visible,
+  &[data-focus-visible] {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+  }
+}
+
+@utility tap-press {
+  transition-property: transform, background-color, border-color, box-shadow, color, opacity;
+  transition-duration: var(--press-duration);
+  transition-timing-function: var(--press-ease);
+  &:active:not(:disabled),
+  &[data-pressed]:not(:disabled) {
+    transform: scale(var(--press-scale));
+  }
+}
+
+@utility tap-press-subtle {
+  transition-property: transform, background-color, border-color, box-shadow, color, opacity;
+  transition-duration: var(--press-duration);
+  transition-timing-function: var(--press-ease);
+  &:active:not(:disabled),
+  &[data-pressed]:not(:disabled) {
+    transform: scale(var(--press-scale-subtle));
   }
 }
 

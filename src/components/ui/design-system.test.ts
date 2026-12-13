@@ -1,0 +1,164 @@
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const SRC_DIR = path.join(ROOT, "src");
+
+function collectSourceFiles(dir: string): string[] {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+    } else if (entry.isFile() && /\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith(".test.ts") && !entry.name.endsWith(".test.tsx")) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+function isExcludedFromUiScan(filePath: string): boolean {
+  const rel = path.relative(SRC_DIR, filePath).replace(/\\/g, "/");
+  return (
+    rel.startsWith("components/budgets/") ||
+    rel.startsWith("features/trabajos/pdf/")
+  );
+}
+
+describe("Design System tokens & consistency", () => {
+  const globalsCss = fs.readFileSync(path.join(SRC_DIR, "app/globals.css"), "utf8");
+  const uiFiles = collectSourceFiles(SRC_DIR).filter((f) => !isExcludedFromUiScan(f));
+
+  it("defines semantic color, elevation, and touch utilities in globals.css", () => {
+    const requiredTokens = [
+      "--color-primary",
+      "--color-on-primary",
+      "--color-error",
+      "--color-on-error",
+      "--color-warning",
+      "--color-warning-container",
+      "--color-on-warning-container",
+      "--color-info",
+      "--color-info-container",
+      "--color-on-info-container",
+      "--shadow-control",
+      "--shadow-card",
+      "--shadow-card-hover",
+      "--shadow-panel",
+      "--shadow-sheet",
+      "--shadow-primary-glow",
+      "--press-scale",
+      "--press-scale-subtle",
+      "--press-duration",
+      "--press-ease",
+      "--tap-surface",
+      "--hover-surface",
+      "--tap-opacity",
+      "--focus-ring-width",
+      "--focus-ring-color",
+      "--disabled-opacity",
+      "--radius-card",
+      "--radius-sheet",
+      "--radius-pill",
+    ];
+
+    for (const token of requiredTokens) {
+      expect(globalsCss).toContain(token);
+    }
+
+    expect(globalsCss).toContain("touch-action: manipulation");
+    expect(globalsCss).toContain("-webkit-tap-highlight-color: transparent");
+    expect(globalsCss).toContain("@utility tap-surface");
+    expect(globalsCss).toContain("@utility hover-surface");
+    expect(globalsCss).toContain("@utility tap-opacity");
+    expect(globalsCss).toContain("@utility focus-ring");
+    expect(globalsCss).toContain("@utility tap-press");
+    expect(globalsCss).toContain("@utility tap-press-subtle");
+    expect(globalsCss).toContain("@utility hit-padding");
+  });
+
+  it("has no hardcoded Tailwind palette color classes in app UI", () => {
+    const paletteRegex = /\b(bg|text|border|ring|divide)-(gray|slate|zinc|neutral|stone|red|green|emerald|blue|sky|indigo|amber|yellow|orange)-[0-9]{2,3}\b/;
+    const offenders: string[] = [];
+
+    for (const file of uiFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (paletteRegex.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("has no arbitrary shadow-[...] utilities outside globals.css", () => {
+    const offenders: string[] = [];
+
+    for (const file of uiFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (/shadow-\[/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("uses unified tap-press utilities instead of ad-hoc active:scale-* classes", () => {
+    const offenders: string[] = [];
+
+    for (const file of uiFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (/(?<![-\w])active:scale-/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("pairs bg-primary with text-on-primary instead of text-white", () => {
+    const offenders: string[] = [];
+
+    for (const file of uiFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (/bg-primary\s+text-white\b/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("uses Select primitive instead of raw <select> elements in features/app", () => {
+    const offenders: string[] = [];
+
+    for (const file of uiFiles) {
+      const rel = path.relative(SRC_DIR, file).replace(/\\/g, "/");
+      if (rel === "components/ui/select.tsx") continue;
+      const content = fs.readFileSync(file, "utf8");
+      if (/<select\b/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("uses Input/Textarea primitives instead of raw .input-field class in TSX", () => {
+    const offenders: string[] = [];
+
+    for (const file of uiFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (/\binput-field\b/.test(content)) {
+        offenders.push(path.relative(ROOT, file));
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+});

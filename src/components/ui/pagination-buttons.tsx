@@ -62,7 +62,7 @@ export function PaginationButtons({
             "gap-1 px-3.5",
             currentPage === 1
               ? "text-on-surface-variant/30 cursor-not-allowed"
-              : "text-on-surface-variant hover:bg-on-surface/5 hover:text-on-surface active:scale-[0.96]"
+              : "text-on-surface-variant hover:bg-on-surface/5 hover:text-on-surface tap-press"
           )}
         >
           <ChevronLeft className="w-4 h-4" strokeWidth={2.5} />
@@ -89,8 +89,8 @@ export function PaginationButtons({
                 className={cn(
                   btnBase,
                   page === currentPage
-                    ? "bg-primary text-white shadow-md shadow-primary/20"
-                    : "text-on-surface-variant hover:bg-on-surface/5 hover:text-on-surface active:scale-[0.96]"
+                    ? "bg-primary text-on-primary shadow-md shadow-primary/20"
+                    : "text-on-surface-variant hover:bg-on-surface/5 hover:text-on-surface tap-press"
                 )}
               >
                 {page}
@@ -109,7 +109,7 @@ export function PaginationButtons({
             "gap-1 px-3.5",
             currentPage === totalPages
               ? "text-on-surface-variant/30 cursor-not-allowed"
-              : "text-on-surface-variant hover:bg-on-surface/5 hover:text-on-surface active:scale-[0.96]"
+              : "text-on-surface-variant hover:bg-on-surface/5 hover:text-on-surface tap-press"
           )}
         >
           <span className="hidden sm:inline">Siguiente</span>
