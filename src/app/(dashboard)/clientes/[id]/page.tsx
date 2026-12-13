@@ -1,26 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQueries, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator } from "react-aria-components";
 import { NavBar } from "@/components/ui/nav-bar";
 import { clientsService_getById, clientsService_delete } from "@/features/clientes/actions/clients.actions";
 import { ClientDetailPane } from "@/features/clientes/components/client-detail-pane";
+import { ClientDetailSkeleton } from "@/features/clientes/components/client-detail-skeleton";
+import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
 import { useConfirm } from "@/hooks/use-confirm";
 
-export default function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = React.use(params);
+function ClientDetailContent({ id }: { id: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [ConfirmDialog, confirm] = useConfirm();
 
-  const { data: client, isLoading } = useQuery({
-    queryKey: ["clients", id],
-    queryFn: () => clientsService_getById(id),
+  const [{ data: client }] = useSuspenseQueries({
+    queries: [
+      {
+        queryKey: ["clients", id],
+        queryFn: () => clientsService_getById(id),
+      },
+      {
+        queryKey: ["client-data", id],
+        queryFn: () => fetchClientDetailData(id),
+      },
+    ],
   });
 
   const deleteMutation = useMutation({
@@ -42,15 +51,6 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
       deleteMutation.mutate(c.id);
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col flex-1 w-full max-w-[900px] mx-auto px-4 md:px-10 pt-8 pb-24 gap-4">
-        <div className="h-8 w-32 bg-surface-container-high rounded-xl animate-pulse" />
-        <div className="h-64 bg-surface rounded-2xl border border-outline animate-pulse" />
-      </div>
-    );
-  }
 
   if (!client) {
     return (
@@ -130,5 +130,15 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
         <ConfirmDialog />
       </div>
     </div>
+  );
+}
+
+export default function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = React.use(params);
+
+  return (
+    <Suspense fallback={<ClientDetailSkeleton />}>
+      <ClientDetailContent id={id} />
+    </Suspense>
   );
 }

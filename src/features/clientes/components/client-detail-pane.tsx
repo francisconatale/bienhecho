@@ -1,11 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Pencil, Trash2, Plus, Phone, MapPin, Mail, CalendarDays } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-// No services used anymore
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Client, Job } from "@/types";
 import { useClientForm } from "./use-client-form";
-import { createClient } from "@/utils/supabase/client";
-const supabase = createClient();
+import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
+import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,34 +54,19 @@ export function ClientDetailPane({
 }) {
   const [showAjuste, setShowAjuste] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { setOrigin } = useNavigationOrigin();
-  
-  const { data, isLoading } = useQuery({
+
+  const prefetchCuentaCorriente = useCallback(() => {
+    void queryClient.prefetchQuery({
+      queryKey: ["transactions", "client", client.id],
+      queryFn: () => transaccionesService_getByClientId(client.id),
+    });
+  }, [queryClient, client.id]);
+
+  const { data } = useQuery({
     queryKey: ["client-data", client.id],
-    queryFn: async () => {
-      const { data: jobs, error: jobsError } = await supabase
-        .from("trabajos")
-        .select("*")
-        .eq("cliente_id", client.id)
-        .order("created_at", { ascending: false });
-
-      if (jobsError) throw jobsError;
-      const jobIds = jobs?.map(j => j.id) || [];
-
-      if (jobIds.length === 0) {
-        return { jobs: [], tasks: [] };
-      }
-
-      const { data: tasks } = await supabase
-        .from("tareas")
-        .select("*")
-        .in("trabajo_id", jobIds);
-
-      return {
-        jobs: jobs || [],
-        tasks: tasks || [],
-      };
-    }
+    queryFn: () => fetchClientDetailData(client.id),
   });
 
   const clientJobs = data?.jobs || [];
@@ -182,8 +166,8 @@ export function ClientDetailPane({
                 <button type="button" onClick={() => setIsEditing(false)} className="px-4 py-2 rounded-xl bg-on-surface/5 hover:bg-on-surface/10 text-sm font-bold transition-colors shrink-0">
                   Cancelar
                 </button>
-                <button type="submit" disabled={isLoading} data-client-save className="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-dark text-sm font-bold shadow-sm transition-all active:scale-[0.96] ease-spring duration-200 shrink-0">
-                  {isLoading ? "..." : "Guardar"}
+                <button type="submit" disabled={isFormLoading} data-client-save className="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-dark text-sm font-bold shadow-sm transition-all active:scale-[0.96] ease-spring duration-200 shrink-0">
+                  {isFormLoading ? "..." : "Guardar"}
                 </button>
               </>
             ) : (
@@ -203,6 +187,8 @@ export function ClientDetailPane({
         {/* 2. Cuenta Corriente Card */}
         <Link
           href={`/clientes/${client.id}/cuenta-corriente`}
+          onPointerEnter={prefetchCuentaCorriente}
+          onTouchStart={prefetchCuentaCorriente}
           className={cn(
             "block rounded-xl p-4 md:p-5 border shadow-sm transition-all duration-200 ease-spring active:scale-[0.96] overflow-hidden w-full",
             "bg-surface/60 dark:bg-surface/40 border-outline-variant/15 hover:bg-surface/80"
@@ -317,25 +303,6 @@ export function ClientDetailPane({
                 },
               },
             ];
-
-            if (isLoading) {
-              return (
-                <div className="p-8 border border-outline-variant/20 rounded-xl bg-surface/50">
-                  <div className="space-y-4">
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-outline-variant/10 animate-pulse shrink-0" />
-                        <div className="flex-1 space-y-2">
-                          <div className="w-3/4 h-4 bg-outline-variant/10 rounded animate-pulse" />
-                          <div className="w-1/2 h-3 bg-outline-variant/10 rounded animate-pulse" />
-                        </div>
-                        <div className="w-20 h-6 bg-outline-variant/10 rounded-lg animate-pulse" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            }
 
             return (
               <DataTable

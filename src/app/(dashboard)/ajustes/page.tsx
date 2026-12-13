@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AuroraBackground } from "@/components/ui/aurora-background";
-import { NavBar } from "@/components/ui/nav-bar";
 import { AccountSection } from "@/features/perfil/components/account-section";
 import { PreferencesSection } from "@/features/perfil/components/preferences-section";
 import { AccountActionsSection } from "@/features/perfil/components/account-actions-section";
+import {
+  AjustesSectionFallback,
+  AjustesShell,
+} from "@/features/perfil/components/ajustes-shell";
 import { profileService_get } from "@/features/perfil/actions/profile.actions";
 import { requireAuth } from "@/utils/supabase/require-auth";
 
@@ -13,54 +15,33 @@ export const metadata: Metadata = {
   description: "Configurá tu cuenta y preferencias",
 };
 
-function SectionFallback() {
-  return (
-    <div className="bg-surface/60 backdrop-blur-xl rounded-2xl border border-outline-variant/15 p-6 shadow-sm">
-      <div className="w-36 h-5 bg-outline-variant/10 rounded animate-pulse mb-5" />
-      <div className="space-y-4">
-        {[1, 2, 3].map((_, i) => (
-          <div key={i} className="flex items-center justify-between">
-            <div className="space-y-1.5">
-              <div className="w-32 h-3.5 bg-outline-variant/10 rounded animate-pulse" />
-              <div className="w-48 h-2.5 bg-outline-variant/8 rounded animate-pulse" />
-            </div>
-            <div className="w-10 h-6 bg-outline-variant/10 rounded-full animate-pulse" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default async function AjustesPage() {
+async function AccountSectionData() {
   const [profile, { user }] = await Promise.all([
     profileService_get(),
     requireAuth(),
   ]);
 
+  return <AccountSection initialData={profile} email={user.email} />;
+}
+
+export default function AjustesPage() {
   return (
-    <div className="relative w-full min-h-screen">
-      <AuroraBackground preset="ajustes" />
-
-      <NavBar title="Ajustes" subtitle="Configurá tu cuenta y preferencias" />
-
-      <div className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto items-start">
-          <div className="lg:col-span-8 flex flex-col space-y-6">
-            <Suspense fallback={<SectionFallback />}>
-              <AccountSection initialData={profile} email={user.email} />
-            </Suspense>
-            <Suspense fallback={<SectionFallback />}>
-              <PreferencesSection />
-            </Suspense>
-          </div>
-          <div className="lg:col-span-4 flex flex-col space-y-6">
-            <Suspense fallback={<SectionFallback />}>
-              <AccountActionsSection />
-            </Suspense>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AjustesShell
+      accountSlot={
+        <Suspense fallback={<AjustesSectionFallback />}>
+          <AccountSectionData />
+        </Suspense>
+      }
+      preferencesSlot={
+        <Suspense fallback={<AjustesSectionFallback />}>
+          <PreferencesSection />
+        </Suspense>
+      }
+      actionsSlot={
+        <Suspense fallback={<AjustesSectionFallback />}>
+          <AccountActionsSection />
+        </Suspense>
+      }
+    />
   );
 }

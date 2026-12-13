@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useClients } from "../hooks/use-clients";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
+import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
 import { Client } from "@/types";
 
 export function ClientList({ initialData }: { initialData?: { data: Client[]; total: number } }) {
@@ -38,6 +39,10 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
 
   const prefetchClientExtras = useCallback(
     (clientId: string) => {
+      void queryClient.prefetchQuery({
+        queryKey: ["client-data", clientId],
+        queryFn: () => fetchClientDetailData(clientId),
+      });
       void queryClient.prefetchQuery({
         queryKey: ["transactions", "client", clientId],
         queryFn: () => transaccionesService_getByClientId(clientId),

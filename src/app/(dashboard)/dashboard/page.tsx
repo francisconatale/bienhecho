@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { DashboardContent } from "../dashboard-content";
+import { DashboardSkeleton } from "../components/dashboard-skeleton";
 
 import { jobsService_getDashboardStats, jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 import { profileService_get } from "@/features/perfil/actions/profile.actions";
@@ -10,25 +12,30 @@ export const metadata: Metadata = {
   description: "Vista general de tus trabajos, clientes y actividad reciente",
 };
 
-export default async function DashboardPage() {
-  const [
-    stats,
-    paginatedData,
-    profile,
-    alerts
-  ] = await Promise.all([
+async function DashboardData() {
+  const [stats, paginatedData, profile, alerts] = await Promise.all([
     jobsService_getDashboardStats(),
     jobsService_getPaginated(1, 5, ""),
     profileService_get(),
     alertsService_getDashboardAlerts(),
   ]);
 
-  const initialData = {
-    stats,
-    paginatedData,
-    profile,
-    alerts,
-  };
+  return (
+    <DashboardContent
+      initialData={{
+        stats,
+        paginatedData,
+        profile,
+        alerts,
+      }}
+    />
+  );
+}
 
-  return <DashboardContent initialData={initialData} />;
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardData />
+    </Suspense>
+  );
 }
