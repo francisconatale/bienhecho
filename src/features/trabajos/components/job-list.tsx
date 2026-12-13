@@ -7,8 +7,7 @@ import { Briefcase, Search, ChevronRight, MapPin } from "lucide-react";
 import { NavBar } from "@/components/ui/nav-bar";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
-import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
-import { cobrosService_getByJobId } from "@/features/finanzas/actions/cobros.actions";
+import { fetchAndSeedJobDetailBundle } from "@/features/trabajos/queries/job-detail-bundle.query";
 import { Job } from "@/types";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
@@ -60,12 +59,8 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
   const prefetchJobDetail = useCallback(
     (jobId: string) => {
       void queryClient.prefetchQuery({
-        queryKey: ["tasks", jobId],
-        queryFn: () => tasksService_getByJobId(jobId),
-      });
-      void queryClient.prefetchQuery({
-        queryKey: ["cobros", jobId],
-        queryFn: () => cobrosService_getByJobId(jobId),
+        queryKey: ["job-detail-bundle", jobId],
+        queryFn: () => fetchAndSeedJobDetailBundle(queryClient, jobId),
       });
     },
     [queryClient]

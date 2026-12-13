@@ -82,6 +82,7 @@ export function TrabajoDetail({
   });
   const { 
     job, 
+    isBundleReady,
     isLoadingJob, 
     isLoadingTasks, 
     client, 
@@ -151,7 +152,7 @@ export function TrabajoDetail({
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const { materiales: jobMateriales, totalMateriales, isLoading: isLoadingMateriales } = useMaterials(id);
+  const { materiales: jobMateriales, totalMateriales, isLoading: isLoadingMateriales } = useMaterials(id, { enabled: isBundleReady });
   const [ConfirmDialog, confirm] = useConfirm();
 
   const handleDownloadPDF = () => {

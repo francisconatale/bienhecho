@@ -3,20 +3,37 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { jobsService_getById, jobsService_update } from "@/features/trabajos/actions/jobs.actions";
 import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
 import { cobrosService_getByJobId, cobrosService_create } from "@/features/finanzas/actions/cobros.actions";
+import { fetchAndSeedJobDetailBundle } from "@/features/trabajos/queries/job-detail-bundle.query";
 import { useBudgetPDF } from '@/features/trabajos/hooks/use-budget-pdf';
 
 export function useTrabajoDetail(id: string) {
   const queryClient = useQueryClient();
-  const { data: job, isLoading: isLoadingJob } = useQuery({ 
-    queryKey: ['jobs', id], 
-    queryFn: () => jobsService_getById(id) 
+  const bundleQuery = useQuery({
+    queryKey: ['job-detail-bundle', id],
+    queryFn: () => fetchAndSeedJobDetailBundle(queryClient, id),
+    staleTime: 60 * 1000,
   });
+
+  const isBundleReady = bundleQuery.isFetched;
+
+  const { data: job, isLoading: isLoadingJobQuery } = useQuery({
+    queryKey: ['jobs', id],
+    queryFn: () => jobsService_getById(id),
+    enabled: isBundleReady,
+  });
+  const isLoadingJob = !isBundleReady || isLoadingJobQuery;
   const client = job?.clientes ?? null;
-  const { data: jobTasks = [], isLoading: isLoadingTasks } = useQuery({ 
-    queryKey: ['tasks', id], 
-    queryFn: () => tasksService_getByJobId(id) 
+  const { data: jobTasks = [], isLoading: isLoadingTasksQuery } = useQuery({
+    queryKey: ['tasks', id],
+    queryFn: () => tasksService_getByJobId(id),
+    enabled: isBundleReady,
   });
-  const { data: cobros = [] } = useQuery({ queryKey: ['cobros', id], queryFn: () => cobrosService_getByJobId(id) });
+  const isLoadingTasks = !isBundleReady || isLoadingTasksQuery;
+  const { data: cobros = [] } = useQuery({
+    queryKey: ['cobros', id],
+    queryFn: () => cobrosService_getByJobId(id),
+    enabled: isBundleReady,
+  });
 
   const updateJobMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<any> }) => jobsService_update(id, data),
@@ -67,6 +84,7 @@ export function useTrabajoDetail(id: string) {
 
   return {
     job,
+    isBundleReady,
     isLoadingJob,
     isLoadingTasks,
     client,

@@ -1,6 +1,15 @@
-import { Job } from "@/types";
+import { Job, Task, Cobro, Material } from "@/types";
 import { requireAuth } from "@/utils/supabase/require-auth";
 import { cobrosService } from "@/features/finanzas/services/cobros.service";
+import { tasksService } from "@/features/tareas/services/tasks.service";
+import { materialsService } from "@/features/tareas/services/materials.service";
+
+export interface JobDetailBundle {
+  job: Job | null;
+  tasks: Task[];
+  cobros: Cobro[];
+  materials: Material[];
+}
 
 export interface MarcarTrabajoPagadoDTO {
   trabajoId: string;
@@ -64,6 +73,17 @@ export const jobsService = {
     const { data, error } = await supabase.from("trabajos").select("*, clientes(*)").eq("id", id).eq("user_id", user.id).single();
     if (error) throw new Error(error.message);
     return data as Job;
+  },
+
+  getDetailBundle: async (id: string): Promise<JobDetailBundle> => {
+    await requireAuth();
+    const [job, tasks, cobros, materials] = await Promise.all([
+      jobsService.getById(id),
+      tasksService.getByJobId(id),
+      cobrosService.getByJobId(id),
+      materialsService.getByJobId(id),
+    ]);
+    return { job, tasks, cobros, materials };
   },
 
   getByClientId: async (clientId: string): Promise<Job[]> => {

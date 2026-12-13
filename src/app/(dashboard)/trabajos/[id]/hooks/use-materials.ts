@@ -11,12 +11,13 @@ const materialSchema = z.object({
 
 export type MaterialFormValues = z.infer<typeof materialSchema>;
 
-export function useMaterials(trabajoId: string) {
+export function useMaterials(trabajoId: string, options?: { enabled?: boolean }) {
   const queryClient = useQueryClient();
 
   const { data: materiales = [], isLoading } = useQuery({
     queryKey: ["materials", trabajoId],
     queryFn: () => materialsService_getByJobId(trabajoId),
+    enabled: options?.enabled ?? true,
   });
 
   const totalMateriales = useMemo(() => {

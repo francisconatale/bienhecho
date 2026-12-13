@@ -11,6 +11,9 @@ export const jobsService_getPaginated: typeof jobsService.getPaginated = async (
 export const jobsService_getById: typeof jobsService.getById = async (...args) =>
   jobsService.getById(...args);
 
+export const jobsService_getDetailBundle: typeof jobsService.getDetailBundle = async (...args) =>
+  jobsService.getDetailBundle(...args);
+
 export const jobsService_create: typeof jobsService.create = async (...args) =>
   jobsService.create(...args);
 
