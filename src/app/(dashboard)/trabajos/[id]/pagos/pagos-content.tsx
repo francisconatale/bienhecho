@@ -17,7 +17,7 @@ export function PagosContent({ id }: PagosContentProps) {
   const router = useRouter();
   const { popHistory } = useNavigationHistory();
   const jobQuery = useQuery({
-    queryKey: ["job", id],
+    queryKey: ["jobs", id],
     queryFn: () => jobsService_getById(id),
   });
 
@@ -38,11 +38,11 @@ export function PagosContent({ id }: PagosContentProps) {
         onBack={() => router.push(popHistory(`/trabajos?id=${id}`))}
       />
 
-      <main className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full space-y-6">
+      <div className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full space-y-6">
         <div className="relative">
           <PaymentsDashboard jobId={job.id} />
         </div>
-      </main>
+      </div>
     </div>
         );
       }}

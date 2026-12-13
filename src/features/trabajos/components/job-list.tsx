@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, useDeferredValue } from "react";
+import { useState, useDeferredValue, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { GridList, GridListItem } from "react-aria-components";
 import { Briefcase, Search, ChevronRight, MapPin } from "lucide-react";
 import { NavBar } from "@/components/ui/nav-bar";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
+import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
+import { cobrosService_getByJobId } from "@/features/finanzas/actions/cobros.actions";
 import { Job } from "@/types";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDateAR } from "@/lib/utils";
 
 const STATUS_LABELS: Record<string, string> = {
   borrador: "Borrador",
@@ -21,6 +24,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function JobList({ initialData }: { initialData?: { data: Job[]; total: number } }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const deferredSearch = useDeferredValue(debouncedSearch);
@@ -39,6 +43,38 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
       !deferredSearch && initialData
         ? { pages: [initialData], pageParams: [1] }
         : undefined,
+  });
+
+  // Seed individual job cache entries for instant detail navigation while refreshing full client info in background.
+  useEffect(() => {
+    if (!jobsQuery.data?.pages) return;
+    for (const page of jobsQuery.data.pages) {
+      for (const job of page.data) {
+        if (!queryClient.getQueryData(["jobs", job.id])) {
+          queryClient.setQueryData(["jobs", job.id], job, { updatedAt: 0 });
+        }
+      }
+    }
+  }, [jobsQuery.data, queryClient]);
+
+  const prefetchJobDetail = useCallback(
+    (jobId: string) => {
+      void queryClient.prefetchQuery({
+        queryKey: ["tasks", jobId],
+        queryFn: () => tasksService_getByJobId(jobId),
+      });
+      void queryClient.prefetchQuery({
+        queryKey: ["cobros", jobId],
+        queryFn: () => cobrosService_getByJobId(jobId),
+      });
+    },
+    [queryClient]
+  );
+
+  const loadMoreRef = useInfiniteScroll({
+    hasNextPage: !!jobsQuery.hasNextPage,
+    isFetchingNextPage: jobsQuery.isFetchingNextPage,
+    fetchNextPage: jobsQuery.fetchNextPage,
   });
 
   const total = jobsQuery.data?.pages[0]?.total ?? 0;
@@ -108,7 +144,11 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
                   href={`/trabajos/${job.id}`}
                   className="group relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all cursor-pointer"
                 >
-                  <div className="flex flex-col gap-1">
+                  <div
+                    className="flex flex-col gap-1"
+                    onPointerEnter={() => prefetchJobDetail(job.id)}
+                    onTouchStart={() => prefetchJobDetail(job.id)}
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[15px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
                         {job.clientes?.nombre || "Sin cliente"}
@@ -124,13 +164,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
 
                   <div className="flex items-center justify-between pt-3 border-t border-outline/40 text-xs">
                     <span className="text-on-surface-variant">
-                      {job.created_at
-                        ? new Date(job.created_at).toLocaleDateString("es-AR", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })
-                        : ""}
+                      {job.created_at ? formatDateAR(job.created_at) : ""}
                     </span>
                     <span className="text-base font-bold text-on-surface tabular-nums">
                       {formatCurrency(job.total_estimado || job.presupuesto || 0)}
@@ -141,7 +175,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
             </GridList>
 
             {jobsQuery.hasNextPage && (
-              <div className="flex justify-center pt-2">
+              <div ref={loadMoreRef} className="flex justify-center pt-2">
                 <Button
                   variant="secondary"
                   onClick={() => jobsQuery.fetchNextPage()}

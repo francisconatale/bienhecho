@@ -165,6 +165,8 @@
 
 /* Sobrescritura de semánticos para el modo oscuro (Radix custom: accent-dark #33D17A, gray-dark #5E5C64) */
 html.dark, :root.dark {
+  color-scheme: dark;
+
   /* Fondos */
   --color-background: #1E1E24;
   --color-grouped-bg-light: #1E1E24;

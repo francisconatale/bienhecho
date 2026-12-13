@@ -21,11 +21,7 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
   const displayName = profile?.nombre || "";
 
   if (isLoading) {
-    return (
-      <main id="main-content">
-        null
-      </main>
-    );
+    return null;
   }
 
   return (
@@ -34,8 +30,7 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
         title="Dashboard"
         subtitle={displayName ? `¡Hola, ${displayName}!` : undefined}
       />
-      <main id="main-content">
-        <div className="flex flex-col px-4 md:px-10 xl:px-16 pt-4 md:pt-6 pb-28 md:pb-16 gap-5 md:gap-8 w-full max-w-[1400px] mx-auto">
+      <div className="flex flex-col px-4 md:px-10 xl:px-16 pt-4 md:pt-6 pb-28 md:pb-16 gap-5 md:gap-8 w-full max-w-[1400px] mx-auto">
           <div className="hidden md:block">
             <ActionsList />
           </div>
@@ -54,7 +49,6 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
             </div>
           </div>
         </div>
-      </main>
     </>
   );
 }

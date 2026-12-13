@@ -77,7 +77,7 @@ export function TrabajoDetail({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
       queryClient.invalidateQueries({ queryKey: ["cobros"] });
-      queryClient.invalidateQueries({ queryKey: ["job"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardStats"] });
     },
   });
   const { 
@@ -430,7 +430,7 @@ export function TrabajoDetail({
         </div>
       )}
 
-      <main className={cn(
+      <div className={cn(
         "relative flex-1 w-full mx-auto",
         (selectedTaskId || viewParam) ? "hidden md:block" : "",
         isEmbedded 
@@ -585,7 +585,7 @@ export function TrabajoDetail({
             </>
           )}
         </div>
-      </main>
+      </div>
 
       <EmitPdfDialog
         show={showPdfDialog}

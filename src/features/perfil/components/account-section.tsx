@@ -6,12 +6,12 @@ import { SectionLabel } from "./section-label";
 import { useProfile } from "@/features/perfil/hooks/use-profile";
 import { useAuth } from "@/contexts/auth-context";
 
-export function AccountSection({ initialData }: { initialData?: any }) {
+export function AccountSection({ initialData, email: initialEmail }: { initialData?: any; email?: string }) {
   const { profile } = useProfile(initialData);
   const { user } = useAuth();
 
   const displayName = profile?.nombre || "Prestador de Servicios";
-  const email = user?.email || "Mi Empresa";
+  const email = initialEmail || user?.email || "Mi Empresa";
 
   return (
     <section>

@@ -21,7 +21,7 @@ export function useProfile(initialData?: Profile | null) {
 
   return {
     profile,
-    isLoading: isLoading || authLoading,
+    isLoading: initialData !== undefined ? false : isLoading || authLoading,
     error,
     refetchProfile: refetch,
   };

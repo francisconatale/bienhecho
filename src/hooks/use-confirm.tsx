@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 interface ConfirmOptions {
@@ -15,22 +15,22 @@ export function useConfirm() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const confirm = (opts: ConfirmOptions) => {
+  const confirm = useCallback((opts: ConfirmOptions) => {
     return new Promise<boolean>((resolve) => {
       setOptions(opts);
       setPromise({ resolve });
     });
-  };
+  }, []);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (promise) {
       promise.resolve(false);
       setPromise(null);
       setOptions(null);
     }
-  };
+  }, [promise]);
 
-  const handleConfirm = async () => {
+  const handleConfirm = useCallback(async () => {
     if (options?.action) {
       setIsLoading(true);
       try {
@@ -43,31 +43,46 @@ export function useConfirm() {
           setOptions(null);
         }
       }
-    } else {
-      if (promise) {
-        promise.resolve(true);
-        setPromise(null);
-        setOptions(null);
-      }
+    } else if (promise) {
+      promise.resolve(true);
+      setPromise(null);
+      setOptions(null);
     }
+  }, [options, promise]);
+
+  const stateRef = useRef({
+    options,
+    isOpen: promise !== null,
+    isLoading,
+    handleClose,
+    handleConfirm,
+  });
+  stateRef.current = {
+    options,
+    isOpen: promise !== null,
+    isLoading,
+    handleClose,
+    handleConfirm,
   };
 
-  const ConfirmDialog = () => {
-    if (!options) return null;
+  // Keep a stable component identity so parent re-renders never unmount the open modal.
+  const ConfirmDialog = useCallback(() => {
+    const current = stateRef.current;
+    if (!current.options) return null;
     return (
       <ConfirmModal
-        isOpen={promise !== null}
-        onClose={handleClose}
-        onConfirm={handleConfirm}
-        title={options.title}
-        description={options.description}
-        confirmText={options.confirmText}
-        cancelText={options.cancelText}
-        variant={options.variant}
-        isLoading={isLoading}
+        isOpen={current.isOpen}
+        onClose={current.handleClose}
+        onConfirm={current.handleConfirm}
+        title={current.options.title}
+        description={current.options.description}
+        confirmText={current.options.confirmText}
+        cancelText={current.options.cancelText}
+        variant={current.options.variant}
+        isLoading={current.isLoading}
       />
     );
-  };
+  }, []);
 
   return [ConfirmDialog, confirm] as const;
 }

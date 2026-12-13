@@ -8,7 +8,7 @@ import { useBudgetPDF } from '@/features/trabajos/hooks/use-budget-pdf';
 export function useTrabajoDetail(id: string) {
   const queryClient = useQueryClient();
   const { data: job, isLoading: isLoadingJob } = useQuery({ 
-    queryKey: ['job', id], 
+    queryKey: ['jobs', id], 
     queryFn: () => jobsService_getById(id) 
   });
   const client = job?.clientes ?? null;
@@ -22,7 +22,6 @@ export function useTrabajoDetail(id: string) {
     mutationFn: ({ id, data }: { id: string; data: Partial<any> }) => jobsService_update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['job', id] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
     }
   });
@@ -32,7 +31,6 @@ export function useTrabajoDetail(id: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cobros', id] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['job', id] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
     },

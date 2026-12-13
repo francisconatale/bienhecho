@@ -12,9 +12,9 @@ export default function NuevoTrabajoPage() {
         </div>
       }>
         <WizardHeader />
-        <main className="flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-xl md:max-w-2xl mx-auto w-full">
+        <div className="flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-xl md:max-w-2xl mx-auto w-full">
           <NuevoTrabajoWizard />
-        </main>
+        </div>
       </Suspense>
     </div>
   );

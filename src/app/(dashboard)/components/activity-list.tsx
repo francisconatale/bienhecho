@@ -4,6 +4,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { Job } from "@/types";
+import { formatNumberAR } from "@/lib/utils";
 
 interface ActivityListProps {
   pagination: any;
@@ -56,7 +57,7 @@ export function ActivityList({ pagination }: ActivityListProps) {
           <span className="md:hidden text-[11px] font-bold text-on-surface-variant/50">Importe</span>
           <div className="flex items-center gap-2">
             <span className="text-[15px] font-bold text-on-surface tabular-nums">
-              ${(job.presupuesto || 0).toLocaleString()}
+              ${formatNumberAR(job.presupuesto || 0)}
             </span>
             <ChevronRight size={16} className="text-on-surface-variant/50 group-hover:text-primary transition-colors" aria-hidden="true" />
           </div>

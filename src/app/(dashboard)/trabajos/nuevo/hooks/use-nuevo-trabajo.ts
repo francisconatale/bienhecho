@@ -25,8 +25,11 @@ export function useNuevoTrabajo() {
   const createMutation = useMutation({
     mutationFn: jobsService_create,
     onSuccess: (newJob) => {
-      queryClient.setQueryData(["jobs"], (old: any) => old ? [newJob, ...old] : [newJob]);
+      if (newJob?.id) {
+        queryClient.setQueryData(["jobs", newJob.id], newJob);
+      }
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardStats"] });
     },
   });
 

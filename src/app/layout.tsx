@@ -3,7 +3,6 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Providers } from "./providers";
-
 import { ThemeScript } from "@/components/layout/theme-script";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 
@@ -62,10 +61,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning className={inter.variable}>
+      <head>
+        <ThemeScript />
+      </head>
       <body
         className="bg-grouped-bg-light text-on-background font-body min-h-screen antialiased transition-colors duration-200 flex flex-col"
       >
-        <ThemeScript />
 
         <a
           href="#main-content"

@@ -53,7 +53,7 @@ export function useTareas(initialData?: TareasInitialData) {
     mutationFn: ({ id, data }: { id: string; data: Partial<any> }) => tasksService_update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardStats"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
     },
@@ -63,7 +63,7 @@ export function useTareas(initialData?: TareasInitialData) {
     mutationFn: tasksService_delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboardStats"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
     },

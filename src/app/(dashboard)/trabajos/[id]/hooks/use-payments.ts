@@ -23,7 +23,7 @@ export function usePayments(trabajoId: string) {
   });
 
   const { data: job, isLoading: isLoadingJob } = useQuery({
-    queryKey: ["job", trabajoId],
+    queryKey: ["jobs", trabajoId],
     queryFn: () => jobsService_getById(trabajoId),
   });
 
@@ -35,7 +35,7 @@ export function usePayments(trabajoId: string) {
     mutationFn: cobrosService_create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cobros", trabajoId] });
-      queryClient.invalidateQueries({ queryKey: ["job", trabajoId] }); // invalidate job to reflect state change if any
+      queryClient.invalidateQueries({ queryKey: ["jobs", trabajoId] }); // invalidate job to reflect state change if any
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
     },
@@ -46,7 +46,7 @@ export function usePayments(trabajoId: string) {
       cobrosService_update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cobros", trabajoId] });
-      queryClient.invalidateQueries({ queryKey: ["job", trabajoId] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", trabajoId] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
     },
@@ -56,7 +56,7 @@ export function usePayments(trabajoId: string) {
     mutationFn: cobrosService_delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cobros", trabajoId] });
-      queryClient.invalidateQueries({ queryKey: ["job", trabajoId] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", trabajoId] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["clients"] });
     },

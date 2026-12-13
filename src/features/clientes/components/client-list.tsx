@@ -1,12 +1,16 @@
 "use client";
 
+import { useCallback } from "react";
 import { GridList, GridListItem } from "react-aria-components";
 import { Search, Plus, Users, Phone, Mail, MapPin, ChevronRight } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { NavBar } from "@/components/ui/nav-bar";
 import { ClientForm } from "./client-form";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { useClients } from "../hooks/use-clients";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
 import { Client } from "@/types";
 
 export function ClientList({ initialData }: { initialData?: { data: Client[]; total: number } }) {
@@ -29,6 +33,24 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
     isLoading,
     ConfirmDialog,
   } = useClients(initialData);
+
+  const queryClient = useQueryClient();
+
+  const prefetchClientExtras = useCallback(
+    (clientId: string) => {
+      void queryClient.prefetchQuery({
+        queryKey: ["transactions", "client", clientId],
+        queryFn: () => transaccionesService_getByClientId(clientId),
+      });
+    },
+    [queryClient]
+  );
+
+  const loadMoreRef = useInfiniteScroll({
+    hasNextPage: !!hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
 
   const handleCloseDetail = () => {
     handleSelectedIdChange(null);
@@ -100,7 +122,11 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                 href={`/clientes/${client.id}`}
                 className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:rounded-2xl md:bg-surface md:shadow-[0_2px_12px_rgba(0,0,0,0.04)] md:dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] md:hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)] md:active:bg-surface"
               >
-                <div className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start">
+                <div
+                  className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start"
+                  onPointerEnter={() => prefetchClientExtras(client.id)}
+                  onTouchStart={() => prefetchClientExtras(client.id)}
+                >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-primary-container text-on-primary-container font-semibold text-sm flex items-center justify-center shrink-0">
                       {client.nombre.charAt(0).toUpperCase()}
@@ -145,7 +171,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
           </GridList>
 
           {hasNextPage && (
-            <div className="flex justify-center pt-2">
+            <div ref={loadMoreRef} className="flex justify-center pt-2">
               <Button
                 variant="secondary"
                 onClick={() => fetchNextPage()}

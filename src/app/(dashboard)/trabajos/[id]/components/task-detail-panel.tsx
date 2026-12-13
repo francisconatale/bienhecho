@@ -145,7 +145,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
         />
       </div>
 
-      <main className="relative flex-1 px-4 pt-4 pb-24 space-y-6 max-w-4xl mx-auto w-full md:pt-6 md:pb-12">
+      <div className="relative flex-1 px-4 pt-4 pb-24 space-y-6 max-w-4xl mx-auto w-full md:pt-6 md:pb-12">
         {/* Desktop Breadcrumb */}
         <div className="hidden md:flex items-center mb-4">
           <div className="flex items-center gap-2 text-sm font-medium text-on-surface-variant/60">
@@ -299,7 +299,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
             <TaskPhotos tareaId={task.id} />
           </div>
         </div>
-      </main>
+      </div>
       <ConfirmDialog />
     </>
   );

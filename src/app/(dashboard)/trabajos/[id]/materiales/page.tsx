@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React from "react";
+import React, { Suspense } from "react";
 import { MaterialesContent } from "./materiales-content";
 
 export const metadata: Metadata = {
@@ -13,5 +13,9 @@ interface MaterialesPageProps {
 
 export default async function MaterialesPage({ params }: MaterialesPageProps) {
   const { id } = await params;
-  return <MaterialesContent id={id} />;
+  return (
+    <Suspense fallback={null}>
+      <MaterialesContent id={id} />
+    </Suspense>
+  );
 }

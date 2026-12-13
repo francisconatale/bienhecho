@@ -42,7 +42,7 @@ export function EditarPerfilContent() {
         }
       />
 
-      <main className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 max-w-7xl mx-auto w-full">
+      <div className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 max-w-7xl mx-auto w-full">
         <Suspense fallback={<ProfileFallback />}>
           <div className="bg-surface border border-outline-variant/20 rounded-[32px] p-8 shadow-sm">
             <div className="space-y-8">
@@ -61,7 +61,7 @@ export function EditarPerfilContent() {
             </div>
           </div>
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { AccountSection } from "@/features/perfil/components/account-section";
 import { PreferencesSection } from "@/features/perfil/components/preferences-section";
 import { AccountActionsSection } from "@/features/perfil/components/account-actions-section";
 import { profileService_get } from "@/features/perfil/actions/profile.actions";
+import { requireAuth } from "@/utils/supabase/require-auth";
 
 export const metadata: Metadata = {
   title: "Ajustes",
@@ -32,7 +33,10 @@ function SectionFallback() {
 }
 
 export default async function AjustesPage() {
-  const profile = await profileService_get();
+  const [profile, { user }] = await Promise.all([
+    profileService_get(),
+    requireAuth(),
+  ]);
 
   return (
     <div className="relative w-full min-h-screen">
@@ -40,11 +44,11 @@ export default async function AjustesPage() {
 
       <NavBar title="Ajustes" subtitle="Configurá tu cuenta y preferencias" />
 
-      <main className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 w-full">
+      <div className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto items-start">
           <div className="lg:col-span-8 flex flex-col space-y-6">
             <Suspense fallback={<SectionFallback />}>
-              <AccountSection initialData={profile} />
+              <AccountSection initialData={profile} email={user.email} />
             </Suspense>
             <Suspense fallback={<SectionFallback />}>
               <PreferencesSection />
@@ -56,7 +60,7 @@ export default async function AjustesPage() {
             </Suspense>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

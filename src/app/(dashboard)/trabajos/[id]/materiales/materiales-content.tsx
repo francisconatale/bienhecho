@@ -19,7 +19,7 @@ export function MaterialesContent({ id }: MaterialesPageInnerProps) {
   const from = searchParams.get("from");
   const { popHistory } = useNavigationHistory();
   const { data: job, isLoading } = useQuery({
-    queryKey: ["job", id],
+    queryKey: ["jobs", id],
     queryFn: () => jobsService_getById(id),
   });
 
@@ -43,9 +43,9 @@ export function MaterialesContent({ id }: MaterialesPageInnerProps) {
         onBack={() => router.push(popHistory(backUrl))}
       />
 
-      <main className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full space-y-6">
+      <div className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full space-y-6">
         <MaterialList jobId={job.id} />
-      </main>
+      </div>
     </div>
   );
 }

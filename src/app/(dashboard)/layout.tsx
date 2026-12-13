@@ -22,7 +22,7 @@ export default async function DashboardLayout({
   return (
     <div className="relative z-10 flex flex-1 w-full min-h-screen bg-background">
       <SidebarNav />
-      <main className="flex-1 flex flex-col min-h-0 min-w-0 bg-background">
+      <main id="main-content" className="flex-1 flex flex-col min-h-0 min-w-0 bg-background">
         {children}
       </main>
       <BottomNav />

@@ -43,6 +43,18 @@ export function useClients(initialData?: { data: Client[], total: number }) {
   const clients = data?.pages.flatMap((p) => p.data) || [];
   const total = data?.pages[0]?.total || 0;
 
+  // Seed individual client cache entries from paginated results to avoid detail loaders.
+  useEffect(() => {
+    if (!data?.pages) return;
+    for (const page of data.pages) {
+      for (const client of page.data) {
+        if (!queryClient.getQueryData(["clients", client.id])) {
+          queryClient.setQueryData(["clients", client.id], client);
+        }
+      }
+    }
+  }, [data, queryClient]);
+
   const deleteMutation = useMutation({
     mutationFn: clientsService_delete,
     onSuccess: () => {
@@ -66,7 +78,7 @@ export function useClients(initialData?: { data: Client[], total: number }) {
   };
 
   const { data: missingClientData } = useQuery({
-    queryKey: ["client", selectedId],
+    queryKey: ["clients", selectedId],
     queryFn: () => clientsService_getById(selectedId!),
     enabled: !!selectedId && !clients.some(c => c.id === selectedId),
   });
