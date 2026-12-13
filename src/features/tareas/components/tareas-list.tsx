@@ -60,7 +60,7 @@ export function TareasList({ groupedTasks, categoryCounts, filter, category, set
       <div className="flex flex-col gap-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {pag.paginatedItems.map(task => (
-            <div key={task.id} className="bg-surface rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden h-full">
+            <div key={task.id} className="surface-card overflow-hidden h-full">
               <TareaItem task={task} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pending={pendingId === task.id} />
             </div>
           ))}

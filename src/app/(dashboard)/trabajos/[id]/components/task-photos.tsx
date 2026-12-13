@@ -123,7 +123,7 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <span className="text-[11px] font-bold text-on-surface-variant/40">Fotos</span>
+        <span className="text-label font-bold text-on-surface-variant/40">Fotos</span>
         <div className="h-20 rounded-xl bg-outline-variant/10 animate-pulse" />
       </div>
     );
@@ -171,7 +171,7 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
                 className="w-full h-32 sm:h-40 md:h-48 object-cover transition-transform duration-300 group-hover:scale-105"
               />
               {photo.descripcion && (
-                <p className="px-2 py-1 text-[10px] font-medium text-on-surface-variant/60 truncate">
+                <p className="px-2 py-1 text-label font-medium text-on-surface-variant/60 truncate">
                   {photo.descripcion}
                 </p>
               )}
@@ -211,7 +211,7 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
       )}
 
       {photos.length >= MAX_PHOTOS && !showUploadForm && (
-        <p className="text-[10px] font-medium text-on-surface-variant/40 text-center">
+        <p className="text-label font-medium text-on-surface-variant/40 text-center">
           Límite máximo de fotos alcanzado
         </p>
       )}

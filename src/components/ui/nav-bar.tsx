@@ -93,7 +93,7 @@ export function NavBar({
           {/* Center: Title */}
           <div className="justify-self-center min-w-0 max-w-full px-1 text-center">
             <span
-              className={`block truncate text-[19px] leading-tight font-bold text-[var(--text,var(--color-on-surface))] transition-opacity duration-200 motion-reduce:transition-none ${
+              className={`block truncate text-heading leading-tight font-bold text-[var(--text,var(--color-on-surface))] transition-opacity duration-200 motion-reduce:transition-none ${
                 showSmallTitle ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
               aria-hidden={!showSmallTitle}
@@ -117,7 +117,7 @@ export function NavBar({
                 onClick={onAction}
                 disabled={actionDisabled}
                 className={`inline-flex items-center justify-end min-w-[44px] min-h-[44px] px-2 -mr-1 rounded-lg leading-none tap-opacity motion-reduce:transition-none focus-ring ${
-                  actionLabel === "+" ? "text-[28px] font-bold" : "text-[17px] font-semibold"
+                  actionLabel === "+" ? "text-display font-bold" : "text-base font-semibold"
                 } ${
                   actionDisabled
                     ? "text-on-surface-variant opacity-50 cursor-not-allowed"
@@ -138,7 +138,7 @@ export function NavBar({
             <div className="max-w-[1200px] mx-auto px-4 pt-1 pb-2">
               <h1
                 ref={largeTitleRef}
-                className="text-[34px] leading-[41px] font-bold tracking-tight text-[var(--text,var(--color-on-surface))] truncate"
+                className="text-3xl leading-tight font-bold tracking-tight text-[var(--text,var(--color-on-surface))] truncate"
               >
                 {title}
               </h1>

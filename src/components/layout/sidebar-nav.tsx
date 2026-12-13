@@ -72,7 +72,7 @@ export function SidebarNav() {
               height={24}
             />
           </div>
-          <span className="font-semibold text-[14px] tracking-tight text-on-surface truncate">
+          <span className="font-semibold text-body tracking-tight text-on-surface truncate">
             Bien Hecho
           </span>
         </Link>

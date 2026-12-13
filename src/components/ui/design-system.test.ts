@@ -252,4 +252,24 @@ describe("Design System tokens & consistency", () => {
       expect(content, `${rel} must not return null while isLoading`).not.toMatch(/isLoading\s*\?\s*null|if\s*\(\s*isLoading\s*\)\s*return\s+null/);
     }
   });
+
+  it("has no arbitrary text-[...px] font sizes outside PDF print preview", () => {
+    const offenders: Array<{ file: string; match: string }> = [];
+    for (const file of uiFiles) {
+      if (file.endsWith("BudgetPreview.tsx")) continue;
+      const content = fs.readFileSync(file, "utf8");
+      const matches = content.match(/\btext-\[[0-9]+px\]/g);
+      if (matches) {
+        for (const m of matches) {
+          offenders.push({ file: path.relative(ROOT, file), match: m });
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps --font-mono distinct from --font-inter in globals.css", () => {
+    const globals = fs.readFileSync(path.join(SRC_DIR, "app", "globals.css"), "utf8");
+    expect(globals).not.toMatch(/--font-mono:\s*var\(--font-inter\)/);
+  });
 });

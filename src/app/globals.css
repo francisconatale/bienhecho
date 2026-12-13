@@ -140,7 +140,7 @@
   /* Typography */
   --font-sans: var(--font-inter);
   --font-body: var(--font-inter);
-  --font-mono: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   
   /* Radius & Spacing */
   --radius-default: 0.25rem;

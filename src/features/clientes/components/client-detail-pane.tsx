@@ -106,9 +106,9 @@ export function ClientDetailPane({
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-              <span className="text-[11px] font-bold text-on-surface-variant/50 truncate">Cuenta Corriente</span>
+              <span className="text-label font-bold text-on-surface-variant/50 truncate">Cuenta Corriente</span>
               <span className={cn(
-                "text-[22px] md:text-2xl font-bold tabular-nums truncate",
+                "text-xl md:text-2xl font-bold tabular-nums truncate",
                 deudaTotal > 0
                   ? "text-error"
                   : deudaTotal < 0
@@ -132,7 +132,7 @@ export function ClientDetailPane({
               </svg>
             </div>
           </div>
-          <span className="text-[11px] text-on-surface-variant/60 mt-2 block">
+          <span className="text-label text-on-surface-variant/60 mt-2 block">
             {deudaTotal > 0 ? "El cliente te debe plata" : deudaTotal < 0 ? "Le debés plata al cliente" : "Todo al día"}
           </span>
         </Link>
@@ -147,10 +147,10 @@ export function ClientDetailPane({
                   const daysSinceCreation = Math.floor((Date.now() - new Date(job.created_at).getTime()) / (1000 * 60 * 60 * 24));
                   return (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[15px] font-bold text-on-surface truncate group-hover:text-primary transition-colors">
+                      <span className="text-row-title font-bold text-on-surface truncate group-hover:text-primary transition-colors">
                         {job.titulo}
                       </span>
-                      <span className="flex items-center gap-3 text-[11px] text-on-surface-variant/70">
+                      <span className="flex items-center gap-3 text-label text-on-surface-variant/70">
                         <span className="flex items-center gap-1">
                           <CalendarDays className="w-3 h-3" />
                           {daysSinceCreation === 0 ? "Hoy" : `Hace ${daysSinceCreation}d`}
@@ -176,7 +176,7 @@ export function ClientDetailPane({
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center gap-2">
                         <div className={cn("w-2 h-2 rounded-full shrink-0", getStatusDotColor(job.estado))} />
-                        <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded", getStatusColor(job.estado))}>
+                        <span className={cn("text-label font-bold px-1.5 py-0.5 rounded", getStatusColor(job.estado))}>
                           {job.estado.replace(/_/g, " ")}
                         </span>
                       </div>
@@ -185,7 +185,7 @@ export function ClientDetailPane({
                           <div className="flex-1 h-1.5 bg-on-surface/5 dark:bg-white/[0.06] rounded-full overflow-hidden">
                             <div className="h-full bg-primary rounded-full" style={{ width: `${progress}%` }} />
                           </div>
-                          <span className="text-[10px] font-medium text-on-surface-variant/70 w-7 text-right">{progress}%</span>
+                          <span className="text-label font-medium text-on-surface-variant/70 w-8 text-right tabular-nums">{progress}%</span>
                         </div>
                       )}
                     </div>
@@ -204,7 +204,7 @@ export function ClientDetailPane({
                         {job.presupuesto > 0 ? formatCurrency(job.presupuesto) : "S/P"}
                       </span>
                       {job.estado === "presupuestado" && (job.total_estimado ?? 0) > 0 && saldoPendiente > 0 && (
-                        <span className="text-[10px] font-semibold text-warning mt-0.5">
+                        <span className="text-label font-semibold text-warning mt-0.5 tabular-nums">
                           Debe {formatCurrency(saldoPendiente)}
                         </span>
                       )}
@@ -229,7 +229,7 @@ export function ClientDetailPane({
                   <button
                     type="button"
                     onClick={() => setIsAddingJob(true)}
-                    className="text-[13px] font-bold text-primary hover:bg-primary/15 tap-press focus-ring flex items-center gap-1.5 bg-primary/10 px-3 py-1.5 rounded-full shrink-0 cursor-pointer"
+                    className="text-body-sm font-bold text-primary hover:bg-primary/15 tap-press focus-ring flex items-center gap-1.5 bg-primary/10 px-3 py-1.5 rounded-full shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Nuevo trabajo
                   </button>

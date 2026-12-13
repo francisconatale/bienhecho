@@ -46,7 +46,7 @@ export function JobSummaryCards({
             </div>
           ) : (
             <>
-              <span className="text-2xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">
+              <span className="text-2xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors tabular-nums">
                 ${totalMateriales.toLocaleString("es-AR")}
               </span>
               <p className="text-xs font-medium text-on-surface-variant/60 mt-1">
@@ -77,7 +77,7 @@ export function JobSummaryCards({
           ) : (
             <>
               <span className={cn(
-                "text-2xl font-bold tracking-tight transition-colors",
+                "text-2xl font-bold tracking-tight transition-colors tabular-nums",
                 saldoPendiente > 0 ? "text-primary" : "text-on-surface group-hover:text-primary"
               )}>
                 ${Math.max(0, saldoPendiente).toLocaleString("es-AR")}

@@ -3,7 +3,7 @@ import { NavBar } from "@/components/ui/nav-bar";
 
 export function AjustesSectionFallback() {
   return (
-    <div className="bg-surface/60 backdrop-blur-xl rounded-2xl border border-outline-variant/15 p-6 shadow-sm">
+    <div className="surface-section p-6">
       <div className="w-36 h-5 bg-outline-variant/10 rounded animate-pulse mb-5" />
       <div className="space-y-4">
         {[1, 2, 3].map((_, i) => (

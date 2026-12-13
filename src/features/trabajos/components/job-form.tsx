@@ -8,6 +8,7 @@ import { jobsService_create } from "@/features/trabajos/actions/jobs.actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SearchableSelect } from "@/components/ui/combobox";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -163,23 +164,21 @@ export function JobForm({ initialClienteId = "", onSuccess, onCancel }: JobFormP
               />
             </FormField>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField label="Fecha de inicio" htmlFor={`${baseId}-inicio`}>
-                <Input
+                <DatePickerField
                   id={`${baseId}-inicio`}
-                  type="date"
                   value={fechaInicio}
-                  onChange={(e) => setFechaInicio(e.target.value)}
-                  className="w-full [color-scheme:light] dark:[color-scheme:dark]"
+                  onChange={setFechaInicio}
+                  aria-label="Fecha de inicio"
                 />
               </FormField>
               <FormField label="Fin estimado" htmlFor={`${baseId}-fin`}>
-                <Input
+                <DatePickerField
                   id={`${baseId}-fin`}
-                  type="date"
                   value={fechaFinEstimada}
-                  onChange={(e) => setFechaFinEstimada(e.target.value)}
-                  className="w-full [color-scheme:light] dark:[color-scheme:dark]"
+                  onChange={setFechaFinEstimada}
+                  aria-label="Fin estimado"
                 />
               </FormField>
             </div>

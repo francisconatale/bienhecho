@@ -28,7 +28,7 @@ export function ActionsList() {
             <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-primary/10 text-primary" aria-hidden="true">
               <PlusCircle size={17} strokeWidth={2.5} />
             </div>
-            <span className="text-[17px] md:text-[15px] font-medium text-on-surface inline">Nuevo Trabajo</span>
+            <span className="text-base md:text-row-title font-medium text-on-surface inline">Nuevo Trabajo</span>
           </div>
           <ChevronRight size={19} className="md:hidden text-on-surface-variant/50" aria-hidden="true" />
         </button>
@@ -43,7 +43,7 @@ export function ActionsList() {
               <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-on-surface/5 text-on-surface-variant" aria-hidden="true">
                 {icon}
               </div>
-              <span className="text-[17px] md:text-[15px] font-medium text-on-surface inline">{label}</span>
+              <span className="text-base md:text-row-title font-medium text-on-surface inline">{label}</span>
             </div>
             <ChevronRight size={19} className="md:hidden text-on-surface-variant/50" aria-hidden="true" />
           </Link>

@@ -80,7 +80,7 @@ export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending 
           >
             {task.descripcion}
           </p>
-          <div className="flex items-center gap-2 text-[11px] text-on-surface-variant/40 mt-0.5">
+          <div className="flex items-center gap-2 text-label text-on-surface-variant/40 mt-0.5">
             <Briefcase className="w-3 h-3" />
             <span className="font-bold truncate">{task.job?.titulo}</span>
             <span className="opacity-30 shrink-0">•</span>
@@ -94,7 +94,7 @@ export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending 
         {/* Price and Actions */}
         <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           {task.precio !== null && (
-            <span className="font-bold text-on-surface/50 cursor-default select-none hidden sm:inline-block text-xs mr-2">
+            <span className="font-bold text-on-surface/50 cursor-default select-none hidden sm:inline-block text-xs mr-2 tabular-nums">
               ${task.precio.toLocaleString("es-AR")}
             </span>
           )}

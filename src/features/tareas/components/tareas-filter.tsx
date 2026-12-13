@@ -29,7 +29,7 @@ export function TareasFilter({
           )}
         >
           Pendientes
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20">
+          <span className="text-label px-1.5 py-0.5 rounded-full bg-white/20 tabular-nums">
             {pendingCount}
           </span>
         </button>
@@ -44,7 +44,7 @@ export function TareasFilter({
           )}
         >
           Completadas
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20">
+          <span className="text-label px-1.5 py-0.5 rounded-full bg-white/20 tabular-nums">
             {completedCount}
           </span>
         </button>

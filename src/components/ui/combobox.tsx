@@ -74,7 +74,7 @@ export function SearchableSelect({
             <ListBoxItem
               id={item.id}
               textValue={item.label}
-              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high selected:bg-primary/10 selected:text-primary outline-none cursor-pointer"
+              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high data-[focused]:bg-surface-container-high data-[selected]:bg-primary/10 data-[selected]:text-primary data-[selected]:font-semibold outline-none cursor-pointer"
             >
               {({ isSelected }) => (
                 <>

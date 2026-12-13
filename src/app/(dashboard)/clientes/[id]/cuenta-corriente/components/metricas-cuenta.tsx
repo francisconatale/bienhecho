@@ -31,10 +31,10 @@ export function MetricasCuenta({ clienteId }: { clienteId: string }) {
               </button>
             </div>
             
-            <span className={cn("text-[32px] font-bold tracking-tight mt-1 leading-none", deudaTotal > 0 ? "text-error" : deudaTotal < 0 ? "text-success" : "text-on-surface")}>
+            <span className={cn("text-display font-bold tracking-tight mt-1 leading-none tabular-nums", deudaTotal > 0 ? "text-error" : deudaTotal < 0 ? "text-success" : "text-on-surface")}>
               {formatCurrency(Math.abs(deudaTotal))}
             </span>
-            <div className="flex items-center gap-2 mt-4 text-[13px] text-on-surface-variant/80">
+            <div className="flex items-center gap-2 mt-4 text-body-sm text-on-surface-variant/80">
               <div className={cn("w-2 h-2 rounded-full", deudaTotal > 0 ? "bg-error" : deudaTotal < 0 ? "bg-success" : "bg-on-surface-variant/40")} />
               {deudaTotal > 0 ? "En deuda" : deudaTotal < 0 ? "A favor" : "Al día"}
             </div>
@@ -49,20 +49,20 @@ export function MetricasCuenta({ clienteId }: { clienteId: string }) {
 
         <div className="bg-surface/90 backdrop-blur-2xl rounded-xl p-6 border border-outline-variant/20 dark:border-white/5 shadow-sm flex flex-col gap-1">
           <span className="text-xs font-bold text-on-surface-variant/60">Total Facturado</span>
-          <span className="text-[32px] font-bold tracking-tight mt-1 text-on-surface leading-none">
+          <span className="text-display font-bold tracking-tight mt-1 text-on-surface leading-none tabular-nums">
             {formatCurrency(totalCargos)}
           </span>
-          <div className="flex items-center gap-2 mt-4 text-[13px] text-on-surface-variant/80">
+          <div className="flex items-center gap-2 mt-4 text-body-sm text-on-surface-variant/80">
             Histórico acumulado
           </div>
         </div>
 
         <div className="bg-surface/90 backdrop-blur-2xl rounded-xl p-6 border border-outline-variant/20 dark:border-white/5 shadow-sm flex flex-col gap-1">
           <span className="text-xs font-bold text-on-surface-variant/60">Total Cobrado</span>
-          <span className="text-[32px] font-bold tracking-tight mt-1 text-success leading-none">
+          <span className="text-display font-bold tracking-tight mt-1 text-success leading-none tabular-nums">
             {formatCurrency(totalAbonos)}
           </span>
-          <div className="flex items-center gap-2 mt-4 text-[13px] text-on-surface-variant/80">
+          <div className="flex items-center gap-2 mt-4 text-body-sm text-on-surface-variant/80">
             <div className="w-2 h-2 rounded-full bg-success" />
             {totalCobrosCount} cobros registrados
           </div>

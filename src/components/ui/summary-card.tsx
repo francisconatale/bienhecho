@@ -34,7 +34,7 @@ export function SummaryCard({
         </span>
         <span
           className={cn(
-            "text-[28px] leading-none font-bold text-on-surface tracking-tight mt-1 tabular-nums",
+            "text-display leading-none font-bold text-on-surface tracking-tight mt-1 tabular-nums",
             valueClassName
           )}
         >

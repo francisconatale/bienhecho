@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { DropdownSelect } from "@/components/ui/dropdown";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { CobroFormValues } from "../hooks/use-payments";
@@ -86,32 +87,31 @@ export function CobroForm({
         </FormField>
 
         <FormField label="Fecha de cobro" htmlFor={`${baseId}-fecha`} required>
-          <Input
+          <DatePickerField
             id={`${baseId}-fecha`}
-            type="date"
             value={fechaCobro}
-            onChange={(e) => setFechaCobro(e.target.value)}
-            onKeyDown={handleKeyDown}
-            required
-            className="w-full"
+            onChange={setFechaCobro}
+            aria-label="Fecha de cobro"
           />
         </FormField>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormField label="Forma de pago" htmlFor={`${baseId}-forma`}>
-          <Select
+          <DropdownSelect
             id={`${baseId}-forma`}
+            items={[
+              { id: "Efectivo", label: "Efectivo" },
+              { id: "Transferencia", label: "Transferencia" },
+              { id: "Cheque", label: "Cheque" },
+              { id: "Tarjeta", label: "Tarjeta" },
+              { id: "Otro", label: "Otro" },
+            ]}
             value={formaPago}
-            onChange={(e) => setFormaPago(e.target.value)}
-          >
-            <option value="">Seleccionar...</option>
-            <option value="Efectivo">Efectivo</option>
-            <option value="Transferencia">Transferencia</option>
-            <option value="Cheque">Cheque</option>
-            <option value="Tarjeta">Tarjeta</option>
-            <option value="Otro">Otro</option>
-          </Select>
+            onChange={setFormaPago}
+            placeholder="Seleccionar..."
+            aria-label="Forma de pago"
+          />
         </FormField>
 
         <FormField label="Notas" htmlFor={`${baseId}-notas`}>

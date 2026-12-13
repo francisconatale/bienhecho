@@ -104,7 +104,7 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
             <div className="flex flex-col md:flex-row md:items-start gap-1.5 md:gap-2">
               <p
                 className={cn(
-                  "text-[14px] font-bold transition-colors duration-300 break-words",
+                  "text-body font-bold transition-colors duration-300 break-words",
                   task.completada
                     ? "text-on-surface-variant/40 line-through"
                     : "text-on-surface group-hover:text-primary"
@@ -115,11 +115,11 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
             </div>
             <div className="md:hidden mt-1.5 flex flex-col gap-0.5">
               {task.cantidad && task.precio_unitario && (
-                <span className="text-[11px] font-medium text-on-surface-variant/70">
+                <span className="text-label font-medium text-on-surface-variant/70">
                   {task.cantidad} x ${task.precio_unitario.toLocaleString("es-AR", { minimumFractionDigits: 2 })}
                 </span>
               )}
-              <span className="text-[13px] font-bold text-on-surface">
+              <span className="text-body-sm font-bold text-on-surface tabular-nums">
                 {task.precio !== null ? `$${task.precio.toLocaleString("es-AR", { minimumFractionDigits: 2 })}` : "Sin precio"}
               </span>
             </div>
@@ -129,11 +129,11 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
         {/* Amount (Desktop) */}
         <div className="hidden md:flex w-40 shrink-0 flex-col items-end justify-center pr-4 group-hover:opacity-0 transition-opacity">
           {task.cantidad && task.precio_unitario && (
-            <span className="text-[11px] font-medium text-on-surface-variant/70">
+            <span className="text-label font-medium text-on-surface-variant/70">
               {task.cantidad} x ${task.precio_unitario.toLocaleString("es-AR", { minimumFractionDigits: 2 })}
             </span>
           )}
-          <span className={cn("text-[14px] font-semibold tabular-nums", task.completada ? "text-on-surface-variant/40" : "text-on-surface")}>
+          <span className={cn("text-body font-semibold tabular-nums", task.completada ? "text-on-surface-variant/40" : "text-on-surface")}>
             {task.precio !== null ? `$${task.precio.toLocaleString("es-AR", { minimumFractionDigits: 2 })}` : "—"}
           </span>
         </div>

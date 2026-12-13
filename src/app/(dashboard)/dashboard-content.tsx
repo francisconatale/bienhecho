@@ -14,7 +14,7 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
   const {
     isLoading,
     stats,
-    pagination,
+    recentJobs,
     profile,
     alerts,
   } = useDashboard(initialData);
@@ -37,16 +37,16 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-start">
-            <div className="lg:col-span-7 lg:row-start-1 lg:col-start-1 order-1">
+            <div className="lg:col-span-7 flex flex-col gap-5 md:gap-8">
               <StatCards stats={stats} row />
+              <div className="lg:hidden">
+                <AlertsList alerts={alerts} />
+              </div>
+              <ActivityList jobs={recentJobs} />
             </div>
 
-            <div className="lg:col-span-7 lg:row-start-2 lg:col-start-1 order-3 w-full">
+            <div className="hidden lg:block lg:col-span-5">
               <AlertsList alerts={alerts} />
-            </div>
-
-            <div className="lg:col-span-7 lg:row-start-3 lg:col-start-1 order-4 w-full">
-              <ActivityList pagination={pagination} />
             </div>
           </div>
         </div>

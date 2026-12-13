@@ -1,10 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface TaskFormProps {
   initialData?: {
@@ -46,6 +48,7 @@ export function TaskForm({
       : ""
   );
   const [fechaVencimiento, setFechaVencimiento] = useState(initialData?.fecha_vencimiento ?? "");
+  const [showAdvanced, setShowAdvanced] = useState(Boolean(initialData?.fecha_vencimiento));
   const [error, setError] = useState<string | null>(null);
 
   const canSave = descripcion.trim() !== "";
@@ -143,18 +146,36 @@ export function TaskForm({
         </div>
       )}
 
-      <FormField label="Para cuándo" htmlFor={`${baseId}-fecha`} hint="Fecha límite — opcional">
-        <div className="relative">
-          <CalendarDays className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/40 pointer-events-none" />
-          <Input
-            id={`${baseId}-fecha`}
-            type="date"
-            value={fechaVencimiento}
-            onChange={(e) => setFechaVencimiento(e.target.value)}
-            className="w-full pl-10 [color-scheme:light] dark:[color-scheme:dark]"
+      <div className="pt-1">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          aria-expanded={showAdvanced}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+        >
+          <ChevronDown
+            className={cn(
+              "w-3.5 h-3.5 transition-transform duration-200",
+              showAdvanced && "rotate-180"
+            )}
+            aria-hidden="true"
           />
-        </div>
-      </FormField>
+          <span>Opciones avanzadas</span>
+        </button>
+
+        {showAdvanced && (
+          <div className="space-y-4 pt-3 mt-3 border-t border-outline-variant/15">
+            <FormField label="Para cuándo" htmlFor={`${baseId}-fecha`} hint="Fecha límite — opcional">
+              <DatePickerField
+                id={`${baseId}-fecha`}
+                value={fechaVencimiento}
+                onChange={setFechaVencimiento}
+                aria-label="Para cuándo"
+              />
+            </FormField>
+          </div>
+        )}
+      </div>
 
       {!hideFooter && (
         <div className="flex gap-2 pt-2">

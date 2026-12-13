@@ -550,7 +550,7 @@ export function TrabajoDetail({
                       <span className="text-xs font-semibold text-on-surface-variant/70">
                         Total estimado
                       </span>
-                      <span className="text-[28px] leading-none font-bold text-on-surface tracking-tight mt-1">
+                      <span className="text-display leading-none font-bold text-on-surface tracking-tight mt-1 tabular-nums">
                         ${presupuestoTotal.toLocaleString("es-AR")}
                       </span>
                       
@@ -564,7 +564,7 @@ export function TrabajoDetail({
                           {isLoadingTasks ? (
                             <span className="w-16 h-4 bg-outline-variant/10 rounded animate-pulse" />
                           ) : (
-                            <span className="text-xs font-bold text-on-surface">${totalEstimado.toLocaleString("es-AR")}</span>
+                            <span className="text-xs font-bold text-on-surface tabular-nums">${totalEstimado.toLocaleString("es-AR")}</span>
                           )}
                         </div>
                         <div className="flex items-center justify-between">
@@ -572,7 +572,7 @@ export function TrabajoDetail({
                           {isLoadingMateriales ? (
                             <span className="w-16 h-4 bg-outline-variant/10 rounded animate-pulse" />
                           ) : (
-                            <span className="text-xs font-bold text-on-surface">${totalMateriales.toLocaleString("es-AR")}</span>
+                            <span className="text-xs font-bold text-on-surface tabular-nums">${totalMateriales.toLocaleString("es-AR")}</span>
                           )}
                         </div>
                       </div>
@@ -595,7 +595,7 @@ export function TrabajoDetail({
                               montoRestante: restante,
                             });
                           }}
-                          className="mt-3 w-full py-3.5 rounded-xl font-bold text-[13px] tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
+                          className="mt-3 w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
                         >
                           {marcarPagadoMutation.isPending ? (
                             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />

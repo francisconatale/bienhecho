@@ -15,7 +15,7 @@ export function ProgressBar({ tasks }: ProgressBarProps) {
     <div className="relative overflow-hidden bg-surface/80 rounded-xl p-4 md:p-6 border border-outline-variant/20 shadow-panel space-y-3 md:space-y-5 transition-shadow duration-[200ms] hover:shadow-card-hover">
 
       <div className="relative flex flex-col gap-2 z-10">
-        <h3 className="text-[11px] font-bold text-on-surface-variant/50">
+        <h3 className="text-label font-bold text-on-surface-variant/50">
           Progreso
         </h3>
         <div className="flex items-end justify-between mt-1">

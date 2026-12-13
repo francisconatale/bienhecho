@@ -49,17 +49,17 @@ export function MaterialItem({ material, jobId }: MaterialItemProps) {
         className="group flex items-center justify-between gap-4 px-3 py-2.5 md:px-4 md:py-3 tap-surface md:hover:bg-primary/5 cursor-pointer focus-ring"
       >
         <div className="flex-1 min-w-0">
-          <p className="text-[14px] font-bold text-on-surface truncate">
+          <p className="text-body font-bold text-on-surface truncate">
             {material.nombre_material}
           </p>
           {material.cantidad > 1 && (
-            <p className="text-[12px] font-medium text-on-surface-variant mt-0.5">
+            <p className="text-caption font-medium text-on-surface-variant mt-0.5 tabular-nums">
               {material.cantidad} x ${material.precio_unitario.toLocaleString("es-AR")}
             </p>
           )}
         </div>
 
-        <p className="text-[14px] font-semibold text-on-surface tabular-nums shrink-0">
+        <p className="text-body font-semibold text-on-surface tabular-nums shrink-0">
           ${material.subtotal.toLocaleString("es-AR")}
         </p>
       </div>

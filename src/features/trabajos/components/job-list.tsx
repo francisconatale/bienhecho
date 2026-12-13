@@ -146,15 +146,15 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
                     onTouchStart={() => prefetchJobDetail(job.id)}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[15px] font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
-                        {job.clientes?.nombre || "Sin cliente"}
+                      <h3 className="text-row-title font-semibold text-on-surface line-clamp-2 md:group-hover:text-primary transition-colors">
+                        {job.titulo}
                       </h3>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-container text-on-primary-container shrink-0">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-label font-semibold bg-primary-container text-on-primary-container shrink-0">
                         {STATUS_LABELS[job.estado] ?? job.estado}
                       </span>
                     </div>
-                    <p className="text-sm text-on-surface-variant line-clamp-2">
-                      {job.titulo}
+                    <p className="text-sm text-on-surface-variant truncate">
+                      {job.clientes?.nombre || "Sin cliente"}
                     </p>
                   </div>
 

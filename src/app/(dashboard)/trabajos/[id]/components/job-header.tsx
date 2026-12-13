@@ -8,6 +8,7 @@ import { jobsService_update } from "@/features/trabajos/actions/jobs.actions";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { DatePickerField } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 
@@ -140,23 +141,21 @@ export function JobHeader({
             />
           </FormField>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label="Fecha de inicio" htmlFor={`${baseId}-inicio`}>
-              <Input
+              <DatePickerField
                 id={`${baseId}-inicio`}
-                type="date"
                 value={fechaInicio}
-                onChange={(e) => setFechaInicio(e.target.value)}
-                className="w-full [color-scheme:light] dark:[color-scheme:dark]"
+                onChange={setFechaInicio}
+                aria-label="Fecha de inicio"
               />
             </FormField>
             <FormField label="Fin estimado" htmlFor={`${baseId}-fin`}>
-              <Input
+              <DatePickerField
                 id={`${baseId}-fin`}
-                type="date"
                 value={fechaFin}
-                onChange={(e) => setFechaFin(e.target.value)}
-                className="w-full [color-scheme:light] dark:[color-scheme:dark]"
+                onChange={setFechaFin}
+                aria-label="Fin estimado"
               />
             </FormField>
           </div>

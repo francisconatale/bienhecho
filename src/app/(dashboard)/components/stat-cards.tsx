@@ -1,5 +1,6 @@
 "use client";
 import { formatCurrency } from "@/lib/utils";
+import { SummaryCard } from "@/components/ui/summary-card";
 
 interface StatCardsProps {
   stats: { totalJobs: number; totalToInvoice: number };
@@ -8,19 +9,15 @@ interface StatCardsProps {
 
 export function StatCards({ stats, row = false }: StatCardsProps) {
   const { totalJobs, totalToInvoice } = stats;
-  
+
   return (
-    <div className={`${row ? "flex gap-4" : "grid grid-cols-2 gap-3"}`} aria-label="Resumen de estadísticas">
-      <div className={`${row ? "flex-1" : ""} bg-surface border border-outline-variant/10 shadow-sm p-4`}>
-        <p className="text-[11px] font-bold text-on-surface-variant mb-2">Presupuestos</p>
-        <span className="text-[28px] font-bold text-on-surface leading-none tabular-nums">{totalJobs}</span>
-      </div>
-      <div className={`${row ? "flex-1" : ""} bg-surface border border-outline-variant/10 shadow-sm p-4`}>
-        <p className="text-[11px] font-bold text-on-surface-variant mb-2">Por facturar</p>
-        <span className="text-[28px] font-bold text-primary leading-none tabular-nums">
-          {formatCurrency(totalToInvoice)}
-        </span>
-      </div>
+    <div className={row ? "grid grid-cols-2 gap-4" : "grid grid-cols-2 gap-3"} aria-label="Resumen de estadísticas">
+      <SummaryCard label="Presupuestos" value={totalJobs} />
+      <SummaryCard
+        label="Por facturar"
+        value={formatCurrency(totalToInvoice)}
+        valueClassName="text-primary"
+      />
     </div>
   );
 }

@@ -150,7 +150,7 @@ export function PaymentsDashboard({ jobId }: PaymentsDashboardProps) {
                   )}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-bold text-on-surface truncate">
+                    <p className="text-body font-bold text-on-surface truncate">
                       {t.concepto}
                     </p>
                     <p className="text-xs text-on-surface-variant/60 truncate mt-0.5">
@@ -159,7 +159,7 @@ export function PaymentsDashboard({ jobId }: PaymentsDashboardProps) {
                   </div>
                   <span
                     className={cn(
-                      "text-[14px] font-semibold tabular-nums shrink-0",
+                      "text-body font-semibold tabular-nums shrink-0",
                       isCargo ? "text-on-surface" : "text-primary"
                     )}
                   >

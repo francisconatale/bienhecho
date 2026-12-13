@@ -32,7 +32,7 @@ export function UpdatePasswordForm() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary shadow-lg shadow-primary/20 mb-4">
             <Lock className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-[34px] font-bold tracking-tight text-on-surface">
+          <h1 className="text-3xl font-bold tracking-tight text-on-surface">
             Nueva Contraseña
           </h1>
           <p className="text-on-surface-variant font-medium">

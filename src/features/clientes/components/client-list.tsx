@@ -124,7 +124,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                 id={client.id}
                 textValue={client.nombre}
                 href={`/clientes/${client.id}`}
-                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:surface-card md:hover:shadow-card-hover md:tap-press-subtle"
+                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-4 md:surface-card md:hover:shadow-card-hover md:tap-press-subtle"
               >
                 <div
                   className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start"
@@ -136,7 +136,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                       {client.nombre.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-[15px] font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
+                      <h3 className="text-row-title font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
                         {client.nombre}
                       </h3>
                       <p className="text-xs text-on-surface-variant truncate mt-0.5 md:hidden">
@@ -153,7 +153,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                   <ChevronRight className="w-4 h-4 text-on-surface-variant/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 md:mt-1" />
                 </div>
 
-                <div className="hidden md:flex flex-col gap-1.5 pt-3.5 border-t border-outline/60 text-xs text-on-surface-variant">
+                <div className="hidden md:flex flex-col gap-1.5 pt-3 border-t border-outline/40 text-xs text-on-surface-variant">
                   {client.telefono && (
                     <div className="flex items-center gap-2 truncate">
                       <Phone className="w-3.5 h-3.5 text-on-surface-variant/70 shrink-0" />
