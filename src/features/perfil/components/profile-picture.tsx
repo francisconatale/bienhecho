@@ -121,7 +121,7 @@ export function ProfilePicture() {
             type="button"
             onClick={handleDelete}
             disabled={isUploading}
-            className="text-red-500 flex items-center gap-1 text-xs font-medium hover:underline transition-colors select-none disabled:opacity-50"
+            className="text-error flex items-center gap-1 text-xs font-medium hover:underline transition-colors select-none disabled:opacity-50"
           >
             <Trash2 className="w-3 h-3" />
             Eliminar foto
@@ -129,7 +129,7 @@ export function ProfilePicture() {
         )}
         
         {error && (
-          <span className="text-red-500 text-xs text-center mt-1">{error}</span>
+          <span className="text-error text-xs text-center mt-1">{error}</span>
         )}
       </div>
     </section>

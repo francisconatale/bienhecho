@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -77,65 +79,63 @@ export function ProfileForm() {
   return (
     <form id="profile-form" onSubmit={handleSubmit(onSubmit)}>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">Nombre</label>
-          <input
+        <FormField label="Nombre" htmlFor="profile-nombre" required error={errors.nombre?.message}>
+          <Input
+            id="profile-nombre"
             type="text"
             {...register("nombre")}
             autoComplete="name"
-            className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            error={!!errors.nombre}
+            className="w-full bg-surface-container border-outline-variant/30"
           />
-          {errors.nombre && (
-            <p className="mt-1 text-xs text-red-500 font-medium">{errors.nombre.message}</p>
-          )}
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">Correo</label>
-          <input
+        </FormField>
+        <FormField label="Correo" htmlFor="profile-email">
+          <Input
+            id="profile-email"
             type="email"
             defaultValue={email}
             disabled
             autoComplete="email"
-            className="w-full bg-surface-container/50 border border-outline-variant/20 rounded-xl px-4 py-3 text-on-surface-variant cursor-not-allowed focus:outline-none"
+            className="w-full bg-surface-container/50 border-outline-variant/20 text-on-surface-variant cursor-not-allowed"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">CUIT</label>
-          <input
+        </FormField>
+        <FormField label="CUIT" htmlFor="profile-cuit">
+          <Input
+            id="profile-cuit"
             type="text"
             {...register("cuit")}
             placeholder="Opcional"
-            className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="w-full bg-surface-container border-outline-variant/30"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">Número de Matrícula</label>
-          <input
+        </FormField>
+        <FormField label="Número de Matrícula" htmlFor="profile-matricula">
+          <Input
+            id="profile-matricula"
             type="text"
             {...register("matricula")}
             placeholder="Opcional"
-            className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="w-full bg-surface-container border-outline-variant/30"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">Rubro</label>
-          <input
+        </FormField>
+        <FormField label="Rubro" htmlFor="profile-rubro">
+          <Input
+            id="profile-rubro"
             type="text"
             {...register("rubro")}
             placeholder="Tu rubro de trabajo"
-            className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="w-full bg-surface-container border-outline-variant/30"
           />
-        </div>
-        <div className="md:col-span-2">
-          <label className="block text-sm font-semibold text-on-surface mb-2">Dirección para la factura</label>
-          <input
+        </FormField>
+        <FormField label="Dirección para la factura" htmlFor="profile-direccion" className="md:col-span-2">
+          <Input
+            id="profile-direccion"
             type="text"
             {...register("direccion")}
             placeholder="Ej: Av. Corrientes 1234, CABA"
             autoComplete="street-address"
-            className="w-full bg-surface-container border border-outline-variant/30 rounded-xl px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="w-full bg-surface-container border-outline-variant/30"
           />
-        </div>
+        </FormField>
       </div>
       <p className="mt-4 text-sm text-on-surface-variant/80 font-medium">
         Estos detalles serán visibles en los presupuestos que generes.{" "}

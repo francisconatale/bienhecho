@@ -90,33 +90,35 @@ export function LoginForm() {
             )}
             
             <div className="space-y-1.5 lg:space-y-2">
-              <label className="text-xs font-bold text-on-surface-variant">Email</label>
+              <label htmlFor="login-email" className="block text-xs font-semibold text-on-surface-variant">Email</label>
               <input 
+                id="login-email"
                 type="email" 
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="tu@email.com" 
-                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3.5 text-sm font-medium text-on-surface outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
+                className="w-full min-h-[48px] bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-base font-normal text-on-surface outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all" 
               />
             </div>
             
             <div className="space-y-1.5 lg:space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-bold text-on-surface-variant">Contraseña</label>
+                <label htmlFor="login-password" className="block text-xs font-semibold text-on-surface-variant">Contraseña</label>
                 <Link href="/recover-password" className="text-xs font-bold text-primary hover:text-primary-dark hidden lg:block">
                   ¿Olvidaste tu contraseña?
                 </Link>
               </div>
               <input 
+                id="login-password"
                 type="password" 
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="••••••••" 
-                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3.5 text-sm font-medium text-on-surface outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
+                className="w-full min-h-[48px] bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-base font-normal text-on-surface outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all" 
               />
             </div>
             
@@ -128,7 +130,7 @@ export function LoginForm() {
             <button 
               type="submit" 
               disabled={loading || !email || !password}
-              className="w-full bg-primary text-on-primary font-bold py-3.5 lg:py-4 rounded-xl mt-auto lg:mt-4 shadow-sm hover:bg-primary-dark transition-all flex items-center justify-center gap-2 disabled:opacity-50 group shrink-0"
+              className="w-full bg-primary text-on-primary font-bold py-3.5 lg:py-4 rounded-xl mt-auto lg:mt-4 shadow-sm hover:bg-primary-dark tap-press focus-ring flex items-center justify-center gap-2 disabled:opacity-50 group shrink-0 cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

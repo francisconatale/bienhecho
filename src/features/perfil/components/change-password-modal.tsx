@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { useId, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
+import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 
 interface ChangePasswordModalProps {
@@ -12,6 +15,7 @@ interface ChangePasswordModalProps {
 
 export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProps) {
   const { user, signIn, updatePassword } = useAuth();
+  const baseId = useId();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -76,38 +80,34 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
           <p className="text-sm font-medium text-on-surface-variant">
             Tu contraseña se actualizó correctamente.
           </p>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="w-full py-3 rounded-xl bg-primary text-on-primary font-bold text-sm hover:brightness-110 transition-[background-color,transform] active:scale-[0.98]"
-          >
+          <Button type="button" variant="primary" size="lg" onClick={handleClose} className="w-full">
             Listo
-          </button>
+          </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2 pb-6">
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2 pb-4">
           {error && (
-            <div className="bg-error-container text-on-error-container text-sm font-medium p-3 rounded-xl">
+            <div role="alert" className="bg-error-container text-on-error-container text-sm font-medium p-3 rounded-xl">
               {error}
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-on-surface-variant">Contraseña actual</label>
-            <input
+          <FormField label="Contraseña actual" htmlFor={`${baseId}-current`} required>
+            <Input
+              id={`${baseId}-current`}
               type="password"
               autoComplete="current-password"
               required
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-sm font-medium text-on-surface outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              className="w-full"
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-on-surface-variant">Nueva contraseña</label>
-            <input
+          <FormField label="Nueva contraseña" htmlFor={`${baseId}-next`} required>
+            <Input
+              id={`${baseId}-next`}
               type="password"
               autoComplete="new-password"
               required
@@ -115,13 +115,13 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
               value={next}
               onChange={(e) => setNext(e.target.value)}
               placeholder="Mínimo 8 caracteres"
-              className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-sm font-medium text-on-surface outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              className="w-full"
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-on-surface-variant">Repetir nueva contraseña</label>
-            <input
+          <FormField label="Repetir nueva contraseña" htmlFor={`${baseId}-confirm`} required>
+            <Input
+              id={`${baseId}-confirm`}
               type="password"
               autoComplete="new-password"
               required
@@ -129,17 +129,32 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-sm font-medium text-on-surface outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              className="w-full"
             />
-          </div>
+          </FormField>
 
-          <button
-            type="submit"
-            disabled={loading || !current || !next || !confirm}
-            className="w-full py-3.5 rounded-xl bg-primary text-on-primary font-bold text-sm shadow-sm hover:bg-primary-dark transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
-          >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Actualizar contraseña"}
-          </button>
+          <div className="flex gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={handleClose}
+              disabled={loading}
+              className="flex-1"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              disabled={!current || !next || !confirm}
+              isLoading={loading}
+              className="flex-1"
+            >
+              Actualizar contraseña
+            </Button>
+          </div>
         </form>
       )}
     </Modal>
