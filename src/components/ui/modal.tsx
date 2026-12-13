@@ -81,7 +81,7 @@ export function Modal({
       <AriaModal
         ref={sheetRef}
         className={
-          "relative w-full max-h-[95dvh] bg-surface flex flex-col outline-none " +
+          "relative w-full max-h-[95dvh] bg-surface flex flex-col outline-none overflow-hidden " +
           sheetClasses
         }
       >
@@ -114,7 +114,13 @@ export function Modal({
             </AriaButton>
           </div>
 
-          <div className="px-5 sm:px-6 pt-2 overflow-y-auto custom-scrollbar flex-1">
+          <div
+            className={`px-5 sm:px-6 pt-2 overflow-y-auto custom-scrollbar flex-1 ${
+              footer
+                ? "pb-4"
+                : "pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6"
+            }`}
+          >
             {children}
           </div>
           {footer && (

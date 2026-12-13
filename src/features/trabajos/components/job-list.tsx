@@ -14,6 +14,8 @@ import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { QueryState } from "@/components/ui/query-state";
+import { Modal } from "@/components/ui/modal";
+import { JobForm } from "./job-form";
 import { formatCurrency, formatDateAR } from "@/lib/utils";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -26,6 +28,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
   const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
   const debouncedSearch = useDebounce(search, 300);
   const deferredSearch = useDeferredValue(debouncedSearch);
   const pageSize = 20;
@@ -81,7 +84,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
         title="Trabajos"
         subtitle={`${total} ${total === 1 ? "trabajo" : "trabajos"} registrados`}
         actionLabel="+"
-        onAction={() => router.push("/trabajos/nuevo")}
+        onAction={() => setIsAdding(true)}
       />
 
       <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
@@ -183,6 +186,20 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
         )}
       </QueryState>
       </div>
+
+      <Modal
+        isOpen={isAdding}
+        onClose={() => setIsAdding(false)}
+        title="Nuevo trabajo"
+      >
+        <JobForm
+          onCancel={() => setIsAdding(false)}
+          onSuccess={(jobId) => {
+            setIsAdding(false);
+            router.push(`/trabajos/${jobId}`);
+          }}
+        />
+      </Modal>
     </div>
   );
 }

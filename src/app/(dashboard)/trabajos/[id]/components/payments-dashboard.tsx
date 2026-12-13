@@ -12,6 +12,7 @@ import { Cobro, TransaccionCuentaCorriente } from "@/types";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
+import { SummaryCard } from "@/components/ui/summary-card";
 import { useConfirm } from "@/hooks/use-confirm";
 
 interface PaymentsDashboardProps {
@@ -75,22 +76,12 @@ export function PaymentsDashboard({ jobId }: PaymentsDashboardProps) {
 
   return (
     <div className="space-y-4 relative z-10">
-      <div className="surface-section p-4 md:p-5 flex flex-col">
-        <span className="text-xs font-medium text-on-surface-variant/70">
-          Saldo pendiente
-        </span>
-        <span
-          className={cn(
-            "text-[28px] leading-none font-bold tracking-tight mt-1 tabular-nums",
-            saldoPendiente <= 0 ? "text-primary" : "text-on-surface"
-          )}
-        >
-          ${Math.max(0, saldoPendiente).toLocaleString("es-AR")}
-        </span>
-        <span className="text-xs font-medium text-on-surface-variant/60 mt-2">
-          {summaryHint}
-        </span>
-      </div>
+      <SummaryCard
+        label="Saldo pendiente"
+        value={`$${Math.max(0, saldoPendiente).toLocaleString("es-AR")}`}
+        valueClassName={saldoPendiente <= 0 ? "text-primary" : "text-on-surface"}
+        hint={summaryHint}
+      />
 
       {isLoadingTransactions ? (
         <div className="py-12 flex justify-center">

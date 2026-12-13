@@ -7,6 +7,7 @@ import { TaskPhoto } from "@/types";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PhotoUpload } from "./photo-upload";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { taskPhotosService_getByTaskId, taskPhotosService_uploadFile, taskPhotosService_create, taskPhotosService_delete } from "@/features/tareas/actions/task-photos.actions";
 import { useConfirm } from "@/hooks/use-confirm";
 
@@ -131,17 +132,19 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-on-surface-variant/40">
+        <span className="text-sm font-semibold text-on-surface">
           Fotos {photos.length > 0 && `(${photos.length})`}
         </span>
-        {photos.length < MAX_PHOTOS && (
-          <button
+        {photos.length > 0 && photos.length < MAX_PHOTOS && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setShowUploadForm(true)}
-            className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-lg text-[11px] font-bold hover:bg-primary/20 tap-press hit-padding"
           >
-            <Plus className="w-3 h-3" strokeWidth={3} />
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Agregar
-          </button>
+          </Button>
         )}
       </div>
 
@@ -186,11 +189,23 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
         </div>
       ) : (
         !showUploadForm && (
-          <div className="py-6 text-center border border-dashed border-outline-variant/20 rounded-xl">
-            <ImageIcon className="w-8 h-8 mx-auto text-on-surface-variant/20" />
-            <p className="text-xs font-medium text-on-surface-variant/30 mt-2">
-              Sin fotos aún
-            </p>
+          <div className="py-4 text-center space-y-4">
+            <div className="space-y-2">
+              <ImageIcon className="w-8 h-8 mx-auto text-on-surface-variant/30" aria-hidden="true" />
+              <p className="text-sm font-medium text-on-surface-variant/60">
+                Sin fotos aún
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={() => setShowUploadForm(true)}
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              Agregar foto
+            </Button>
           </div>
         )
       )}

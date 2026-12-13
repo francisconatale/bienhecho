@@ -2,9 +2,10 @@ import { NavBar } from "@/components/ui/nav-bar";
 
 export function TareaDetailSkeleton() {
   return (
-    <div className="relative w-full min-h-screen bg-transparent">
-      <NavBar title="Tarea" backLabel="Tareas" />
-      <div className="container-wide px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 space-y-6">
+    <div className="relative w-full min-h-screen bg-background">
+      <NavBar title="Tarea" backLabel="Volver" />
+      <div className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full space-y-4">
+        <div className="h-8 w-2/3 rounded-lg bg-outline-variant/15 animate-pulse" />
         <div className="h-28 surface-section animate-pulse" />
         <div className="h-48 surface-section animate-pulse" />
       </div>

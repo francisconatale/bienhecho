@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { tasksService_getById } from "@/features/tareas/actions/tasks.actions";
 import { TaskDetailPanel } from "@/app/(dashboard)/trabajos/[id]/components/task-detail-panel";
+import { NavBar } from "@/components/ui/nav-bar";
+import { Button } from "@/components/ui/button";
 import { TareaDetailSkeleton } from "./tarea-detail-skeleton";
 
 interface TareaPageClientProps {
@@ -13,7 +15,10 @@ interface TareaPageClientProps {
 
 export function TareaDetailContent({ id }: TareaPageClientProps) {
   const router = useRouter();
-  const { data: task, isLoading } = useQuery({ queryKey: ["tasks", id], queryFn: () => tasksService_getById(id) });
+  const { data: task, isLoading } = useQuery({
+    queryKey: ["tasks", id],
+    queryFn: () => tasksService_getById(id),
+  });
 
   if (isLoading) {
     return <TareaDetailSkeleton />;
@@ -21,12 +26,19 @@ export function TareaDetailContent({ id }: TareaPageClientProps) {
 
   if (!task) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-        <h2 className="text-lg font-bold text-on-surface">Tarea no encontrada</h2>
-        <p className="text-sm text-on-surface-variant mt-1">La tarea que buscás no existe o fue eliminada.</p>
-        <button onClick={() => router.push("/tareas")} className="mt-4 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold tap-press">
-          Volver a Tareas
-        </button>
+      <div className="relative w-full min-h-screen bg-background">
+        <NavBar title="Tarea" backLabel="Volver" onBack={() => router.push("/tareas")} />
+        <div className="flex flex-col items-center justify-center py-20 text-center px-4 space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold text-on-surface">Tarea no encontrada</h2>
+            <p className="text-sm font-medium text-on-surface-variant/60">
+              La tarea que buscás no existe o fue eliminada.
+            </p>
+          </div>
+          <Button variant="primary" size="lg" onClick={() => router.push("/tareas")}>
+            Volver a Tareas
+          </Button>
+        </div>
       </div>
     );
   }
@@ -36,7 +48,7 @@ export function TareaDetailContent({ id }: TareaPageClientProps) {
       jobId={task.trabajo_id}
       taskId={task.id}
       onBack={() => router.push("/tareas")}
-      backLabel="Tareas"
+      backLabel="Volver"
       onDelete={() => router.push("/tareas")}
     />
   );

@@ -1,16 +1,16 @@
 import { useState, useMemo, useCallback } from "react";
-import { Pencil, Trash2, Plus, Phone, MapPin, Mail, CalendarDays } from "lucide-react";
+import { Plus, MapPin, CalendarDays } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Client, Job } from "@/types";
-import { useClientForm } from "./use-client-form";
+import { ClientForm } from "./client-form";
+import { JobForm } from "@/features/trabajos/components/job-form";
+import { Modal } from "@/components/ui/modal";
 import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
 import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn, formatCurrency } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { AuroraBackground } from "@/components/ui/aurora-background";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { useNavigationOrigin } from "@/contexts/navigation-origin-context";
 
@@ -42,21 +42,19 @@ function getStatusDotColor(estado: string): string {
 
 export function ClientDetailPane({
   client,
-  onDelete,
-  onBack,
   isEditing,
   setIsEditing,
 }: {
   client: Client;
-  onDelete: (c: Client) => void;
-  onBack: () => void;
+  onDelete?: (c: Client) => void;
+  onBack?: () => void;
   isEditing: boolean;
   setIsEditing: (v: boolean) => void;
 }) {
-  const [showAjuste, setShowAjuste] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
   const { setOrigin } = useNavigationOrigin();
+  const [isAddingJob, setIsAddingJob] = useState(false);
 
   const prefetchCuentaCorriente = useCallback(() => {
     void queryClient.prefetchQuery({
@@ -93,115 +91,10 @@ export function ClientDetailPane({
   }, [clientJobs, data]);
   const deudaTotal = client.saldo_cuenta_corriente ?? 0;
 
-  const handleSuccess = () => setIsEditing(false);
-  const { form, onSubmit, submitError, isLoading: isFormLoading } = useClientForm(client, handleSuccess);
-  const { register, formState: { errors } } = form;
-
   return (
     <div className="flex-1 relative w-full flex flex-col">
-      <form onSubmit={onSubmit} className="relative z-10 w-full flex flex-col gap-4">
-        
-        {/* 1. Header Card (solo en modo edición) */}
-        {isEditing && (
-        <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 overflow-hidden w-full">
-          <div className="flex flex-row items-start gap-4 md:gap-6 w-full min-w-0">
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-3xl shrink-0 mt-0.5">
-              {client.nombre.charAt(0)}
-            </div>
-            
-            <div className="flex-1 min-w-0 flex flex-col gap-1 md:gap-2">
-              {isEditing ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                  {submitError && (
-                    <p role="alert" className="md:col-span-2 text-xs font-semibold text-error bg-error-container/60 px-3 py-2 rounded-xl">
-                      {submitError}
-                    </p>
-                  )}
-                  <div className="md:col-span-2 space-y-1 min-w-0">
-                    <label htmlFor="client-nombre" className="text-xs font-semibold text-on-surface-variant">Nombre</label>
-                    <input id="client-nombre" type="text" {...register("nombre")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.nombre} aria-describedby={errors.nombre ? "client-nombre-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-lg font-bold focus:border-primary focus:outline-none transition-colors min-w-0" autoFocus />
-                    {errors.nombre && <p id="client-nombre-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.nombre.message}</p>}
-                  </div>
-                  <div className="space-y-1 min-w-0">
-                    <label htmlFor="client-email" className="text-xs font-semibold text-on-surface-variant">Email</label>
-                    <input id="client-email" type="email" {...register("email")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.email} aria-describedby={errors.email ? "client-email-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-base focus:border-primary focus:outline-none transition-colors min-w-0" />
-                    {errors.email && <p id="client-email-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.email.message}</p>}
-                  </div>
-                  <div className="space-y-1 min-w-0">
-                    <label htmlFor="client-telefono" className="text-xs font-semibold text-on-surface-variant">Teléfono</label>
-                    <input id="client-telefono" type="tel" {...register("telefono")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.telefono} aria-describedby={errors.telefono ? "client-telefono-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-base focus:border-primary focus:outline-none transition-colors min-w-0" />
-                    {errors.telefono && <p id="client-telefono-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.telefono.message}</p>}
-                  </div>
-                  <div className="md:col-span-2 space-y-1 min-w-0">
-                    <label htmlFor="client-direccion" className="text-xs font-semibold text-on-surface-variant">Dirección</label>
-                    <input id="client-direccion" type="text" {...register("direccion")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.direccion} aria-describedby={errors.direccion ? "client-direccion-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-base focus:border-primary focus:outline-none transition-colors min-w-0" />
-                    {errors.direccion && <p id="client-direccion-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.direccion.message}</p>}
-                  </div>
-                  <div className="md:col-span-2 flex md:hidden gap-2 pt-2">
-                    <Button type="button" variant="secondary" onClick={() => setIsEditing(false)} disabled={isFormLoading} className="flex-1">
-                      Cancelar
-                    </Button>
-                    <Button type="submit" variant="primary" isLoading={isFormLoading} data-client-save className="flex-1">
-                      Guardar
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <h1 className="text-2xl md:text-[28px] font-bold text-on-surface tracking-tight leading-none break-words whitespace-normal break-all sm:break-normal">{client.nombre}</h1>
-                  <span className="text-[13px] text-on-surface-variant/70 cursor-default select-none truncate">
-                    Cliente desde {new Date(client.created_at).toLocaleDateString("es-AR", { month: "short", year: "numeric" })}
-                  </span>
-                  <div className="flex flex-col sm:flex-row flex-wrap sm:items-center gap-x-6 gap-y-2 mt-3 md:mt-2 min-w-0">
-                    {client.email && (
-                      <span className="flex items-center gap-2 text-[13px] text-on-surface-variant cursor-default select-none min-w-0 max-w-full">
-                        <Mail className="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
-                        <span className="truncate flex-1 min-w-0">{client.email}</span>
-                      </span>
-                    )}
-                    {client.telefono && (
-                      <span className="flex items-center gap-2 text-[13px] text-on-surface-variant cursor-default select-none min-w-0 max-w-full">
-                        <Phone className="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
-                        <span className="truncate flex-1 min-w-0">{client.telefono}</span>
-                      </span>
-                    )}
-                    {client.direccion && (
-                      <span className="flex items-center gap-2 text-[13px] text-on-surface-variant cursor-default select-none min-w-0 max-w-full">
-                        <MapPin className="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
-                        <span className="truncate flex-1 min-w-0">{client.direccion}</span>
-                      </span>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-          
-          <div className="hidden md:flex gap-2 shrink-0">
-            {isEditing ? (
-              <>
-                <Button type="button" variant="secondary" onClick={() => setIsEditing(false)} disabled={isFormLoading} className="shrink-0">
-                  Cancelar
-                </Button>
-                <Button type="submit" variant="primary" isLoading={isFormLoading} data-client-save className="shrink-0">
-                  Guardar
-                </Button>
-              </>
-            ) : (
-              <>
-                <button type="button" onClick={() => setIsEditing(true)} className="w-10 h-10 flex items-center justify-center rounded-[12px] border border-outline-variant/20 dark:border-white/10 text-on-surface-variant hover:text-primary hover:bg-primary/5 transition-colors group shrink-0 hit-padding">
-                  <Pencil className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                </button>
-                <button type="button" onClick={() => onDelete(client)} className="w-10 h-10 flex items-center justify-center rounded-[12px] border border-outline-variant/20 dark:border-white/10 text-on-surface-variant hover:text-error hover:bg-error/5 transition-colors group shrink-0 hit-padding">
-                  <Trash2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-        )}
-
-        {/* 2. Cuenta Corriente Card */}
+      <div className="relative z-10 w-full flex flex-col gap-4">
+        {/* 1. Cuenta Corriente Card */}
         <Link
           href={`/clientes/${client.id}/cuenta-corriente`}
           onPointerEnter={prefetchCuentaCorriente}
@@ -333,18 +226,46 @@ export function ClientDetailPane({
                 title="Trabajos Activos"
                 emptyMessage="No hay trabajos activos."
                 actions={
-                  <Link
-                    href={`/trabajos/nuevo?clienteId=${client.id}`}
-                    className="text-[13px] font-bold text-primary hover:bg-primary/15 tap-press focus-ring flex items-center gap-1.5 bg-primary/10 px-3 py-1.5 rounded-full shrink-0"
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingJob(true)}
+                    className="text-[13px] font-bold text-primary hover:bg-primary/15 tap-press focus-ring flex items-center gap-1.5 bg-primary/10 px-3 py-1.5 rounded-full shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Nuevo trabajo
-                  </Link>
+                  </button>
                 }
               />
             );
           })()}
         </div>
-      </form>
+      </div>
+
+      <Modal
+        isOpen={isEditing}
+        onClose={() => setIsEditing(false)}
+        title="Editar cliente"
+      >
+        <ClientForm
+          initialClient={client}
+          onSuccess={() => setIsEditing(false)}
+          onCancel={() => setIsEditing(false)}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={isAddingJob}
+        onClose={() => setIsAddingJob(false)}
+        title="Nuevo trabajo"
+      >
+        <JobForm
+          initialClienteId={client.id}
+          onCancel={() => setIsAddingJob(false)}
+          onSuccess={(jobId) => {
+            setIsAddingJob(false);
+            router.push(`/trabajos/${jobId}`);
+          }}
+        />
+      </Modal>
     </div>
   );
 }

@@ -1,21 +1,36 @@
+"use client";
+
 import { Suspense } from "react";
-import { WizardHeader } from "./components/wizard-header";
-import { NuevoTrabajoWizard } from "./components/nuevo-trabajo-wizard";
+import { useRouter, useSearchParams } from "next/navigation";
+import { NavBar } from "@/components/ui/nav-bar";
+import { JobForm } from "@/features/trabajos/components/job-form";
+import NuevoTrabajoLoading from "./loading";
+
+function NuevoTrabajoContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const clienteId = searchParams.get("clienteId") ?? "";
+
+  return (
+    <div className="relative w-full min-h-screen bg-background">
+      <NavBar title="Nuevo trabajo" backLabel="Volver" onBack={() => router.back()} />
+      <div className="relative flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-lg mx-auto w-full">
+        <div className="surface-section p-5 md:p-6">
+          <JobForm
+            initialClienteId={clienteId}
+            onCancel={() => router.back()}
+            onSuccess={(jobId) => router.push(`/trabajos/${jobId}`)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function NuevoTrabajoPage() {
   return (
-    <div className="flex flex-col flex-1 w-full">
-      <Suspense fallback={
-        <div className="flex flex-col items-center justify-center min-h-[60vh] bg-transparent">
-          <div className="w-12 h-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-          <p className="text-on-surface-variant/60 mt-4 text-sm font-medium animate-pulse">Cargando wizard...</p>
-        </div>
-      }>
-        <WizardHeader />
-        <div className="flex-1 px-4 py-4 pb-28 md:px-8 md:py-6 md:pb-12 max-w-xl md:max-w-2xl mx-auto w-full">
-          <NuevoTrabajoWizard />
-        </div>
-      </Suspense>
-    </div>
+    <Suspense fallback={<NuevoTrabajoLoading />}>
+      <NuevoTrabajoContent />
+    </Suspense>
   );
 }

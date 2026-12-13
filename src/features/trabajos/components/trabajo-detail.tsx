@@ -486,6 +486,7 @@ export function TrabajoDetail({
                 taskId={selectedTaskId}
                 onBack={handleTaskClose}
                 onDelete={handleTaskClose}
+                embedded
               />
             </div>
           ) : viewParam === "materiales" ? (

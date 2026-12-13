@@ -9,6 +9,7 @@ import { MaterialItem } from "./material-item";
 import { MaterialForm } from "./material-form";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { SummaryCard } from "@/components/ui/summary-card";
 import type { Material } from "@/types";
 
 interface MaterialListProps {
@@ -81,17 +82,11 @@ export function MaterialList({ jobId, isAdding: controlledIsAdding, onAddingChan
         </div>
       ) : (
         <>
-          <div className="surface-section p-4 md:p-5 flex flex-col">
-            <span className="text-xs font-medium text-on-surface-variant/70">
-              Total de materiales
-            </span>
-            <span className="text-[28px] leading-none font-bold text-on-surface tracking-tight mt-1 tabular-nums">
-              ${totalMateriales.toLocaleString("es-AR")}
-            </span>
-            <span className="text-xs font-medium text-on-surface-variant/60 mt-2">
-              {materiales.length} {materiales.length === 1 ? "ítem" : "ítems"}
-            </span>
-          </div>
+          <SummaryCard
+            label="Total de materiales"
+            value={`$${totalMateriales.toLocaleString("es-AR")}`}
+            hint={`${materiales.length} ${materiales.length === 1 ? "ítem" : "ítems"}`}
+          />
 
           <Button
             type="button"
