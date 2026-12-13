@@ -2,10 +2,13 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { RouterProvider } from "react-aria-components";
 import { AuthProvider } from "@/contexts/auth-context";
 import { NavigationOriginProvider } from "@/contexts/navigation-origin-context";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -19,12 +22,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <NavigationOriginProvider>
-      <AuthProvider>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      </AuthProvider>
-    </NavigationOriginProvider>
+    <RouterProvider navigate={router.push}>
+      <NavigationOriginProvider>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        </AuthProvider>
+      </NavigationOriginProvider>
+    </RouterProvider>
   );
 }
