@@ -1,73 +1,78 @@
 "use client";
 
 import { useCuentaCorriente } from "@/features/finanzas/hooks/use-cuenta-corriente";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { cn, formatCurrency } from "@/lib/utils";
+import type { TransaccionCuentaCorriente } from "@/types";
+
+type TransaccionRow = TransaccionCuentaCorriente & { saldo_despues?: number };
+
+const columns: Column<TransaccionRow>[] = [
+  { label: "Movimiento" },
+  { label: "Monto", headerClassName: "text-right" },
+];
 
 export function TransaccionesList({ clienteId }: { clienteId: string }) {
   const { transacciones } = useCuentaCorriente(clienteId);
 
-  return (
-    <div className="flex flex-col mt-4">
-      <h3 className="text-body-sm font-bold text-on-surface-variant mb-3 px-1">Historial Detallado</h3>
-
-      <div className="flex flex-col bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl overflow-hidden border border-outline-variant/20 shadow-sm">
-        <div className="hidden md:flex items-center px-4 py-2 border-b border-outline-variant/20 bg-surface-variant/20">
-          <div className="text-xs font-bold text-on-surface-variant flex-1">Concepto</div>
-          <div className="text-xs font-bold text-on-surface-variant w-32">Fecha</div>
-          <div className="text-xs font-bold text-on-surface-variant w-32 text-right">Monto</div>
-        </div>
-        
-        <div className="flex flex-col divide-y divide-outline-variant/10">
-          {transacciones.length > 0 ? (
-            transacciones.map((tx) => (
-              <div
-                key={tx.id}
-                className="flex flex-col md:flex-row md:items-center px-4 py-3 hover:bg-primary/5 transition-colors gap-2 md:gap-0 group"
-              >
-                {/* Concept */}
-                <div className="flex-1 min-w-0 pr-4 flex items-center gap-3">
-                  <div className={cn("w-2 h-2 rounded-full shrink-0", tx.tipo === "cargo" ? "bg-error" : "bg-success")} />
-                  <div className="flex flex-col min-w-0">
-                    <p className="text-body font-bold text-on-surface truncate group-hover:text-primary transition-colors">{tx.concepto}</p>
-                    <div className="md:hidden flex items-center gap-2 mt-1">
-                      <span className="text-caption text-on-surface-variant">
-                        {new Date(tx.fecha + "T00:00:00").toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Date Column */}
-                <div className="hidden md:flex w-32 shrink-0 items-center">
-                  <span className="text-body-sm font-medium text-on-surface-variant">
-                    {new Date(tx.fecha + "T00:00:00").toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" })}
-                  </span>
-                </div>
-
-                {/* Amount Column */}
-                <div className="w-full md:w-32 shrink-0 flex flex-col md:text-right pt-2 md:pt-0 border-t border-outline-variant/10 md:border-0">
-                  <span className={cn(
-                    "text-row-title font-bold tabular-nums block",
-                    tx.tipo === "cargo" ? "text-error" : "text-success"
-                  )}>
-                    {tx.tipo === "cargo" ? "+" : "-"}{formatCurrency(tx.monto)}
-                  </span>
-                  <span className="text-label font-medium text-on-surface-variant/70 mt-0.5 block">
-                    Saldo {formatCurrency(tx.saldo_despues)}
-                  </span>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="py-12 flex flex-col items-center justify-center text-center">
-              <p className="text-sm font-semibold text-on-surface-variant mb-1">No hay movimientos registrados</p>
-              <p className="text-xs text-on-surface-variant/60 max-w-sm">
-                Las transacciones aparecerán aquí a medida que agregues trabajos y registres cobros o ajustes manuales.
-              </p>
-            </div>
-          )}
-        </div>
+  if (transacciones.length === 0) {
+    return (
+      <div className="surface-section p-6 text-center">
+        <p className="text-sm font-medium text-on-surface-variant/60">
+          No hay movimientos registrados
+        </p>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <DataTable
+      columns={columns}
+      items={transacciones}
+      keyExtractor={(tx) => tx.id}
+      title="Historial Detallado"
+      renderRow={(tx) => (
+        <div className="px-3 py-2.5 md:px-4 md:py-3 flex items-center justify-between gap-3 tap-surface md:hover:bg-primary/5 transition-colors">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <span
+              className={cn(
+                "w-2 h-2 rounded-full shrink-0",
+                tx.tipo === "cargo" ? "bg-error" : "bg-success"
+              )}
+              aria-hidden="true"
+            />
+            <div className="flex flex-col min-w-0">
+              <p className="text-body font-bold text-on-surface truncate">
+                {tx.concepto}
+              </p>
+              <span className="text-caption text-on-surface-variant">
+                {new Date(tx.fecha + "T00:00:00").toLocaleDateString("es-AR", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end shrink-0">
+            <span
+              className={cn(
+                "text-body font-semibold tabular-nums",
+                tx.tipo === "cargo" ? "text-error" : "text-success"
+              )}
+            >
+              {tx.tipo === "cargo" ? "+" : "-"}
+              {formatCurrency(tx.monto)}
+            </span>
+            {typeof tx.saldo_despues === "number" && (
+              <span className="text-label font-medium text-on-surface-variant/70 tabular-nums">
+                Saldo {formatCurrency(tx.saldo_despues)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+    />
   );
 }

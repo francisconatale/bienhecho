@@ -101,7 +101,6 @@ export function TaskForm({
           onChange={(e) => setDescripcion(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ej: Instalar artefacto de luz..."
-          autoFocus
           maxLength={300}
           className="w-full"
         />

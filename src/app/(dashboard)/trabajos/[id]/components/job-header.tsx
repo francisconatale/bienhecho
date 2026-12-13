@@ -107,7 +107,6 @@ export function JobHeader({
               value={titulo}
               onChange={(e) => setTitulo(e.target.value)}
               placeholder="Título del trabajo"
-              autoFocus
               className="w-full"
             />
           </FormField>

@@ -103,7 +103,6 @@ export function JobForm({ initialClienteId = "", onSuccess, onCancel }: JobFormP
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
           placeholder="Ej: Instalación eléctrica cocina"
-          autoFocus
           required
           className="w-full"
         />

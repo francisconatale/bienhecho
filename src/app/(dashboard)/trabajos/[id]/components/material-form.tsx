@@ -79,7 +79,6 @@ export function MaterialForm({
           onChange={(e) => setNombre(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ej: Cemento Loma Negra..."
-          autoFocus
           className="w-full"
         />
       </FormField>

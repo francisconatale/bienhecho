@@ -74,13 +74,12 @@ function ClientDetailContent({ id }: { id: string }) {
       <NavBar
         title={client.nombre}
         subtitle={
-          [client.telefono, client.email].filter(Boolean).join(" · ") ||
-          (client.created_at
+          client.created_at
             ? `Cliente desde ${new Date(client.created_at).toLocaleDateString("es-AR", {
                 month: "short",
                 year: "numeric",
               })}`
-            : undefined)
+            : undefined
         }
         backLabel="Clientes"
         onBack={() => router.push("/clientes")}

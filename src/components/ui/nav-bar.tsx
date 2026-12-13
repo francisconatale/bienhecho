@@ -73,10 +73,10 @@ export function NavBar({
       >
         <nav
           aria-label={title}
-          className="grid grid-cols-[1fr_auto_1fr] items-center h-[56px] max-w-[1200px] mx-auto px-4 md:px-10 gap-2"
+          className="grid grid-cols-[minmax(44px,auto)_minmax(0,1fr)_minmax(44px,auto)] items-center h-[56px] max-w-[1200px] mx-auto px-4 md:px-10 gap-2"
         >
           {/* Left: Back button */}
-          <div className="justify-self-start flex items-center min-w-0">
+          <div className="justify-self-start flex items-center shrink-0">
             {onBack && (
               <button
                 type="button"
@@ -91,7 +91,7 @@ export function NavBar({
           </div>
 
           {/* Center: Title */}
-          <div className="justify-self-center min-w-0 max-w-full px-1 text-center">
+          <div className="min-w-0 w-full overflow-hidden px-1 text-center">
             <span
               className={`block truncate text-heading leading-tight font-bold text-[var(--text,var(--color-on-surface))] transition-opacity duration-200 motion-reduce:transition-none ${
                 showSmallTitle ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -108,7 +108,7 @@ export function NavBar({
           </div>
 
           {/* Right: Action button or custom rightContent */}
-          <div className="justify-self-end flex items-center min-w-0">
+          <div className="justify-self-end flex items-center shrink-0">
             {rightContent ? (
               rightContent
             ) : actionLabel && onAction ? (

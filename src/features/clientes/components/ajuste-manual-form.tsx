@@ -168,7 +168,6 @@ export function AjusteManualForm({ clienteId, onClose }: AjusteManualFormProps) 
             placeholder="0.00"
             min={0.01}
             step="any"
-            autoFocus
             className="w-full"
           />
         </FormField>
