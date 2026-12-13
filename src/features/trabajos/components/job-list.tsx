@@ -104,7 +104,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
         skeleton={
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-36 rounded-2xl bg-surface border border-outline animate-pulse" />
+              <div key={i} className="h-36 rounded-2xl bg-surface shadow-card animate-pulse" />
             ))}
           </div>
         }
