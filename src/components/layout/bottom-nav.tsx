@@ -21,7 +21,7 @@ function NavItem({ icon, label, href, active, onClick }: NavItemProps) {
 
   return (
     <Link
-      className={`flex flex-col items-center justify-center touch-manipulation transition-transform duration-200 ease-spring active:scale-[0.96] hit-padding ${activeClasses} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2`}
+      className={`flex flex-col items-center justify-center tap-press hit-padding focus-ring ${activeClasses}`}
       href={href}
       onClick={onClick}
       aria-current={active ? "page" : undefined}

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Gestioná y facturá tus trabajos, clientes y presupuestos en un solo lugar.",
     start_url: "/",
     display: "standalone",
-    background_color: "#E8F2EB",
-    theme_color: "#3D8B6E",
+    background_color: "#EEF2EF",
+    theme_color: "#16A34A",
     icons: [
       {
         src: "/icon.svg",

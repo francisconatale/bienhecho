@@ -62,7 +62,7 @@ export function SidebarNav() {
         {/* Workspace Brand Pill */}
         <Link
           href="/dashboard"
-          className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-surface border border-outline shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-outline-variant transition-colors"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-surface border border-outline shadow-control hover:border-outline-variant tap-press-subtle"
         >
           <div className="w-6 h-6 flex items-center justify-center shrink-0">
             <Image
@@ -80,7 +80,7 @@ export function SidebarNav() {
         {/* Primary Action Pill */}
         <Link
           href="/trabajos"
-          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-outline text-[13.5px] font-medium text-on-surface hover:bg-surface-variant hover:border-outline-variant transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-outline text-[13.5px] font-medium text-on-surface hover:bg-surface-variant hover:border-outline-variant tap-press-subtle shadow-control"
         >
           <Plus className="w-4 h-4 text-on-surface-variant" />
           <span>Nuevo trabajo</span>

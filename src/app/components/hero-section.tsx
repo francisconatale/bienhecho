@@ -21,7 +21,7 @@ export function HeroSection() {
           <div className="w-full sm:w-auto">
             <Link
               href="/dashboard"
-              className="group flex items-center justify-center gap-2 px-8 py-4 bg-primary text-on-primary rounded-full font-semibold transition-all hover:bg-primary-dark active:scale-[0.98] w-full sm:w-auto"
+              className="group flex items-center justify-center gap-2 px-8 py-4 bg-primary text-on-primary rounded-full font-semibold tap-press hover:bg-primary-dark w-full sm:w-auto"
             >
               Crear mi primer presupuesto
               <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform" />

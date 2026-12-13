@@ -17,7 +17,7 @@ export function FinalCta() {
         
         <Link
           href="/dashboard"
-          className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-on-primary font-semibold rounded-full transition-all hover:bg-primary-dark active:scale-[0.98] w-full sm:w-auto"
+          className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-on-primary font-semibold rounded-full tap-press hover:bg-primary-dark w-full sm:w-auto"
         >
           Crear mi primer presupuesto
           <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform" />
