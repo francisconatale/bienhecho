@@ -9,6 +9,7 @@ import { transaccionesService_getByClientId } from "@/features/finanzas/actions/
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn, formatCurrency } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { useNavigationOrigin } from "@/contexts/navigation-origin-context";
@@ -18,9 +19,9 @@ function getStatusColor(estado: string): string {
     case "pagado":
       return "bg-primary-container text-on-primary-container";
     case "presupuestado":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400";
+      return "bg-warning-container text-on-warning-container";
     case "borrador":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400";
+      return "bg-info-container text-on-info-container";
     default:
       return "bg-surface text-on-surface-variant";
   }
@@ -31,9 +32,9 @@ function getStatusDotColor(estado: string): string {
     case "pagado":
       return "bg-success";
     case "presupuestado":
-      return "bg-amber-500";
+      return "bg-warning";
     case "borrador":
-      return "bg-blue-500";
+      return "bg-info";
     default:
       return "bg-outline";
   }
@@ -93,7 +94,7 @@ export function ClientDetailPane({
   const deudaTotal = client.saldo_cuenta_corriente ?? 0;
 
   const handleSuccess = () => setIsEditing(false);
-  const { form, onSubmit, isLoading: isFormLoading } = useClientForm(client, handleSuccess);
+  const { form, onSubmit, submitError, isLoading: isFormLoading } = useClientForm(client, handleSuccess);
   const { register, formState: { errors } } = form;
 
   return (
@@ -102,7 +103,7 @@ export function ClientDetailPane({
         
         {/* 1. Header Card (solo en modo edición) */}
         {isEditing && (
-        <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex flex-col md:flex-row md:items-start justify-between gap-6 overflow-hidden w-full">
+        <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 overflow-hidden w-full">
           <div className="flex flex-row items-start gap-4 md:gap-6 w-full min-w-0">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-3xl shrink-0 mt-0.5">
               {client.nombre.charAt(0)}
@@ -111,22 +112,38 @@ export function ClientDetailPane({
             <div className="flex-1 min-w-0 flex flex-col gap-1 md:gap-2">
               {isEditing ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                  {submitError && (
+                    <p role="alert" className="md:col-span-2 text-xs font-semibold text-error bg-error-container/60 px-3 py-2 rounded-xl">
+                      {submitError}
+                    </p>
+                  )}
                   <div className="md:col-span-2 space-y-1 min-w-0">
-                    <label htmlFor="client-nombre" className="text-[11px] font-bold text-on-surface-variant/60">Nombre</label>
+                    <label htmlFor="client-nombre" className="text-xs font-semibold text-on-surface-variant">Nombre</label>
                     <input id="client-nombre" type="text" {...register("nombre")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.nombre} aria-describedby={errors.nombre ? "client-nombre-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-lg font-bold focus:border-primary focus:outline-none transition-colors min-w-0" autoFocus />
-                    {errors.nombre && <p id="client-nombre-error" role="alert" className="text-xs font-bold text-error mt-1">{errors.nombre.message}</p>}
+                    {errors.nombre && <p id="client-nombre-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.nombre.message}</p>}
                   </div>
                   <div className="space-y-1 min-w-0">
-                    <label htmlFor="client-email" className="text-[11px] font-bold text-on-surface-variant/60">Email</label>
-                    <input id="client-email" type="email" {...register("email")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.email} aria-describedby={errors.email ? "client-email-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-sm focus:border-primary focus:outline-none transition-colors min-w-0" />
+                    <label htmlFor="client-email" className="text-xs font-semibold text-on-surface-variant">Email</label>
+                    <input id="client-email" type="email" {...register("email")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.email} aria-describedby={errors.email ? "client-email-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-base focus:border-primary focus:outline-none transition-colors min-w-0" />
+                    {errors.email && <p id="client-email-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.email.message}</p>}
                   </div>
                   <div className="space-y-1 min-w-0">
-                    <label htmlFor="client-telefono" className="text-[11px] font-bold text-on-surface-variant/60">Teléfono</label>
-                    <input id="client-telefono" type="tel" {...register("telefono")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.telefono} aria-describedby={errors.telefono ? "client-telefono-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-sm focus:border-primary focus:outline-none transition-colors min-w-0" />
+                    <label htmlFor="client-telefono" className="text-xs font-semibold text-on-surface-variant">Teléfono</label>
+                    <input id="client-telefono" type="tel" {...register("telefono")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.telefono} aria-describedby={errors.telefono ? "client-telefono-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-base focus:border-primary focus:outline-none transition-colors min-w-0" />
+                    {errors.telefono && <p id="client-telefono-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.telefono.message}</p>}
                   </div>
                   <div className="md:col-span-2 space-y-1 min-w-0">
-                    <label htmlFor="client-direccion" className="text-[11px] font-bold text-on-surface-variant/60">Dirección</label>
-                    <input id="client-direccion" type="text" {...register("direccion")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.direccion} aria-describedby={errors.direccion ? "client-direccion-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-sm focus:border-primary focus:outline-none transition-colors min-w-0" />
+                    <label htmlFor="client-direccion" className="text-xs font-semibold text-on-surface-variant">Dirección</label>
+                    <input id="client-direccion" type="text" {...register("direccion")} onFocus={(e) => { setTimeout(() => e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }} aria-invalid={!!errors.direccion} aria-describedby={errors.direccion ? "client-direccion-error" : undefined} className="w-full bg-transparent border-b border-outline-variant/30 py-1 text-base focus:border-primary focus:outline-none transition-colors min-w-0" />
+                    {errors.direccion && <p id="client-direccion-error" role="alert" className="text-xs font-semibold text-error mt-1">{errors.direccion.message}</p>}
+                  </div>
+                  <div className="md:col-span-2 flex md:hidden gap-2 pt-2">
+                    <Button type="button" variant="secondary" onClick={() => setIsEditing(false)} disabled={isFormLoading} className="flex-1">
+                      Cancelar
+                    </Button>
+                    <Button type="submit" variant="primary" isLoading={isFormLoading} data-client-save className="flex-1">
+                      Guardar
+                    </Button>
                   </div>
                 </div>
               ) : (
@@ -163,12 +180,12 @@ export function ClientDetailPane({
           <div className="hidden md:flex gap-2 shrink-0">
             {isEditing ? (
               <>
-                <button type="button" onClick={() => setIsEditing(false)} className="px-4 py-2 rounded-xl bg-on-surface/5 hover:bg-on-surface/10 text-sm font-bold transition-colors shrink-0">
+                <Button type="button" variant="secondary" onClick={() => setIsEditing(false)} disabled={isFormLoading} className="shrink-0">
                   Cancelar
-                </button>
-                <button type="submit" disabled={isFormLoading} data-client-save className="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-dark text-sm font-bold shadow-sm transition-all active:scale-[0.96] ease-spring duration-200 shrink-0">
-                  {isFormLoading ? "..." : "Guardar"}
-                </button>
+                </Button>
+                <Button type="submit" variant="primary" isLoading={isFormLoading} data-client-save className="shrink-0">
+                  Guardar
+                </Button>
               </>
             ) : (
               <>
@@ -190,8 +207,8 @@ export function ClientDetailPane({
           onPointerEnter={prefetchCuentaCorriente}
           onTouchStart={prefetchCuentaCorriente}
           className={cn(
-            "block rounded-xl p-4 md:p-5 border shadow-sm transition-all duration-200 ease-spring active:scale-[0.96] overflow-hidden w-full",
-            "bg-surface/60 dark:bg-surface/40 border-outline-variant/15 hover:bg-surface/80"
+            "block rounded-xl p-4 md:p-5 border shadow-sm tap-surface focus-ring md:tap-press-subtle overflow-hidden w-full",
+            "bg-surface/60 dark:bg-surface/40 border-outline-variant/15 md:hover:bg-surface/80"
           )}
         >
           <div className="flex items-center justify-between gap-4">
@@ -294,7 +311,7 @@ export function ClientDetailPane({
                         {job.presupuesto > 0 ? formatCurrency(job.presupuesto) : "S/P"}
                       </span>
                       {job.estado === "presupuestado" && (job.total_estimado ?? 0) > 0 && saldoPendiente > 0 && (
-                        <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+                        <span className="text-[10px] font-semibold text-warning mt-0.5">
                           Debe {formatCurrency(saldoPendiente)}
                         </span>
                       )}

@@ -8,7 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { clientsService_createFromForm, clientsService_updateFromForm } from "@/features/clientes/actions/clients.actions";
 import type { SaveClientDTO } from "@/features/clientes/services/clients.service";
 import { Client } from "@/types";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const clientSchema = z.object({
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -25,6 +25,7 @@ export function useClientForm(
 ) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const createMutation = useMutation({
     mutationFn: clientsService_createFromForm,
@@ -57,6 +58,7 @@ export function useClientForm(
   }, [initialClient, form]);
 
   const onSubmit = async (data: ClientFormValues) => {
+    setSubmitError(null);
     try {
       if (initialClient) {
         await updateMutation.mutateAsync({
@@ -77,12 +79,16 @@ export function useClientForm(
         }
       }
     } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "No se pudo guardar el cliente"
+      );
     }
   };
 
   return {
     form,
     onSubmit: form.handleSubmit(onSubmit),
+    submitError,
     isLoading: form.formState.isSubmitting || createMutation.isPending || updateMutation.isPending,
   };
 }

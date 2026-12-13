@@ -2,12 +2,13 @@
 
 import { useCallback } from "react";
 import { GridList, GridListItem } from "react-aria-components";
-import { Search, Plus, Users, Phone, Mail, MapPin, ChevronRight } from "lucide-react";
+import { Plus, Users, Phone, Mail, MapPin, ChevronRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { NavBar } from "@/components/ui/nav-bar";
 import { ClientForm } from "./client-form";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/input";
 import { useClients } from "../hooks/use-clients";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
@@ -78,16 +79,13 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
       <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
 
       {/* Search bar */}
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar por nombre, teléfono o email..."
-          className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-        />
-      </div>
+      <SearchInput
+        type="text"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Buscar por nombre, teléfono o email..."
+        containerClassName="max-w-md"
+      />
 
       {/* Content */}
       {filtered.length === 0 ? (
@@ -125,7 +123,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                 id={client.id}
                 textValue={client.nombre}
                 href={`/clientes/${client.id}`}
-                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:rounded-2xl md:bg-surface md:shadow-[0_2px_12px_rgba(0,0,0,0.04)] md:dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] md:hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)] md:active:bg-surface"
+                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:rounded-2xl md:bg-surface md:shadow-card md:hover:shadow-card-hover md:tap-press-subtle"
               >
                 <div
                   className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start"
@@ -137,7 +135,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                       {client.nombre.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-[15px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                      <h3 className="text-[15px] font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
                         {client.nombre}
                       </h3>
                       <p className="text-xs text-on-surface-variant truncate mt-0.5 md:hidden">
