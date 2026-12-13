@@ -21,7 +21,7 @@ function NavItem({ icon, label, href, active, onClick }: NavItemProps) {
 
   return (
     <Link
-      className={`flex flex-col items-center justify-center transition-transform duration-200 ease-spring active:scale-[0.96] hit-padding ${activeClasses} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2`}
+      className={`flex flex-col items-center justify-center touch-manipulation transition-transform duration-200 ease-spring active:scale-[0.96] hit-padding ${activeClasses} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2`}
       href={href}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
@@ -41,6 +41,11 @@ export function BottomNav() {
   const { origin, clearOrigin } = useNavigationOrigin();
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    setIsVisible(true);
+    lastScrollYRef.current = 0;
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
