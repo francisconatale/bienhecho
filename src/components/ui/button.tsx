@@ -3,11 +3,11 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const variantClasses = {
-  primary: "bg-primary text-on-primary hover:bg-primary-dark shadow-md",
-  secondary: "bg-on-surface/5 text-on-surface hover:bg-on-surface/10",
-  outline: "border border-outline bg-surface text-on-surface hover:bg-surface-variant",
-  ghost: "bg-transparent text-on-surface-variant hover:bg-on-surface/5",
-  danger: "bg-error text-on-error hover:bg-error-dark shadow-md",
+  primary: "bg-primary text-on-primary md:hover:bg-primary-dark shadow-md",
+  secondary: "bg-on-surface/5 text-on-surface md:hover:bg-on-surface/10",
+  outline: "border border-outline bg-surface text-on-surface md:hover:bg-surface-variant",
+  ghost: "bg-transparent text-on-surface-variant md:hover:bg-on-surface/5",
+  danger: "bg-error text-on-error md:hover:bg-error-dark shadow-md",
 } as const;
 
 const sizeClasses = {

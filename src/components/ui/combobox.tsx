@@ -59,7 +59,7 @@ export function SearchableSelect({
               : "border-outline-variant/25 focus:border-primary focus:ring-primary/10"
           )}
         />
-        <AriaButton className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-on-surface-variant hover:text-on-surface cursor-pointer outline-none rounded-lg">
+        <AriaButton className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-on-surface-variant md:hover:text-on-surface cursor-pointer outline-none rounded-lg">
           <ChevronDown className="w-4 h-4" aria-hidden="true" />
         </AriaButton>
       </div>
@@ -74,7 +74,7 @@ export function SearchableSelect({
             <ListBoxItem
               id={item.id}
               textValue={item.label}
-              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high data-[focused]:bg-surface-container-high data-[selected]:bg-primary/10 data-[selected]:text-primary data-[selected]:font-semibold outline-none cursor-pointer"
+              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface md:hover:bg-surface-container-high data-[focus-visible]:bg-surface-container-high data-[selected]:bg-primary/10 data-[selected]:text-primary data-[selected]:font-semibold outline-none cursor-pointer"
             >
               {({ isSelected }) => (
                 <>

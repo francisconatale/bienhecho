@@ -108,7 +108,7 @@ export function Modal({
             <AriaButton
               onPress={requestClose}
               aria-label="Cerrar"
-              className="p-2 -mr-2 rounded-full hover:bg-outline-variant/10 tap-press focus-ring text-on-surface-variant hover:text-on-surface hit-padding bg-surface/50 sm:bg-transparent"
+              className="p-2 -mr-2 rounded-full md:hover:bg-outline-variant/10 tap-press focus-ring text-on-surface-variant md:hover:text-on-surface hit-padding bg-surface/50 sm:bg-transparent"
             >
               <X className="w-5 h-5" />
             </AriaButton>

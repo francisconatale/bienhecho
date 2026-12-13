@@ -79,7 +79,7 @@ export function DatePickerField({
           </DateInput>
           <AriaButton
             aria-label="Abrir calendario"
-            className="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 cursor-pointer outline-none shrink-0"
+            className="p-2 rounded-lg text-on-surface-variant md:hover:text-on-surface md:hover:bg-on-surface/5 cursor-pointer outline-none shrink-0"
           >
             <CalendarDays className="w-4 h-4" aria-hidden="true" />
           </AriaButton>
@@ -95,14 +95,14 @@ export function DatePickerField({
               <header className="flex items-center justify-between pb-2 mb-2 border-b border-outline-variant/15">
                 <AriaButton
                   slot="previous"
-                  className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 cursor-pointer outline-none"
+                  className="p-1.5 rounded-lg text-on-surface-variant md:hover:text-on-surface md:hover:bg-on-surface/5 cursor-pointer outline-none"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 </AriaButton>
                 <Heading className="text-sm font-bold text-on-surface capitalize" />
                 <AriaButton
                   slot="next"
-                  className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-on-surface/5 cursor-pointer outline-none"
+                  className="p-1.5 rounded-lg text-on-surface-variant md:hover:text-on-surface md:hover:bg-on-surface/5 cursor-pointer outline-none"
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </AriaButton>
@@ -119,7 +119,7 @@ export function DatePickerField({
                   {(date) => (
                     <CalendarCell
                       date={date}
-                      className="w-8 h-8 mx-auto rounded-lg text-xs font-medium text-on-surface flex items-center justify-center cursor-pointer outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary data-[selected]:bg-primary data-[selected]:text-on-primary data-[selected]:font-bold data-[outside-month]:text-on-surface-variant/30 data-[disabled]:opacity-30"
+                      className="w-8 h-8 mx-auto rounded-lg text-xs font-medium text-on-surface flex items-center justify-center cursor-pointer outline-none md:hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary data-[selected]:bg-primary data-[selected]:text-on-primary data-[selected]:font-bold data-[outside-month]:text-on-surface-variant/30 data-[disabled]:opacity-30"
                     />
                   )}
                 </CalendarGridBody>
