@@ -50,7 +50,7 @@ export function DataTable<T>({
       )}
 
       <div className="overflow-x-auto w-full">
-        <table className="w-full">
+        <table className={renderRow ? "w-full table-fixed" : "w-full"}>
           {title && <caption className="sr-only">{title}</caption>}
           <thead className="hidden md:table-header-group">
             <tr className="border-b border-outline-variant/20 bg-surface-variant/20">

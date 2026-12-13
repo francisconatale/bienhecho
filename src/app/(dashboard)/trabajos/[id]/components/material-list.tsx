@@ -8,15 +8,25 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { MaterialItem } from "./material-item";
 import { MaterialForm } from "./material-form";
 import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
 import type { Material } from "@/types";
 
 interface MaterialListProps {
   jobId: string;
+  isAdding?: boolean;
+  onAddingChange?: (open: boolean) => void;
 }
 
-export function MaterialList({ jobId }: MaterialListProps) {
+export function MaterialList({ jobId, isAdding: controlledIsAdding, onAddingChange }: MaterialListProps) {
   const { materiales, totalMateriales, addMaterial, isLoading, isSaving } = useMaterials(jobId);
-  const [isAdding, setIsAdding] = useState(false);
+  const [internalIsAdding, setInternalIsAdding] = useState(false);
+  const isAdding = controlledIsAdding ?? internalIsAdding;
+  const setIsAdding = (open: boolean) => {
+    onAddingChange?.(open);
+    if (controlledIsAdding === undefined) {
+      setInternalIsAdding(open);
+    }
+  };
   const pag = usePagination(materiales, 20);
 
   const handleAdd = async (data: any) => {
@@ -30,9 +40,7 @@ export function MaterialList({ jobId }: MaterialListProps) {
 
   const columns: Column<Material>[] = [
     { label: "Material" },
-    { label: "Cant x Precio" },
     { label: "Subtotal", headerClassName: "text-right" },
-    { label: "", headerClassName: "w-20" },
   ];
 
   if (isLoading) {
@@ -55,32 +63,58 @@ export function MaterialList({ jobId }: MaterialListProps) {
   }
 
   return (
-    <div className="mt-8 relative z-10">
-      <DataTable
-        columns={columns}
-        items={pag.paginatedItems}
-        keyExtractor={(m) => m.id}
-        pagination={pag}
-        title="Materiales del Trabajo"
-        emptyMessage={isAdding ? "" : "Aún no hay materiales definidos"}
-        actions={
-          <button
+    <div className="space-y-4 relative z-10">
+      {materiales.length === 0 ? (
+        <div className="surface-section p-6 text-center space-y-4">
+          <p className="text-sm font-medium text-on-surface-variant/60">
+            Aún no hay materiales definidos
+          </p>
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
             onClick={() => setIsAdding(true)}
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/15 tap-press focus-ring text-[13px] font-bold text-primary shrink-0"
+            className="w-full"
           >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Agregar
-          </button>
-        }
-        renderRow={(material) => (
-          <MaterialItem material={material} jobId={jobId} />
-        )}
-        footerRow={pag.paginatedItems.length > 0 ? (
-          <div className="px-4 py-3 flex items-center justify-between bg-primary/5 border-t border-primary/20">
-            <span className="text-xs font-bold text-primary">Total Materiales</span>
-            <span className="text-[15px] font-bold text-on-surface tabular-nums">${totalMateriales.toLocaleString("es-AR")}</span>
+            <Plus className="w-4 h-4" aria-hidden="true" /> Agregar material
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="surface-section p-4 md:p-5 flex flex-col">
+            <span className="text-xs font-medium text-on-surface-variant/70">
+              Total de materiales
+            </span>
+            <span className="text-[28px] leading-none font-bold text-on-surface tracking-tight mt-1 tabular-nums">
+              ${totalMateriales.toLocaleString("es-AR")}
+            </span>
+            <span className="text-xs font-medium text-on-surface-variant/60 mt-2">
+              {materiales.length} {materiales.length === 1 ? "ítem" : "ítems"}
+            </span>
           </div>
-        ) : undefined}
-      />
+
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            onClick={() => setIsAdding(true)}
+            className="w-full"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" /> Agregar material
+          </Button>
+
+          <DataTable
+            columns={columns}
+            items={pag.paginatedItems}
+            keyExtractor={(m) => m.id}
+            pagination={pag}
+            title="Materiales del Trabajo"
+            renderRow={(material) => (
+              <MaterialItem material={material} jobId={jobId} />
+            )}
+          />
+        </>
+      )}
       
       <Modal
         isOpen={isAdding}

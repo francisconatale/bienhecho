@@ -30,7 +30,7 @@ export function PagosContent({ id }: PagosContentProps) {
         }
 
         return (
-          <div className="relative w-full min-h-screen bg-transparent">
+          <div className="relative w-full min-h-screen bg-background">
 
       <NavBar
         title="Cuentas a Cobrar"

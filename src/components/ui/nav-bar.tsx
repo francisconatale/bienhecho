@@ -82,9 +82,9 @@ export function NavBar({
                 type="button"
                 onClick={onBack}
                 aria-label={backLabel ? `Volver a ${backLabel}` : "Volver"}
-                className="inline-flex items-center justify-start gap-0.5 min-w-[44px] min-h-[44px] px-1.5 -ml-1 rounded-lg text-[17px] leading-none font-normal text-primary md:hover:opacity-75 tap-opacity motion-reduce:transition-none focus-ring cursor-pointer"
+                className="inline-flex items-center justify-start gap-1 min-w-[44px] min-h-[44px] px-1.5 -ml-1.5 rounded-lg text-sm leading-none font-medium text-primary md:hover:opacity-75 tap-opacity motion-reduce:transition-none focus-ring cursor-pointer"
               >
-                <ChevronLeft className="w-6 h-6 shrink-0 -ml-1" strokeWidth={2.25} />
+                <ChevronLeft className="w-4 h-4 shrink-0" strokeWidth={2} />
                 {backLabel && <span className="truncate">{backLabel}</span>}
               </button>
             )}

@@ -430,27 +430,37 @@ export function TrabajoDetail({
           />
         </div>
       )}
-      {/* View overlays (mobile) */}
+      {/* View overlays (mobile, and desktop for materiales) */}
       {!selectedTaskId && viewParam && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={viewParam === "materiales" ? "Materiales" : "Cuentas a Cobrar"}
-          className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden"
+          className={cn(
+            "fixed inset-0 z-[60] bg-background overflow-y-auto overflow-x-hidden",
+            viewParam !== "materiales" && "md:hidden"
+          )}
         >
           <NavBar
-            title={job.titulo}
+            title={viewParam === "materiales" ? "Materiales" : "Cuentas a Cobrar"}
+            subtitle={job.titulo}
             backLabel="Volver"
             onBack={handleViewClose}
           />
-          <div className="px-4 pt-2 pb-8">
-            <div className="mt-2 mb-6">
-              <h2 className="text-2xl font-black text-on-surface tracking-tight">
-                {viewParam === "materiales" ? "Materiales" : "Cuentas a Cobrar"}
-              </h2>
-            </div>
-            {viewParam === "materiales" && <MaterialList jobId={job.id} />}
-            {viewParam === "pagos" && <PaymentsDashboard jobId={job.id} />}
+          <div className={cn(
+            "px-4 pt-2 pb-28",
+            viewParam === "materiales" && "md:px-8 md:py-6 md:pb-12 max-w-4xl mx-auto w-full"
+          )}>
+            {viewParam === "materiales" && (
+              <div className="mt-2">
+                <MaterialList jobId={job.id} />
+              </div>
+            )}
+            {viewParam === "pagos" && (
+              <div className="mt-2">
+                <PaymentsDashboard jobId={job.id} />
+              </div>
+            )}
           </div>
         </div>
       )}

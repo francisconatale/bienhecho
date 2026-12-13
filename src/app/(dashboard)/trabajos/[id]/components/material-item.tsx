@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Edit2, Trash2 } from "lucide-react";
 import { Material } from "@/types";
 import { MaterialFormValues, useMaterials } from "../hooks/use-materials";
 import { MaterialForm } from "./material-form";
@@ -37,77 +36,32 @@ export function MaterialItem({ material, jobId }: MaterialItemProps) {
 
   return (
     <>
-      <div className="group relative flex flex-col md:flex-row md:items-center pl-4 pr-[90px] md:pr-0 py-3 tap-surface md:hover:bg-primary/5 gap-1 md:gap-0 border-b border-outline-variant/5">
-        {/* Name */}
-        <div className="flex-1 min-w-0 md:pr-4">
-          <p className="text-[14px] font-bold transition-colors duration-300 text-on-surface cursor-default select-none truncate">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setIsEditing(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setIsEditing(true);
+          }
+        }}
+        className="group flex items-center justify-between gap-4 px-3 py-2.5 md:px-4 md:py-3 tap-surface md:hover:bg-primary/5 cursor-pointer focus-ring"
+      >
+        <div className="flex-1 min-w-0">
+          <p className="text-[14px] font-bold text-on-surface truncate">
             {material.nombre_material}
           </p>
-          {/* Mobile details */}
-          <div className="md:hidden flex items-center gap-2 mt-0.5">
-            <p className="text-[12px] font-medium text-on-surface-variant cursor-default select-none">
+          {material.cantidad > 1 && (
+            <p className="text-[12px] font-medium text-on-surface-variant mt-0.5">
               {material.cantidad} x ${material.precio_unitario.toLocaleString("es-AR")}
             </p>
-            <span className="text-[12px] text-on-surface-variant/30">•</span>
-            <p className="text-[12px] font-bold text-primary cursor-default select-none">
-              ${material.subtotal.toLocaleString("es-AR")}
-            </p>
-          </div>
+          )}
         </div>
 
-        {/* Cant x Precio (Desktop) */}
-        <div className="hidden md:flex w-32 shrink-0 items-center">
-          <p className="text-[13px] font-medium text-on-surface-variant cursor-default select-none">
-            {material.cantidad} x ${material.precio_unitario.toLocaleString("es-AR")}
-          </p>
-        </div>
-
-        {/* Subtotal (Desktop) */}
-        <div className="hidden md:flex w-32 shrink-0 items-center justify-end pr-4">
-          <p className="text-[14px] font-semibold text-on-surface tabular-nums cursor-default select-none">
-            ${material.subtotal.toLocaleString("es-AR")}
-          </p>
-        </div>
-
-        {/* Actions (Desktop) */}
-        <div className="hidden md:flex w-20 shrink-0 items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pr-4">
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            aria-label={`Editar ${material.nombre_material}`}
-            className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-on-primary tap-press hit-padding"
-          >
-            <Edit2 className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            aria-label={`Eliminar ${material.nombre_material}`}
-            className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-error/10 text-error hover:bg-error hover:text-on-error tap-press hit-padding"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Actions (Mobile) */}
-        <div className="md:hidden absolute right-4 top-1/2 -translate-y-1/2 z-10 flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            aria-label={`Editar ${material.nombre_material}`}
-            className="p-2.5 touch-target flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-on-primary tap-press"
-          >
-            <Edit2 className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            aria-label={`Eliminar ${material.nombre_material}`}
-            className="p-2.5 touch-target flex items-center justify-center rounded-lg bg-error/10 text-error hover:bg-error hover:text-on-error tap-press"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
+        <p className="text-[14px] font-semibold text-on-surface tabular-nums shrink-0">
+          ${material.subtotal.toLocaleString("es-AR")}
+        </p>
       </div>
 
       <Modal
@@ -123,6 +77,10 @@ export function MaterialItem({ material, jobId }: MaterialItemProps) {
           }}
           onSave={handleSave}
           onCancel={() => setIsEditing(false)}
+          onDelete={() => {
+            setIsEditing(false);
+            handleDelete();
+          }}
           isSaving={isSaving}
         />
       </Modal>

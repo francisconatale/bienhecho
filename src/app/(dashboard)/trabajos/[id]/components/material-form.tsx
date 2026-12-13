@@ -10,6 +10,7 @@ interface MaterialFormProps {
   initialData?: MaterialFormValues;
   onSave: (data: MaterialFormValues) => void | Promise<void>;
   onCancel: () => void;
+  onDelete?: () => void;
   hideFooter?: boolean;
   isSaving?: boolean;
 }
@@ -18,6 +19,7 @@ export function MaterialForm({
   initialData,
   onSave,
   onCancel,
+  onDelete,
   hideFooter = false,
   isSaving = false,
 }: MaterialFormProps) {
@@ -114,28 +116,42 @@ export function MaterialForm({
       </div>
 
       {!hideFooter && (
-        <div className="flex gap-2 pt-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="lg"
-            onClick={onCancel}
-            disabled={isSaving}
-            className="flex-1"
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="lg"
-            onClick={() => void handleSave()}
-            disabled={!canSave || isSaving}
-            isLoading={isSaving}
-            className="flex-1"
-          >
-            {initialData ? "Guardar" : "Agregar"}
-          </Button>
+        <div className="space-y-2 pt-2">
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={onCancel}
+              disabled={isSaving}
+              className="flex-1"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              onClick={() => void handleSave()}
+              disabled={!canSave || isSaving}
+              isLoading={isSaving}
+              className="flex-1"
+            >
+              {initialData ? "Guardar" : "Agregar"}
+            </Button>
+          </div>
+          {onDelete && (
+            <Button
+              type="button"
+              variant="danger"
+              size="lg"
+              onClick={onDelete}
+              disabled={isSaving}
+              className="w-full"
+            >
+              Eliminar material
+            </Button>
+          )}
         </div>
       )}
     </div>
