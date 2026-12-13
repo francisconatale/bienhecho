@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { GridList, GridListItem } from "react-aria-components";
 import { Briefcase, Search, ChevronRight, MapPin } from "lucide-react";
 import { NavBar } from "@/components/ui/nav-bar";
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 import { Job } from "@/types";
-import { useServerPagination } from "@/hooks/use-server-pagination";
 import { useDebounce } from "@/hooks/use-debounce";
-import { PaginationButtons } from "@/components/ui/pagination-buttons";
+import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { formatCurrency } from "@/lib/utils";
 
@@ -25,18 +24,24 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const deferredSearch = useDeferredValue(debouncedSearch);
-  const pag = useServerPagination(12);
+  const pageSize = 20;
 
-  const jobsQuery = useQuery({
-    queryKey: ["jobs", "paginated", pag.currentPage, pag.pageSize, deferredSearch],
-    queryFn: () =>
-      jobsService_getPaginated(pag.currentPage, pag.pageSize, deferredSearch || undefined),
-    placeholderData: keepPreviousData,
+  const jobsQuery = useInfiniteQuery({
+    queryKey: ["jobs", "paginated", pageSize, deferredSearch],
+    queryFn: ({ pageParam }) =>
+      jobsService_getPaginated(pageParam, pageSize, deferredSearch || undefined),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);
+      return loaded < lastPage.total ? allPages.length + 1 : undefined;
+    },
     initialData:
-      pag.currentPage === 1 && !deferredSearch && initialData ? initialData : undefined,
+      !deferredSearch && initialData
+        ? { pages: [initialData], pageParams: [1] }
+        : undefined,
   });
 
-  const total = jobsQuery.data?.total ?? jobsQuery.data?.data.length ?? 0;
+  const total = jobsQuery.data?.pages[0]?.total ?? 0;
 
   return (
     <div className="flex flex-col flex-1 w-full">
@@ -57,7 +62,6 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
-            pag.goToPage(1);
           }}
           placeholder="Buscar por descripción, dirección o cliente..."
           className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
@@ -67,7 +71,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
       {/* Content */}
       <QueryState
         query={jobsQuery}
-        isEmpty={(data) => data.data.length === 0}
+        isEmpty={(data) => data.pages.every((p) => p.data.length === 0)}
         skeleton={
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -94,7 +98,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
             <GridList
               aria-label="Lista de trabajos"
               layout="grid"
-              items={data.data}
+              items={data.pages.flatMap((p) => p.data)}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 outline-none"
             >
               {(job) => (
@@ -136,15 +140,16 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
               )}
             </GridList>
 
-            {data.total > pag.pageSize && (
-              <div className="pt-2">
-                <PaginationButtons
-                  currentPage={pag.currentPage}
-                  totalPages={Math.ceil(data.total / pag.pageSize)}
-                  totalItems={data.total}
-                  pageSize={pag.pageSize}
-                  onPageChange={pag.goToPage}
-                />
+            {jobsQuery.hasNextPage && (
+              <div className="flex justify-center pt-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => jobsQuery.fetchNextPage()}
+                  disabled={jobsQuery.isFetchingNextPage}
+                  className="w-full sm:w-auto min-w-[200px]"
+                >
+                  {jobsQuery.isFetchingNextPage ? "Cargando..." : "Cargar más"}
+                </Button>
               </div>
             )}
           </>

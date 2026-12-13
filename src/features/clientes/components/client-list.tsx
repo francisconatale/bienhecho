@@ -5,7 +5,7 @@ import { Search, Plus, Users, Phone, Mail, MapPin, ChevronRight } from "lucide-r
 import { NavBar } from "@/components/ui/nav-bar";
 import { ClientForm } from "./client-form";
 import { Modal } from "@/components/ui/modal";
-import { PaginationButtons } from "@/components/ui/pagination-buttons";
+import { Button } from "@/components/ui/button";
 import { useClients } from "../hooks/use-clients";
 import { Client } from "@/types";
 
@@ -19,7 +19,9 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
     isEditing,
     setIsEditing,
     filtered,
-    pag,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
     selected,
     handleDelete,
     handleToggleCreation,
@@ -142,15 +144,16 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
             )}
           </GridList>
 
-          {pag && pag.totalPages > 1 && (
-            <div className="pt-2">
-              <PaginationButtons
-                currentPage={pag.currentPage}
-                totalPages={pag.totalPages}
-                totalItems={pag.totalItems}
-                pageSize={pag.pageSize}
-                onPageChange={pag.goToPage}
-              />
+          {hasNextPage && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="secondary"
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="w-full sm:w-auto min-w-[200px]"
+              >
+                {isFetchingNextPage ? "Cargando..." : "Cargar más"}
+              </Button>
             </div>
           )}
         </>

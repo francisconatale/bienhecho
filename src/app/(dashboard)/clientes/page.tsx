@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ClientesPage() {
-  const initialData = await clientsService_getPaginated(1, 10, "");
+  const initialData = await clientsService_getPaginated(1, 20, "");
 
   return (
     <main className="flex-1 min-h-0 flex flex-col">

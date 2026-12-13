@@ -1,8 +1,7 @@
 import { useState, useEffect, useDeferredValue } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clientsService_getPaginated, clientsService_delete, clientsService_getById } from "@/features/clientes/actions/clients.actions";
-import { useServerPagination } from "@/hooks/use-server-pagination";
 import { Client } from "@/types";
 import { useConfirm } from "@/hooks/use-confirm";
 
@@ -19,47 +18,30 @@ export function useClients(initialData?: { data: Client[], total: number }) {
   const [showCreationForm, setShowCreationForm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  // We use useServerPagination just to manage the page state locally
-  // We initialize with 0 totalItems, and update it when data arrives
-  const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const pageSize = 20;
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["clients", "paginated", page, pageSize, deferredSearch],
-    queryFn: () => clientsService_getPaginated(page, pageSize, deferredSearch),
-    initialData: page === 1 && deferredSearch === "" ? initialData : undefined,
-    placeholderData: keepPreviousData,
+  const {
+    data,
+    isLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["clients", "paginated", pageSize, deferredSearch],
+    queryFn: ({ pageParam }) => clientsService_getPaginated(pageParam, pageSize, deferredSearch),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);
+      return loaded < lastPage.total ? allPages.length + 1 : undefined;
+    },
+    initialData:
+      deferredSearch === "" && initialData
+        ? { pages: [initialData], pageParams: [1] }
+        : undefined,
   });
 
-  const clients = data?.data || [];
-  const total = data?.total || 0;
-
-  const pag = useServerPagination(total, pageSize);
-  
-  const goToPage = (p: number) => {
-    setPage(p);
-  };
-  
-  const nextPage = () => {
-    if (!pag.isLastPage) {
-      setPage(p => p + 1);
-    }
-  };
-
-  const prevPage = () => {
-    if (!pag.isFirstPage) {
-      setPage(p => p - 1);
-    }
-  };
-
-  const serverPag = {
-    ...pag,
-    currentPage: page, // Override currentPage from useServerPagination if needed
-    goToPage,
-    nextPage,
-    prevPage,
-    paginatedItems: clients,
-  };
+  const clients = data?.pages.flatMap((p) => p.data) || [];
+  const total = data?.pages[0]?.total || 0;
 
   const deleteMutation = useMutation({
     mutationFn: clientsService_delete,
@@ -82,10 +64,6 @@ export function useClients(initialData?: { data: Client[], total: number }) {
     }
     window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
   };
-
-  useEffect(() => {
-    goToPage(1);
-  }, [deferredSearch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { data: missingClientData } = useQuery({
     queryKey: ["client", selectedId],
@@ -133,8 +111,11 @@ export function useClients(initialData?: { data: Client[], total: number }) {
     setShowCreationForm,
     isEditing,
     setIsEditing,
-    filtered: clients, // UI might still be mapping over `filtered`. We just provide current page's clients.
-    pag: serverPag,
+    filtered: clients,
+    total,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
     selected,
     handleDelete,
     handleToggleCreation,
