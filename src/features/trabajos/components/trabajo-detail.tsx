@@ -459,7 +459,7 @@ export function TrabajoDetail({
         (selectedTaskId || viewParam) ? "hidden md:block" : "",
         isEmbedded 
           ? "px-4 pt-4 pb-28 md:pt-6 md:px-8 max-w-full" 
-          : "px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-12 max-w-[1400px] md:mt-0"
+          : "px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-12 container-wide md:mt-0"
       )}>
         <div className={cn(
           "w-full",
@@ -528,7 +528,7 @@ export function TrabajoDetail({
                 "order-2 lg:col-start-2 lg:row-span-4", 
                 isEmbedded ? "2xl:sticky 2xl:top-8" : "lg:sticky lg:top-32"
               )}>
-                <div className="relative overflow-hidden bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl border border-outline-variant/20 shadow-panel">
+                <div className="relative overflow-hidden surface-glass rounded-xl shadow-panel">
 
                   <div className="h-px w-full bg-outline-variant/10" />
 

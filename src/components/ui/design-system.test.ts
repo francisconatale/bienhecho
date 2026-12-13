@@ -64,6 +64,16 @@ describe("Design System tokens & consistency", () => {
       "--radius-card",
       "--radius-sheet",
       "--radius-pill",
+      "--border-hairline",
+      "--border-subtle",
+      "--border-control",
+      "--surface-tint",
+      "--surface-glass-bg",
+      "--touch-target",
+      "--control-height",
+      "--container-detail",
+      "--container-page",
+      "--container-wide",
     ];
 
     for (const token of requiredTokens) {
@@ -79,6 +89,18 @@ describe("Design System tokens & consistency", () => {
     expect(globalsCss).toContain("@utility tap-press");
     expect(globalsCss).toContain("@utility tap-press-subtle");
     expect(globalsCss).toContain("@utility hit-padding");
+    expect(globalsCss).toContain("@utility surface-card");
+    expect(globalsCss).toContain("@utility surface-section");
+    expect(globalsCss).toContain("@utility surface-glass");
+    expect(globalsCss).toContain("@utility surface-tint");
+    expect(globalsCss).toContain("@utility touch-target");
+    expect(globalsCss).toContain("@utility control-height");
+    expect(globalsCss).toContain("@utility container-detail");
+    expect(globalsCss).toContain("@utility container-page");
+    expect(globalsCss).toContain("@utility container-wide");
+    expect(globalsCss).toContain("@utility text-label");
+    expect(globalsCss).toContain("@utility text-body-sm");
+    expect(globalsCss).toContain("@utility text-row-title");
   });
 
   it("has no hardcoded Tailwind palette color classes in app UI", () => {

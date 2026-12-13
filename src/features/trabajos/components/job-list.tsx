@@ -104,7 +104,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
         skeleton={
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-36 rounded-2xl bg-surface shadow-card animate-pulse" />
+              <div key={i} className="h-36 surface-card animate-pulse" />
             ))}
           </div>
         }
@@ -135,7 +135,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
                   id={job.id}
                   textValue={job.titulo}
                   href={`/trabajos/${job.id}`}
-                  className="group relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface shadow-card tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle cursor-pointer"
+                  className="group relative flex flex-col justify-between gap-3 p-4 surface-card tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle cursor-pointer"
                 >
                   <div
                     className="flex flex-col gap-1"

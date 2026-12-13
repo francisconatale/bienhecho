@@ -12,7 +12,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          "min-h-[48px] bg-on-surface/5 border rounded-xl px-4 py-3 text-base font-normal text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:ring-4 transition-all",
+          "control-height surface-tint border rounded-xl px-4 py-3 text-base font-normal text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:ring-4 transition-all",
           error
             ? "border-error focus:border-error focus:ring-error/15"
             : "border-outline-variant/25 focus:border-primary focus:ring-primary/10",
@@ -38,7 +38,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         <input
           ref={ref}
           className={cn(
-            "w-full min-h-[48px] pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant/60 shadow-card focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all",
+            "w-full control-height pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant/60 shadow-card focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all",
             className
           )}
           {...props}

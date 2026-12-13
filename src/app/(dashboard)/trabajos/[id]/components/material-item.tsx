@@ -95,7 +95,7 @@ export function MaterialItem({ material, jobId }: MaterialItemProps) {
             type="button"
             onClick={() => setIsEditing(true)}
             aria-label={`Editar ${material.nombre_material}`}
-            className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-on-primary tap-press"
+            className="p-2.5 touch-target flex items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-on-primary tap-press"
           >
             <Edit2 className="w-4 h-4" />
           </button>
@@ -103,7 +103,7 @@ export function MaterialItem({ material, jobId }: MaterialItemProps) {
             type="button"
             onClick={handleDelete}
             aria-label={`Eliminar ${material.nombre_material}`}
-            className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-error/10 text-error hover:bg-error hover:text-on-error tap-press"
+            className="p-2.5 touch-target flex items-center justify-center rounded-lg bg-error/10 text-error hover:bg-error hover:text-on-error tap-press"
           >
             <Trash2 className="w-4 h-4" />
           </button>

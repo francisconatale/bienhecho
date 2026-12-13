@@ -20,11 +20,11 @@ export function CuentaCorrienteSkeleton({ backHref = "/clientes" }: { backHref?:
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-32 rounded-xl bg-surface/60 border border-outline-variant/20 animate-pulse"
+              className="h-32 surface-section animate-pulse"
             />
           ))}
         </div>
-        <div className="h-64 rounded-xl bg-surface/60 border border-outline-variant/20 animate-pulse" />
+        <div className="h-64 surface-section animate-pulse" />
       </div>
     </div>
   );

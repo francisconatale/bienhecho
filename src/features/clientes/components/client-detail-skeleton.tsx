@@ -15,8 +15,8 @@ export function ClientDetailSkeleton() {
       />
 
       <div className="flex flex-col flex-1 w-full max-w-[900px] mx-auto px-4 md:px-10 pt-4 pb-20 md:pt-6 md:pb-12 gap-4">
-        <div className="h-24 rounded-xl bg-surface/60 border border-outline-variant/15 animate-pulse" />
-        <div className="p-6 border border-outline-variant/20 rounded-xl bg-surface/50 space-y-4">
+        <div className="h-24 surface-section animate-pulse" />
+        <div className="p-6 surface-section space-y-4">
           <div className="h-5 w-36 bg-outline-variant/15 rounded animate-pulse" />
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-3">

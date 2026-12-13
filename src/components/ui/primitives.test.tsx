@@ -26,7 +26,7 @@ describe("UI Primitives", () => {
 
   it("renders Input with 48px touch height and error state", () => {
     const defaultHtml = renderToStaticMarkup(<Input placeholder="Nombre" />);
-    expect(defaultHtml).toContain("min-h-[48px]");
+    expect(defaultHtml).toContain("control-height");
     expect(defaultHtml).toContain("border-outline-variant/25");
 
     const errorHtml = renderToStaticMarkup(<Input error placeholder="Nombre" />);
@@ -36,7 +36,7 @@ describe("UI Primitives", () => {
   it("renders SearchInput with elevated card surface and leading icon", () => {
     const html = renderToStaticMarkup(<SearchInput placeholder="Buscar..." />);
     expect(html).toContain("shadow-card");
-    expect(html).toContain("min-h-[48px]");
+    expect(html).toContain("control-height");
     expect(html).toContain("<svg");
   });
 
@@ -71,7 +71,7 @@ describe("UI Primitives", () => {
         <option value="a">Opción A</option>
       </Select>
     );
-    expect(selectHtml).toContain("min-h-[48px]");
+    expect(selectHtml).toContain("control-height");
     expect(selectHtml).toContain("appearance-none");
     expect(selectHtml).toContain("<svg");
   });

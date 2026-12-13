@@ -207,8 +207,8 @@ export function ClientDetailPane({
           onPointerEnter={prefetchCuentaCorriente}
           onTouchStart={prefetchCuentaCorriente}
           className={cn(
-            "block rounded-xl p-4 md:p-5 border shadow-sm tap-surface focus-ring md:tap-press-subtle overflow-hidden w-full",
-            "bg-surface/60 dark:bg-surface/40 border-outline-variant/15 md:hover:bg-surface/80"
+            "block p-4 md:p-5 surface-section tap-surface focus-ring md:tap-press-subtle overflow-hidden w-full",
+            "dark:bg-surface/40 md:hover:bg-surface/80"
           )}
         >
           <div className="flex items-center justify-between gap-4">

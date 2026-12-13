@@ -76,7 +76,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
         onAction={handleToggleCreation}
       />
 
-      <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
+      <div className="flex flex-col flex-1 container-page px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
 
       {/* Search bar */}
       <SearchInput
@@ -123,7 +123,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
                 id={client.id}
                 textValue={client.nombre}
                 href={`/clientes/${client.id}`}
-                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:rounded-2xl md:bg-surface md:shadow-card md:hover:shadow-card-hover md:tap-press-subtle"
+                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5 md:surface-card md:hover:shadow-card-hover md:tap-press-subtle"
               >
                 <div
                   className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start"

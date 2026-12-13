@@ -41,9 +41,9 @@ export function UpdatePasswordForm() {
         </div>
 
         <form onSubmit={handleUpdate} className="space-y-6">
-          <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-[24px] border border-outline-variant/20 shadow-sm p-8 space-y-6">
+          <div className="surface-glass rounded-[24px] shadow-control p-8 space-y-6">
             <div className="space-y-2">
-              <label className="text-[11px] font-bold text-primary ml-1">
+              <label className="text-label font-bold text-primary ml-1">
                 Nueva Contraseña
               </label>
               <div className="relative">

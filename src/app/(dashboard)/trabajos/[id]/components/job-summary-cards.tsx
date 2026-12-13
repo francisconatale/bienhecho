@@ -30,7 +30,7 @@ export function JobSummaryCards({
       <Link 
         href={`?${createQueryString('view', 'materiales')}`}
         scroll={false}
-        className="group relative overflow-hidden bg-surface rounded-xl p-4 md:p-5 border border-outline-variant/10 shadow-card tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle flex flex-col gap-2"
+        className="group relative overflow-hidden p-4 md:p-5 surface-section tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle flex flex-col gap-2"
       >
         <div className="relative z-10 flex items-center justify-between">
           <span className="text-xs font-semibold text-on-surface-variant/70">
@@ -60,7 +60,7 @@ export function JobSummaryCards({
       <Link 
         href={`?${createQueryString('view', 'pagos')}`}
         scroll={false}
-        className="group relative overflow-hidden bg-surface rounded-xl p-4 md:p-5 border border-outline-variant/10 shadow-card tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle flex flex-col gap-2"
+        className="group relative overflow-hidden p-4 md:p-5 surface-section tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle flex flex-col gap-2"
       >
         <div className="relative z-10 flex items-center justify-between">
           <span className="text-xs font-semibold text-on-surface-variant/70">

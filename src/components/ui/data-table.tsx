@@ -37,7 +37,7 @@ export function DataTable<T>({
   renderRow,
 }: DataTableProps<T>) {
   return (
-    <div className="bg-surface/80 dark:bg-surface/50 backdrop-blur-sm rounded-xl overflow-hidden border border-outline-variant/15 shadow-sm">
+    <div className="surface-section dark:bg-surface/50 backdrop-blur-sm overflow-hidden">
       {(title || actions) && (
         <div className="flex items-center justify-between gap-4 px-4 py-4 border-b border-outline-variant/10 bg-surface-container-low/50 dark:bg-surface-container-low/30">
           {title && (

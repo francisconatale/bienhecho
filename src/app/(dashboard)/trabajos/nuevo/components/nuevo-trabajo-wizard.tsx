@@ -23,7 +23,7 @@ export function NuevoTrabajoWizard() {
         const idx = questions.findIndex((q) => q.id === key);
         if (idx !== -1) setCurrentQ(idx);
       }}
-      className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl p-5 md:p-6 border border-outline-variant/20 shadow-sm"
+      className="surface-glass rounded-xl p-5 md:p-6 shadow-control"
     >
       <WizardStepList aria-label="Pasos del nuevo trabajo" className="flex items-center gap-1.5 mb-5">
         {questions.map((q, i) => (
