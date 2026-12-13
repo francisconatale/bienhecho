@@ -92,7 +92,7 @@ export function DataTable<T>({
                   key={keyExtractor(item)}
                   className={[
                     "group transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 rounded-xl",
-                    onRowClick && "cursor-pointer hover:bg-primary/5",
+                    onRowClick && "cursor-pointer tap-surface md:hover:bg-primary/5",
                   ].filter(Boolean).join(" ")}
                   {...(onRowClick
                     ? {

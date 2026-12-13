@@ -161,4 +161,29 @@ describe("Design System tokens & consistency", () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it("enforces Clients tap parity (tap-surface + md: hover guard) on detail-section list rows and documents it in DESIGN.md", () => {
+    const designMd = fs.readFileSync(path.join(ROOT, "DESIGN.md"), "utf8");
+    expect(designMd).toContain("The Clients Tap Parity Rule");
+    expect(designMd).toContain("tap-surface");
+
+    const rowFiles = [
+      "app/(dashboard)/trabajos/[id]/components/material-item.tsx",
+      "app/(dashboard)/trabajos/[id]/components/task-item.tsx",
+      "app/(dashboard)/trabajos/[id]/components/job-summary-cards.tsx",
+      "features/tareas/components/tarea-item.tsx",
+      "components/ui/data-table.tsx",
+      "features/perfil/components/account-section.tsx",
+    ];
+
+    for (const rel of rowFiles) {
+      const content = fs.readFileSync(path.join(SRC_DIR, rel), "utf8");
+      expect(content, `${rel} must use tap-surface for mobile tap parity`).toContain("tap-surface");
+      expect(content, `${rel} must guard row hover:bg-primary/5 with md:`).not.toMatch(/(?<!md:)hover:bg-primary\/5/);
+    }
+
+    const clientDetail = fs.readFileSync(path.join(SRC_DIR, "features/clientes/components/client-detail-pane.tsx"), "utf8");
+    expect(clientDetail).toContain("/trabajos/${job.id}");
+    expect(clientDetail).not.toContain("/trabajos?id=");
+  });
 });

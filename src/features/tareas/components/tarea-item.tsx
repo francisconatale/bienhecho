@@ -13,7 +13,7 @@ interface TareaItemProps {
 
 export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending = false }: TareaItemProps) {
   return (
-    <div className="transition-[background-color] duration-[120ms] group flex items-center gap-4 px-4 py-3 bg-transparent hover:bg-on-surface/5">
+    <div className="group flex items-center gap-4 px-4 py-3 bg-transparent tap-surface md:hover-surface">
       {/* Top Row: Checkbox & Title */}
       <div className="flex items-center gap-4 flex-1 min-w-0">
         <button

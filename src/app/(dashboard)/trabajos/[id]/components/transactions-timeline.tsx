@@ -67,7 +67,7 @@ export function TransactionsTimeline({ transactions, cobros, onEditCobro, onDele
 
               {associatedCobro && (
                 <div className="flex flex-row md:flex-col gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity ml-2 shrink-0 border-l border-outline-variant/10 pl-2">
-                  <button onClick={() => onEditCobro(associatedCobro)} aria-label="Editar cobro" className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-on-surface hover:bg-on-surface/10 rounded-lg">
+                  <button onClick={() => onEditCobro(associatedCobro)} aria-label="Editar cobro" className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-on-surface hover:bg-on-surface/10 rounded-lg tap-press">
                     <Edit2 className="w-3 h-3" />
                   </button>
                   <button onClick={() => {
@@ -78,7 +78,7 @@ export function TransactionsTimeline({ transactions, cobros, onEditCobro, onDele
                       variant: "danger",
                       action: async () => { onDeleteCobro(associatedCobro.id); },
                     });
-                  }} aria-label="Eliminar cobro" className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-error hover:bg-error/10 rounded-lg">
+                  }} aria-label="Eliminar cobro" className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-error hover:bg-error/10 rounded-lg tap-press">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>

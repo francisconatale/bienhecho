@@ -200,7 +200,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
               onClick={() => !isEditing && !isTogglingComplete && updateTaskMutation.mutateAsync({ id: task.id, data: { completada: !task.completada }})}
               disabled={isTogglingComplete}
               className={cn(
-                "relative overflow-hidden p-4 md:p-5 rounded-xl text-left transition-[background-color,border-color,box-shadow] duration-300 flex flex-col gap-2 group select-none",
+                "relative overflow-hidden p-4 md:p-5 rounded-xl text-left tap-surface focus-ring md:tap-press-subtle flex flex-col gap-2 group select-none",
                 task.completada
                   ? "bg-primary/10 hover:bg-primary/15 border border-primary/20 shadow-inner"
                   : "bg-surface/40 dark:bg-surface/10 hover:bg-surface/60 border border-outline-variant/20 shadow-card hover:shadow-card-hover",

@@ -71,7 +71,7 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
 
   return (
     <>
-      <div className="group relative flex flex-col md:flex-row md:items-center px-3 py-2.5 md:px-4 md:py-3 hover:bg-primary/5 transition-colors gap-2 md:gap-0">
+      <div className="group relative flex flex-col md:flex-row md:items-center px-3 py-2.5 md:px-4 md:py-3 tap-surface md:hover:bg-primary/5 gap-2 md:gap-0">
         
         <div className="flex-1 min-w-0 pr-14 md:pr-4 flex items-center gap-3">
           {/* Checkbox */}

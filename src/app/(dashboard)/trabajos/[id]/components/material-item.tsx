@@ -37,7 +37,7 @@ export function MaterialItem({ material, jobId }: MaterialItemProps) {
 
   return (
     <>
-      <div className="group relative flex flex-col md:flex-row md:items-center pl-4 pr-[90px] md:pr-0 py-3 hover:bg-primary/5 transition-colors gap-1 md:gap-0 border-b border-outline-variant/5">
+      <div className="group relative flex flex-col md:flex-row md:items-center pl-4 pr-[90px] md:pr-0 py-3 tap-surface md:hover:bg-primary/5 gap-1 md:gap-0 border-b border-outline-variant/5">
         {/* Name */}
         <div className="flex-1 min-w-0 md:pr-4">
           <p className="text-[14px] font-bold transition-colors duration-300 text-on-surface cursor-default select-none truncate">

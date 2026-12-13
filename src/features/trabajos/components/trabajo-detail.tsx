@@ -353,7 +353,7 @@ export function TrabajoDetail({
             <MenuTrigger>
               <AriaButton
                 aria-label="Más opciones del trabajo"
-                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 rounded-xl text-[var(--primary,var(--color-primary))] hover:bg-on-surface/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 rounded-xl text-[var(--primary,var(--color-primary))] tap-press md:hover-surface focus-ring cursor-pointer"
               >
                 <MoreVertical className="w-5 h-5" />
               </AriaButton>

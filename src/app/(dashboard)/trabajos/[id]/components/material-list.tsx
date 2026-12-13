@@ -66,7 +66,7 @@ export function MaterialList({ jobId }: MaterialListProps) {
         actions={
           <button
             onClick={() => setIsAdding(true)}
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/15 transition-colors text-[13px] font-bold text-primary shrink-0"
+            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/15 tap-press focus-ring text-[13px] font-bold text-primary shrink-0"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Agregar
           </button>

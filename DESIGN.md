@@ -168,11 +168,16 @@ Elevation uses soft, low-opacity ambient shadows paired with subtle surface shif
 - **Status Pills & Toggles:** Full pill (`9999px` radius).
 
 ## Components
-- **Button (`src/components/ui/button.tsx`):** Variants `primary`, `secondary`, `outline`, `ghost`, and `danger`; sizes `sm`, `md`, `lg`, and `icon`. Includes `active:scale-95`, `focus-visible` primary ring, and inline loading spinner.
+- **Button (`src/components/ui/button.tsx`):** Variants `primary`, `secondary`, `outline`, `ghost`, and `danger`; sizes `sm`, `md`, `lg`, and `icon`. Includes `tap-press`, `focus-ring`, and inline loading spinner.
 - **Input, Textarea, Select & FormField (`src/components/ui/input.tsx`, `textarea.tsx`, `select.tsx`, `form-field.tsx`):** `48px` minimum height on inputs/selects (`96px` on textareas), `16px` (`text-base`) font size to prevent iOS Safari auto-zoom, subtle `on-surface/5` fill, `error` prop for semantic red validation rings, `SearchInput` with leading icon and `shadow-card` elevation, and `FormField` unifying label (`htmlFor`/`id`), hint, and `role="alert"` error messaging.
 - **Modal (`src/components/ui/modal.tsx`):** React Aria `Dialog` + `ModalOverlay` with `position="auto"` (draggable mobile bottom sheet + desktop dialog for forms) or `position="center"` (confirmations and previews), `size` (`sm | md | lg`), and dedicated `footer` slot for action buttons. Never nest custom modal chrome or negative-margin footers inside `Modal`.
 - **Row, SectionLabel & Toggle (`src/components/ui/row.tsx`, `section-label.tsx`, `toggle.tsx`):** Grouped settings rows (`nav`, `toggle`, `destructive`) with `56px` touch height and accessible `role="switch"` toggle.
-- **Grouped List (`ios-list` / `ios-list-item`):** Mobile-native divided surface list that transforms into responsive grid cards on `md+`.
+- **Grouped List (`ios-list` / `ios-list-item`) & Detail Rows (`DataTable`, `MaterialItem`, `TaskItem`):** Mobile-native divided surface lists that transform into responsive grid cards on `md+`.
+
+## Interaction & Tap Physics
+- **The Clients Tap Parity Rule:** Every list row and detail-section item (`Clients`, `Trabajos`, `Materiales`, `Tareas`, `DataTable` rows, settings `Row`) MUST deliver the exact same mobile tap feel as `Clients`: use `tap-surface` (`--tap-surface` background highlight on `:active` / `data-pressed`) with zero mobile scale-bounce on full rows, and gate pointer hover highlights behind `md:` (`md:hover-surface`, `md:hover:bg-primary/5`, or `md:hover:shadow-card-hover md:tap-press-subtle` on desktop cards).
+- **Controls & Icon Triggers:** Buttons, compact pills, and icon actions use `tap-press` (`--press-scale: 0.96`, `150ms` `--ease-spring`); iOS-style text nav actions use `tap-opacity` (`--tap-opacity: 0.5`).
+- **Base Touch & Focus:** `globals.css` enforces `touch-action: manipulation`, `-webkit-tap-highlight-color: transparent`, and `focus-ring` (`--focus-ring-width: 2px`, `--focus-ring-color`).
 
 ## Do's and Don'ts
 
@@ -187,5 +192,6 @@ Elevation uses soft, low-opacity ambient shadows paired with subtle surface shif
 ### Don't:
 - **Don't** hardcode hex colors, `rgba(...)` shadows, or raw Tailwind palette classes (`bg-red-500`, `bg-emerald-500`, `bg-amber-100`) in UI components.
 - **Don't** add ad-hoc `active:scale-*` classes—always use `tap-press` or `tap-press-subtle`.
+- **Don't** apply unprefixed `hover:bg-*` without `tap-surface` on mobile list or detail-section rows (such as materials or tasks)—it causes sticky hover and dead-feeling taps inconsistent with `Clients`.
 - **Don't** use `text-white` on semantic buttons or badges—pair `bg-primary` with `text-on-primary` and `bg-error` with `text-on-error`.
 - **Don't** create custom modal overlays with raw `<div>` backdrops when `Modal` from `src/components/ui/modal.tsx` covers the interaction.

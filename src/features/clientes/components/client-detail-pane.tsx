@@ -328,14 +328,14 @@ export function ClientDetailPane({
                 keyExtractor={(job) => job.id}
                 onRowClick={(job) => {
                   setOrigin({ section: "clientes", clienteId: client.id });
-                  router.push(`/trabajos?id=${job.id}&from=/clientes`, { scroll: false });
+                  router.push(`/trabajos/${job.id}?from=/clientes`);
                 }}
                 title="Trabajos Activos"
                 emptyMessage="No hay trabajos activos."
                 actions={
                   <Link
                     href={`/trabajos/nuevo?clienteId=${client.id}`}
-                    className="text-[13px] font-bold text-primary hover:bg-primary/15 transition-colors flex items-center gap-1.5 bg-primary/10 px-3 py-1.5 rounded-full shrink-0"
+                    className="text-[13px] font-bold text-primary hover:bg-primary/15 tap-press focus-ring flex items-center gap-1.5 bg-primary/10 px-3 py-1.5 rounded-full shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Nuevo trabajo
                   </Link>
