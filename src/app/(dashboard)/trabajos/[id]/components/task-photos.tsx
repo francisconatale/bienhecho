@@ -132,7 +132,7 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
         {photos.length < MAX_PHOTOS && (
           <button
             onClick={() => setShowUploadForm(true)}
-            className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-lg text-[11px] font-bold hover:bg-primary/20 transition-[background-color,transform] active:scale-[0.96] hit-padding"
+            className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-lg text-[11px] font-bold hover:bg-primary/20 tap-press hit-padding"
           >
             <Plus className="w-3 h-3" strokeWidth={3} />
             Agregar

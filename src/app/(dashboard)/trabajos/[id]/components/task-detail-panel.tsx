@@ -168,7 +168,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
               <div className="hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="p-2 rounded-xl bg-on-surface/5 text-on-surface-variant/40 hover:text-primary hover:bg-primary/10 transition-colors active:scale-95"
+                  className="p-2 rounded-xl bg-on-surface/5 text-on-surface-variant/40 hover:text-primary hover:bg-primary/10 tap-press"
                   title="Editar tarea"
                 >
                   <Pencil className="w-4 h-4" />
@@ -176,7 +176,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
                 {onDelete && (
                   <button
                     onClick={handleDelete}
-                    className="p-2 rounded-xl bg-on-surface/5 text-on-surface-variant/40 hover:text-red-500 hover:bg-red-500/10 transition-colors active:scale-95"
+                    className="p-2 rounded-xl bg-on-surface/5 text-on-surface-variant/40 hover:text-error hover:bg-error/10 tap-press"
                     title="Eliminar tarea"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -203,7 +203,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
                 "relative overflow-hidden p-4 md:p-5 rounded-xl text-left transition-[background-color,border-color,box-shadow] duration-300 flex flex-col gap-2 group select-none",
                 task.completada
                   ? "bg-primary/10 hover:bg-primary/15 border border-primary/20 shadow-inner"
-                  : "bg-surface/40 dark:bg-surface/10 hover:bg-surface/60 border border-white/20 dark:border-white/5 shadow-[0_4px_16px_rgba(0,0,0,0.02)] hover:shadow-lg",
+                  : "bg-surface/40 dark:bg-surface/10 hover:bg-surface/60 border border-outline-variant/20 shadow-card hover:shadow-card-hover",
                 isTogglingComplete && "opacity-70 cursor-wait"
               )}
             >
@@ -215,7 +215,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
                   className={cn(
                     "w-7 h-7 rounded-[10px] border-[2.5px] flex items-center justify-center shrink-0 transition-[background-color,border-color,box-shadow] duration-300 group-active:scale-75",
                     task.completada
-                      ? "bg-primary border-primary shadow-[0_0_16px_rgba(61,139,110,0.4)]"
+                      ? "bg-primary border-primary shadow-primary-glow"
                       : "border-outline-variant/30 group-hover:border-primary/50 bg-surface/50"
                   )}
                 >
@@ -235,7 +235,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
               </div>
             </button>
 
-            <div className="relative overflow-hidden p-4 md:p-5 rounded-xl bg-surface dark:bg-surface/10 border border-white/20 dark:border-white/5 shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex flex-col gap-2">
+            <div className="relative overflow-hidden p-4 md:p-5 rounded-xl bg-surface dark:bg-surface/10 border border-outline-variant/20 shadow-card flex flex-col gap-2">
               <span className={cn(
                 "relative z-10 text-[11px] font-bold",
                 task.precio !== null ? "text-primary/70" : "text-on-surface-variant/50"
@@ -293,7 +293,7 @@ export function TaskDetailPanel({ jobId, taskId, onBack, backLabel, onDelete }: 
           </div>
         </div>
 
-        <div className="relative bg-surface/80 rounded-xl p-6 border border-white/20 dark:border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] space-y-6 transition-shadow duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.1)]">
+        <div className="relative bg-surface/80 rounded-xl p-6 border border-outline-variant/20 shadow-panel space-y-6 transition-shadow duration-300 hover:shadow-card-hover">
 
           <div className="relative z-10">
             <TaskPhotos tareaId={task.id} />

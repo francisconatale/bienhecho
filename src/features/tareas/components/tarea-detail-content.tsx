@@ -23,7 +23,7 @@ export function TareaDetailContent({ id }: TareaPageClientProps) {
       <div className="flex flex-col items-center justify-center py-20 text-center px-4">
         <h2 className="text-lg font-bold text-on-surface">Tarea no encontrada</h2>
         <p className="text-sm text-on-surface-variant mt-1">La tarea que buscás no existe o fue eliminada.</p>
-        <button onClick={() => router.push("/tareas")} className="mt-4 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold">
+        <button onClick={() => router.push("/tareas")} className="mt-4 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold tap-press">
           Volver a Tareas
         </button>
       </div>

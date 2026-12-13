@@ -30,7 +30,7 @@ export function PriorityTaskGroup({ title, tasks, onToggle, onTogglePriority, on
           <div className="flex justify-center pt-3 pb-3 border-t border-outline-variant/10 bg-surface/30">
             <button 
               onClick={onViewAll}
-              className="group flex items-center gap-2 px-4 py-2 rounded-full hover:bg-surface-variant/30 text-xs font-semibold text-on-surface-variant hover:text-primary transition-[background-color,color,transform] duration-[120ms] active:scale-95"
+              className="group flex items-center gap-2 px-4 py-2 rounded-full hover:bg-surface-variant/30 text-xs font-semibold text-on-surface-variant hover:text-primary tap-press"
             >
               <span>Mostrar {effectiveCount - tasks.length} tareas más</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:translate-x-1 transition-transform">

@@ -82,9 +82,9 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
             aria-checked={task.completada}
             aria-label={`Marcar tarea "${task.descripcion}" como ${task.completada ? "pendiente" : "completada"}`}
             className={cn(
-              "relative z-10 w-5 h-5 rounded-[6px] border-[2px] flex items-center justify-center shrink-0 transition-[background-color,border-color,transform] duration-200 active:scale-[0.96]",
+              "relative z-10 w-5 h-5 rounded-[6px] border-[2px] flex items-center justify-center shrink-0 tap-press",
               task.completada
-                ? "bg-primary border-primary shadow-[0_0_8px_rgba(61,139,110,0.4)]"
+                ? "bg-primary border-primary shadow-primary-glow"
                 : "border-outline-variant/40 group-hover:border-primary/50 bg-transparent",
               updateTaskMutation.isPending && "opacity-50 cursor-not-allowed"
             )}
@@ -144,14 +144,14 @@ export function TaskItem({ task, jobId, isJobPaid, onSelect }: TaskItemProps) {
             <button
               onClick={() => setIsEditing(true)}
               aria-label={`Editar tarea: ${task.descripcion}`}
-              className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-[background-color,transform] duration-200 ease-spring hover:shadow-sm active:scale-[0.96] hit-padding"
+              className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-on-primary tap-press hover:shadow-sm hit-padding"
             >
               <Pencil className="w-4 h-4" />
             </button>
             <button
               onClick={handleDelete}
               aria-label={`Eliminar tarea: ${task.descripcion}`}
-              className="p-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-[background-color,transform] duration-200 ease-spring hover:shadow-sm active:scale-[0.96] hit-padding"
+              className="p-1.5 rounded-lg bg-error/10 text-error hover:bg-error hover:text-on-error tap-press hover:shadow-sm hit-padding"
             >
               <Trash2 className="w-4 h-4" />
             </button>

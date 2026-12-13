@@ -97,6 +97,11 @@ export function NuevoTrabajoWizard() {
 
           <WizardPanel id="resumen" className="space-y-3 outline-none">
             <StepResumen state={state} />
+            {state.submitError && (
+              <p role="alert" className="text-xs font-semibold text-error bg-error-container/60 px-3 py-2 rounded-xl">
+                {state.submitError}
+              </p>
+            )}
           </WizardPanel>
         </WizardPanels>
       </div>
@@ -122,7 +127,7 @@ export function NuevoTrabajoWizard() {
             isDisabled={!canAdvance()}
             className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
               canAdvance()
-                ? "bg-primary text-on-primary shadow-sm shadow-primary/20 hover:bg-primary-dark active:scale-95"
+                ? "bg-primary text-on-primary shadow-sm shadow-primary/20 hover:bg-primary-dark tap-press"
                 : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed"
             }`}
           >
@@ -135,7 +140,7 @@ export function NuevoTrabajoWizard() {
             isDisabled={!canSave || state.isLoading}
             className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
               canSave && !state.isLoading
-                ? "bg-primary text-on-primary shadow-sm shadow-primary/20 hover:bg-primary-dark active:scale-95"
+                ? "bg-primary text-on-primary shadow-sm shadow-primary/20 hover:bg-primary-dark tap-press"
                 : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed"
             }`}
           >

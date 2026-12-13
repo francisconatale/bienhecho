@@ -152,6 +152,17 @@ export function TrabajoDetail({
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
+  useEffect(() => {
+    if (!selectedTaskId && !viewParam) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (selectedTaskId) handleTaskClose();
+      else if (viewParam) handleViewClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   const { materiales: jobMateriales, totalMateriales, isLoading: isLoadingMateriales } = useMaterials(id, { enabled: isBundleReady });
   const [ConfirmDialog, confirm] = useConfirm();
 
@@ -404,7 +415,12 @@ export function TrabajoDetail({
 
       {/* Task detail overlay (mobile) */}
       {selectedTaskId && (
-        <div className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Detalle de tarea"
+          className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden"
+        >
           <TaskDetailPanel
             jobId={job.id}
             taskId={selectedTaskId}
@@ -415,19 +431,26 @@ export function TrabajoDetail({
       )}
       {/* View overlays (mobile) */}
       {!selectedTaskId && viewParam && (
-        <div className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden pt-4 px-4 pb-8">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={viewParam === "materiales" ? "Materiales" : "Cuentas a Cobrar"}
+          className="fixed inset-0 z-[60] bg-transparent overflow-y-auto md:hidden"
+        >
           <NavBar
             title={job.titulo}
             backLabel="Volver"
             onBack={handleViewClose}
           />
-          <div className="mt-2 mb-6">
-            <h2 className="text-2xl font-black text-on-surface tracking-tight">
-              {viewParam === "materiales" ? "Materiales" : "Cuentas a Cobrar"}
-            </h2>
+          <div className="px-4 pt-2 pb-8">
+            <div className="mt-2 mb-6">
+              <h2 className="text-2xl font-black text-on-surface tracking-tight">
+                {viewParam === "materiales" ? "Materiales" : "Cuentas a Cobrar"}
+              </h2>
+            </div>
+            {viewParam === "materiales" && <MaterialList jobId={job.id} />}
+            {viewParam === "pagos" && <PaymentsDashboard jobId={job.id} />}
           </div>
-          {viewParam === "materiales" && <MaterialList jobId={job.id} />}
-          {viewParam === "pagos" && <PaymentsDashboard jobId={job.id} />}
         </div>
       )}
 
@@ -505,7 +528,7 @@ export function TrabajoDetail({
                 "order-2 lg:col-start-2 lg:row-span-4", 
                 isEmbedded ? "2xl:sticky 2xl:top-8" : "lg:sticky lg:top-32"
               )}>
-                <div className="relative overflow-hidden bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl border border-white/20 dark:border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+                <div className="relative overflow-hidden bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl border border-outline-variant/20 shadow-panel">
 
                   <div className="h-px w-full bg-outline-variant/10" />
 
@@ -544,7 +567,7 @@ export function TrabajoDetail({
                     </div>
 
                       {pdfError && (
-                        <p className="text-xs font-medium text-red-500 text-center mt-2">
+                        <p className="text-xs font-medium text-error text-center mt-2">
                           {pdfError}
                         </p>
                       )}
@@ -560,7 +583,7 @@ export function TrabajoDetail({
                               montoRestante: restante,
                             });
                           }}
-                          className="mt-3 w-full py-3.5 rounded-xl font-bold text-[13px] transition-[background-color,transform] duration-200 ease-spring flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 active:scale-[0.96] ease-spring disabled:opacity-50"
+                          className="mt-3 w-full py-3.5 rounded-xl font-bold text-[13px] tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
                         >
                           {marcarPagadoMutation.isPending ? (
                             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />

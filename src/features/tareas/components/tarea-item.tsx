@@ -23,16 +23,16 @@ export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending 
           aria-checked={task.completada}
           aria-label={task.completada ? `Marcar "${task.descripcion}" como pendiente` : `Marcar "${task.descripcion}" como completada`}
           className={cn(
-            "rounded-lg border-2 flex items-center justify-center shrink-0 transition-[background-color,border-color,transform] duration-[100ms] active:scale-90 w-6 h-6 disabled:opacity-70",
+            "rounded-lg border-2 flex items-center justify-center shrink-0 tap-press w-6 h-6 disabled:opacity-70",
             task.completada
-              ? "bg-emerald-500 border-emerald-500"
+              ? "bg-success border-success"
               : "border-outline-variant/30 hover:border-primary/50 group-hover:border-primary/40"
           )}
         >
           {pending ? (
-            <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 text-success animate-spin" />
           ) : task.completada ? (
-            <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+            <Check className="w-3.5 h-3.5 text-on-success" strokeWidth={3} />
           ) : null}
         </button>
 
@@ -71,7 +71,7 @@ export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending 
               onClick={() => onDelete(task.id)}
               title="Eliminar tarea"
               aria-label={`Eliminar tarea: ${task.descripcion}`}
-              className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface-variant/50 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+              className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface-variant/50 hover:text-error hover:bg-error/10 transition-colors"
             >
               <Trash2 className="w-[18px] h-[18px]" />
             </button>

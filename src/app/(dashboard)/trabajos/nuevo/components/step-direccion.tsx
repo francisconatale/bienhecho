@@ -1,3 +1,6 @@
+import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
+
 interface Props {
   direccion: string;
   setDireccion: (val: string) => void;
@@ -5,17 +8,16 @@ interface Props {
 
 export function StepDireccion({ direccion, setDireccion }: Props) {
   return (
-    <>
-      <label htmlFor="direccion-trabajo" className="text-xs font-bold text-on-surface-variant/60 mb-1.5 block">Dirección del trabajo</label>
-      <input
+    <FormField label="Dirección del trabajo" htmlFor="direccion-trabajo">
+      <Input
         type="text"
         id="direccion-trabajo"
         value={direccion}
         onChange={(e) => setDireccion(e.target.value)}
         placeholder="Av. Corrientes 1234"
-        className="input-field"
+        className="w-full"
         autoFocus
       />
-    </>
+    </FormField>
   );
 }

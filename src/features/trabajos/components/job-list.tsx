@@ -3,7 +3,7 @@
 import { useState, useDeferredValue, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { GridList, GridListItem } from "react-aria-components";
-import { Briefcase, Search, ChevronRight, MapPin } from "lucide-react";
+import { Briefcase, ChevronRight, MapPin } from "lucide-react";
 import { NavBar } from "@/components/ui/nav-bar";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
@@ -12,6 +12,7 @@ import { Job } from "@/types";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/input";
 import { QueryState } from "@/components/ui/query-state";
 import { formatCurrency, formatDateAR } from "@/lib/utils";
 
@@ -86,18 +87,15 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
       <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
 
       {/* Search bar */}
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-          }}
-          placeholder="Buscar por descripción, dirección o cliente..."
-          className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-2xl bg-surface text-base text-on-surface placeholder:text-on-surface-variant shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-        />
-      </div>
+      <SearchInput
+        type="text"
+        value={search}
+        onChange={(e) => {
+          setSearch(e.target.value);
+        }}
+        placeholder="Buscar por descripción, dirección o cliente..."
+        containerClassName="max-w-md"
+      />
 
       {/* Content */}
       <QueryState
@@ -137,7 +135,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
                   id={job.id}
                   textValue={job.titulo}
                   href={`/trabajos/${job.id}`}
-                  className="group relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.25)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.07)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all cursor-pointer"
+                  className="group relative flex flex-col justify-between gap-3 p-4 rounded-2xl bg-surface shadow-card tap-surface focus-ring md:hover:shadow-card-hover md:tap-press-subtle cursor-pointer"
                 >
                   <div
                     className="flex flex-col gap-1"
@@ -145,7 +143,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
                     onTouchStart={() => prefetchJobDetail(job.id)}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[15px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                      <h3 className="text-[15px] font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
                         {job.clientes?.nombre || "Sin cliente"}
                       </h3>
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-container text-on-primary-container shrink-0">

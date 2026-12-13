@@ -151,10 +151,10 @@ export function JobHeader({ job, client, isEditing: externalEditing, onEditingCh
           </div>
 
           <div className="hidden md:flex justify-end gap-2 pt-2 md:pt-3">
-            <button onClick={handleCancel} data-job-header-cancel disabled={updateJobMutation.isPending} className="px-4 py-2 rounded-xl text-xs font-bold bg-on-surface/5 text-on-surface hover:bg-on-surface/10 transition-colors disabled:opacity-50 active:scale-[0.96]">
+            <button onClick={handleCancel} data-job-header-cancel disabled={updateJobMutation.isPending} className="px-4 py-2 rounded-xl text-xs font-bold bg-on-surface/5 text-on-surface hover:bg-on-surface/10 tap-press disabled:opacity-50">
               Cancelar
             </button>
-            <button onClick={handleSave} data-job-header-save disabled={!titulo.trim() || updateJobMutation.isPending} className="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white hover:bg-primary-dark transition-[background-color,transform] duration-200 ease-spring disabled:opacity-50 flex items-center gap-1.5 active:scale-[0.96]">
+            <button onClick={handleSave} data-job-header-save disabled={!titulo.trim() || updateJobMutation.isPending} className="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-dark tap-press disabled:opacity-50 flex items-center gap-1.5">
               {updateJobMutation.isPending ? (
                 <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (

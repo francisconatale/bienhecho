@@ -78,7 +78,7 @@ export function TransactionsTimeline({ transactions, cobros, onEditCobro, onDele
                       variant: "danger",
                       action: async () => { onDeleteCobro(associatedCobro.id); },
                     });
-                  }} aria-label="Eliminar cobro" className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-red-500 hover:bg-red-500/10 rounded-lg">
+                  }} aria-label="Eliminar cobro" className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-error hover:bg-error/10 rounded-lg">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>

@@ -1,20 +1,27 @@
 "use client";
 
+import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
-import { X, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { FormField } from "@/components/ui/form-field";
+import { Button } from "@/components/ui/button";
 import { MaterialFormValues } from "../hooks/use-materials";
 
 interface MaterialFormProps {
   initialData?: MaterialFormValues;
-  onSave: (data: MaterialFormValues) => void;
+  onSave: (data: MaterialFormValues) => void | Promise<void>;
   onCancel: () => void;
   hideFooter?: boolean;
   isSaving?: boolean;
 }
 
-export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false, isSaving = false }: MaterialFormProps) {
+export function MaterialForm({
+  initialData,
+  onSave,
+  onCancel,
+  hideFooter = false,
+  isSaving = false,
+}: MaterialFormProps) {
+  const baseId = useId();
   const [nombre, setNombre] = useState(initialData?.nombre_material ?? "");
   const [cantidad, setCantidad] = useState(
     initialData?.cantidad !== undefined ? String(initialData.cantidad) : "1"
@@ -22,22 +29,32 @@ export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false
   const [precioUnitario, setPrecioUnitario] = useState(
     initialData?.precio_unitario !== undefined ? String(initialData.precio_unitario) : ""
   );
+  const [error, setError] = useState<string | null>(null);
 
-  const canSave = nombre.trim() !== "" && Number(cantidad) > 0 && Number(precioUnitario) >= 0 && precioUnitario !== "";
+  const canSave =
+    nombre.trim() !== "" &&
+    Number(cantidad) > 0 &&
+    Number(precioUnitario) >= 0 &&
+    precioUnitario !== "";
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!canSave) return;
-    onSave({
-      nombre_material: nombre.trim(),
-      cantidad: Number(cantidad),
-      precio_unitario: Number(precioUnitario),
-    });
+    setError(null);
+    try {
+      await onSave({
+        nombre_material: nombre.trim(),
+        cantidad: Number(cantidad),
+        precio_unitario: Number(precioUnitario),
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo guardar el material");
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleSave();
+      void handleSave();
     }
     if (e.key === "Escape") {
       onCancel();
@@ -45,76 +62,80 @@ export function MaterialForm({ initialData, onSave, onCancel, hideFooter = false
   };
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-on-surface-variant/50">Nombre del Material</label>
+    <div className="space-y-4 pb-2">
+      {error && (
+        <p role="alert" className="text-xs font-semibold text-error bg-error-container/60 px-3 py-2 rounded-xl">
+          {error}
+        </p>
+      )}
+
+      <FormField label="Nombre del Material" htmlFor={`${baseId}-nombre`} required>
         <Input
+          id={`${baseId}-nombre`}
           type="text"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Ej: Cemento Loma Negra..."
-          aria-label="Nombre del material"
           autoFocus
           className="w-full"
         />
-      </div>
+      </FormField>
 
-      <div className="flex gap-4">
-        <div className="space-y-1.5 w-1/3">
-          <label className="text-[11px] font-bold text-on-surface-variant/50">Cantidad</label>
+      <div className="flex gap-3">
+        <FormField label="Cantidad" htmlFor={`${baseId}-cantidad`} required className="w-1/3">
           <Input
+            id={`${baseId}-cantidad`}
             type="number"
             inputMode="decimal"
             value={cantidad}
             onChange={(e) => setCantidad(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="1"
-            aria-label="Cantidad"
             min={0.01}
             step="any"
             className="w-full"
           />
-        </div>
-        <div className="space-y-1.5 flex-1">
-          <label className="text-[11px] font-bold text-on-surface-variant/50">Precio Unitario</label>
+        </FormField>
+        <FormField label="Precio Unitario" htmlFor={`${baseId}-precio`} required className="flex-1">
           <Input
+            id={`${baseId}-precio`}
             type="number"
             inputMode="decimal"
             value={precioUnitario}
             onChange={(e) => setPrecioUnitario(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="0.00"
-            aria-label="Precio unitario"
             min={0}
+            step="any"
             className="w-full"
           />
-        </div>
+        </FormField>
       </div>
 
       {!hideFooter && (
-        <div className="sticky bottom-0 bg-surface/95 dark:bg-surface/90 backdrop-blur-xl border-t border-outline-variant/10 -mx-5 px-5 sm:-mx-6 sm:px-6 py-4 flex gap-2 z-10 -mb-8 sm:-mb-6">
-          <button
+        <div className="flex gap-2 pt-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
             onClick={onCancel}
             disabled={isSaving}
-            className="flex-1 py-3 rounded-full bg-on-surface/5 text-on-surface font-bold text-xs hover:bg-on-surface/10 transition-[background-color,transform] active:scale-[0.96] disabled:opacity-50"
+            className="flex-1"
           >
             Cancelar
-          </button>
-          <button
-            onClick={handleSave}
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            onClick={() => void handleSave()}
             disabled={!canSave || isSaving}
-            className={cn(
-              "flex-1 py-3 rounded-full font-bold text-xs transition-[background-color,transform] active:scale-[0.96] flex items-center justify-center gap-2",
-              canSave && !isSaving
-                ? "bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary-dark"
-                : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed"
-            )}
+            isLoading={isSaving}
+            className="flex-1"
           >
-            {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : initialData ? "Guardar" : "Agregar"}
-          </button>
+            {initialData ? "Guardar" : "Agregar"}
+          </Button>
         </div>
       )}
     </div>

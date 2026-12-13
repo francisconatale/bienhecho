@@ -46,7 +46,7 @@ export function PaymentsDashboard({ jobId }: PaymentsDashboardProps) {
   return (
     <div className="space-y-6 mt-8 relative z-10">
       {/* Saldo Pendiente Card */}
-      <div className="relative overflow-hidden bg-primary/10 dark:bg-primary/5 bg-surface/80 rounded-xl p-6 border border-primary/20 shadow-[0_8px_32px_rgba(61,139,110,0.1)] transition-[background-color,box-shadow] duration-300">
+      <div className="relative overflow-hidden bg-primary/10 dark:bg-primary/5 bg-surface/80 rounded-xl p-6 border border-primary/20 shadow-panel transition-[background-color,box-shadow] duration-300">
         <div className="relative flex flex-col gap-1 z-10">
           <span className="text-[11px] font-bold text-primary/70">
             Saldo Pendiente
@@ -72,7 +72,7 @@ export function PaymentsDashboard({ jobId }: PaymentsDashboardProps) {
           <button
             onClick={() => setIsAddingCobro(true)}
             aria-label="Registrar nuevo cobro"
-            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] border border-primary/30 hover:border-primary bg-primary/10 transition-[background-color,border-color,transform] duration-200 ease-spring text-[11px] font-bold text-primary active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 hit-padding"
+            className="group flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] border border-primary/30 hover:border-primary bg-primary/10 tap-press text-[11px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 hit-padding"
           >
             <Plus className="w-3.5 h-3.5 transition-transform group-hover:rotate-90 duration-300" strokeWidth={2.5} />
             Registrar Cobro

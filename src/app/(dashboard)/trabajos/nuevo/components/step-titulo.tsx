@@ -1,3 +1,7 @@
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/form-field";
+
 interface Props {
   titulo: string;
   setTitulo: (val: string) => void;
@@ -8,29 +12,26 @@ interface Props {
 export function StepTitulo({ titulo, setTitulo, descripcion, setDescripcion }: Props) {
   return (
     <div className="space-y-3">
-      <div>
-        <label htmlFor="titulo-trabajo" className="text-xs font-bold text-on-surface-variant/60 mb-1.5 block">Nombre del trabajo</label>
-        <input
+      <FormField label="Nombre del trabajo" htmlFor="titulo-trabajo" required>
+        <Input
           type="text"
           id="titulo-trabajo"
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
           placeholder="Ej: Reforma integral de cocina"
-          className="input-field"
+          className="w-full"
           autoFocus
         />
-      </div>
-      <div>
-        <label htmlFor="descripcion-trabajo" className="text-xs font-bold text-on-surface-variant/60 mb-1.5 block">Descripción</label>
-        <textarea
+      </FormField>
+      <FormField label="Descripción" htmlFor="descripcion-trabajo">
+        <Textarea
           id="descripcion-trabajo"
           value={descripcion}
           onChange={(e) => setDescripcion(e.target.value)}
           placeholder="Contá un poco de qué se trata (opcional)..."
           rows={2}
-          className="input-field resize-none"
         />
-      </div>
+      </FormField>
     </div>
   );
 }

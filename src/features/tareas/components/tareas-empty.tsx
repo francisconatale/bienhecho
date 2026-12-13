@@ -10,7 +10,7 @@ export function TareasEmpty({ filter }: TareasEmptyProps) {
     <div className="py-20 text-center">
       <div className="bg-on-surface/5 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
         {filter === "pendientes" ? (
-          <Check className="w-8 h-8 text-emerald-500/40" />
+          <Check className="w-8 h-8 text-success/40" />
         ) : (
           <Circle className="w-8 h-8 text-on-surface-variant/20" />
         )}

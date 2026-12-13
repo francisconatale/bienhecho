@@ -1,3 +1,6 @@
+import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
+
 interface Props {
   fechaInicio: string;
   setFechaInicio: (val: string) => void;
@@ -8,29 +11,25 @@ interface Props {
 export function StepFechas({ fechaInicio, setFechaInicio, fechaFinEstimada, setFechaFinEstimada }: Props) {
   return (
     <div className="space-y-3">
-      <div>
-        <label className="text-[11px] font-bold text-on-surface-variant/40 mb-1.5 block">
-          Fecha de inicio
-        </label>
-        <input
+      <FormField label="Fecha de inicio" htmlFor="fecha-inicio-trabajo">
+        <Input
+          id="fecha-inicio-trabajo"
           type="date"
           value={fechaInicio}
           onChange={(e) => setFechaInicio(e.target.value)}
-          className="input-field"
+          className="w-full"
           autoFocus
         />
-      </div>
-      <div>
-        <label className="text-[11px] font-bold text-on-surface-variant/40 mb-1.5 block">
-          Fecha fin estimada
-        </label>
-        <input
+      </FormField>
+      <FormField label="Fecha fin estimada" htmlFor="fecha-fin-trabajo">
+        <Input
+          id="fecha-fin-trabajo"
           type="date"
           value={fechaFinEstimada}
           onChange={(e) => setFechaFinEstimada(e.target.value)}
-          className="input-field"
+          className="w-full"
         />
-      </div>
+      </FormField>
     </div>
   );
 }

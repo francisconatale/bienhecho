@@ -42,6 +42,7 @@ export function useNuevoTrabajo() {
   const [presupuesto, setPresupuesto] = useState("");
   const [fechaInicio, setFechaInicio] = useState("");
   const [fechaFinEstimada, setFechaFinEstimada] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const question = questions[currentQ];
   const isLast = currentQ === questions.length - 1;
@@ -63,6 +64,7 @@ export function useNuevoTrabajo() {
 
   const handleSave = async () => {
     if (!canSave) return;
+    setSubmitError(null);
     try {
       const newJob = await createMutation.mutateAsync({
         cliente_id: clienteId,
@@ -76,6 +78,9 @@ export function useNuevoTrabajo() {
       });
       router.push(`/trabajos/${newJob.id}`);
     } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "No se pudo crear el trabajo"
+      );
     }
   };
 
@@ -95,6 +100,7 @@ export function useNuevoTrabajo() {
       canSave,
       canAdvance,
       clients,
+      submitError,
       isLoading: isLoadingClients || createMutation.isPending,
     },
     actions: {

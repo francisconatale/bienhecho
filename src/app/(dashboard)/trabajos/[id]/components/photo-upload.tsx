@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { X, Camera } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
+import { FormField } from "@/components/ui/form-field";
+import { Button } from "@/components/ui/button";
 
 interface PhotoUploadProps {
   tareaId: string;
@@ -16,11 +18,22 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
 
 export function PhotoUpload({ tareaId, onSave, onCancel, isSaving = false }: PhotoUploadProps) {
+  const baseId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string>("");
   const [descripcion, setDescripcion] = useState("");
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSaving) {
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isSaving, onCancel]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -49,28 +62,31 @@ export function PhotoUpload({ tareaId, onSave, onCancel, isSaving = false }: Pho
 
   const handleSave = async () => {
     if (!file || isSaving) return;
+    setError(null);
     try {
       await onSave({
         tareaId,
-        file: file,
+        file,
         descripcion,
         orden: 0,
       });
       onCancel();
-    } catch {
-      // error handled by parent
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo subir la foto");
     }
   };
 
   return (
-    <div className="bg-surface rounded-2xl p-4 border border-primary/20 shadow-sm space-y-3">
+    <div className="bg-surface rounded-2xl p-4 border border-primary/20 shadow-card space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-primary">
+        <span className="text-xs font-semibold text-primary">
           Agregar foto
         </span>
         <button
+          type="button"
           onClick={onCancel}
-          className="p-1 rounded-lg hover:bg-on-surface/5 text-on-surface-variant/40 transition-colors"
+          aria-label="Cerrar"
+          className="p-1 rounded-lg hover:bg-on-surface/5 text-on-surface-variant tap-press focus-ring"
         >
           <X className="w-4 h-4" />
         </button>
@@ -86,11 +102,12 @@ export function PhotoUpload({ tareaId, onSave, onCancel, isSaving = false }: Pho
 
       {!preview ? (
         <button
+          type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="w-full py-8 border-2 border-dashed border-outline-variant/20 rounded-xl flex flex-col items-center gap-2 hover:border-primary/40 transition-colors"
+          className="w-full py-8 border-2 border-dashed border-outline-variant/25 rounded-xl flex flex-col items-center gap-2 hover:border-primary/40 tap-surface focus-ring cursor-pointer"
         >
-          <Camera className="w-8 h-8 text-on-surface-variant/30" />
-          <span className="text-xs font-medium text-on-surface-variant/40">
+          <Camera className="w-8 h-8 text-on-surface-variant/40" />
+          <span className="text-xs font-medium text-on-surface-variant/70">
             Seleccionar imagen
           </span>
         </button>
@@ -101,49 +118,43 @@ export function PhotoUpload({ tareaId, onSave, onCancel, isSaving = false }: Pho
             alt="Preview"
             className="w-full h-40 object-cover rounded-xl"
           />
-          <textarea
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-            placeholder="Descripción de la foto..."
-            rows={2}
-            maxLength={500}
-            className="w-full bg-on-surface/5 border border-outline-variant/20 rounded-xl px-4 py-3 text-sm font-medium text-on-surface placeholder:text-on-surface-variant/25 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-colors resize-none"
-          />
+          <FormField label="Descripción" htmlFor={`${baseId}-desc`}>
+            <Textarea
+              id={`${baseId}-desc`}
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+              placeholder="Descripción de la foto..."
+              rows={2}
+              maxLength={500}
+            />
+          </FormField>
         </div>
       )}
 
       {error && (
-        <p className="text-xs font-medium text-red-500">{error}</p>
+        <p role="alert" className="text-xs font-semibold text-error">{error}</p>
       )}
 
       <div className="flex gap-2 pt-1">
-        <button
+        <Button
+          type="button"
+          variant="secondary"
           onClick={onCancel}
           disabled={isSaving}
-          className="flex-1 py-2.5 rounded-xl bg-on-surface/5 text-on-surface font-bold text-xs hover:bg-on-surface/10 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1"
         >
           Cancelar
-        </button>
-        <button
-          onClick={handleSave}
+        </Button>
+        <Button
+          type="button"
+          variant="primary"
+          onClick={() => void handleSave()}
           disabled={!file || isSaving}
-          className={cn(
-            "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all active:scale-95 flex items-center justify-center gap-2",
-            file
-              ? "bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary-dark"
-              : "bg-on-surface/10 text-on-surface-variant/30 cursor-not-allowed",
-            isSaving && "opacity-70 cursor-not-allowed"
-          )}
+          isLoading={isSaving}
+          className="flex-1"
         >
-          {isSaving ? (
-            <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Guardando...
-            </>
-          ) : (
-            "Guardar"
-          )}
-        </button>
+          {isSaving ? "Guardando..." : "Guardar"}
+        </Button>
       </div>
     </div>
   );
