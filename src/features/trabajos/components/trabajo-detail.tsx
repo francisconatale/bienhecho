@@ -258,6 +258,12 @@ export function TrabajoDetail({
       ) {
         try {
           await navigator.share({ files: [file] });
+          if (job.estado === "borrador") {
+            await updateJobMutation.mutateAsync({
+              id: job.id,
+              data: { estado: "presupuestado" },
+            });
+          }
           return;
         } catch (err) {
           if (err instanceof Error && err.name === "AbortError") return;
@@ -273,12 +279,18 @@ export function TrabajoDetail({
       a.click();
       URL.revokeObjectURL(url);
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      if (job.estado === "borrador") {
+        await updateJobMutation.mutateAsync({
+          id: job.id,
+          data: { estado: "presupuestado" },
+        });
+      }
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : "No se pudo generar el PDF para compartir");
     } finally {
       setPdfDownloading(false);
     }
-  }, [job, getPDFFile, setPdfError]);
+  }, [job, getPDFFile, setPdfError, updateJobMutation]);
 
   const handleDeleteJob = useCallback(() => {
     if (!job) return;
@@ -584,26 +596,69 @@ export function TrabajoDetail({
                         </p>
                       )}
 
+                      {job.estado === "borrador" && (
+                        <div className="mt-3 flex flex-col gap-2">
+                          <button
+                            type="button"
+                            disabled={pdfDownloading}
+                            onClick={handleEmitPresupuesto}
+                            className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
+                          >
+                            <FileDown className="w-4 h-4" strokeWidth={2.5} />
+                            Generar presupuesto
+                          </button>
+                          <button
+                            type="button"
+                            disabled={pdfDownloading}
+                            onClick={handleCompartirWhatsApp}
+                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
+                          >
+                            {pdfDownloading ? (
+                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.25} />
+                            ) : (
+                              <Share2 className="w-4 h-4" strokeWidth={2.25} />
+                            )}
+                            Compartir por WhatsApp
+                          </button>
+                        </div>
+                      )}
+
                       {job.estado === "presupuestado" && (
-                        <button
-                          disabled={marcarPagadoMutation.isPending}
-                          onClick={async () => {
-                            const totalCobrado = cobros.reduce((s, c) => s + c.monto_cobrado, 0);
-                            const restante = Math.max(0, presupuestoTotal - totalCobrado);
-                            await marcarPagadoMutation.mutateAsync({
-                              trabajoId: job.id,
-                              montoRestante: restante,
-                            });
-                          }}
-                          className="mt-3 w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50"
-                        >
-                          {marcarPagadoMutation.isPending ? (
-                            <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />
-                          ) : (
-                            <CheckCircle className="w-4 h-4" strokeWidth={2.5} />
-                          )}
-                          {marcarPagadoMutation.isPending ? "Procesando..." : "Marcar como Pagado"}
-                        </button>
+                        <div className="mt-3 flex flex-col gap-2">
+                          <button
+                            type="button"
+                            disabled={marcarPagadoMutation.isPending}
+                            onClick={async () => {
+                              const totalCobrado = cobros.reduce((s, c) => s + c.monto_cobrado, 0);
+                              const restante = Math.max(0, presupuestoTotal - totalCobrado);
+                              await marcarPagadoMutation.mutateAsync({
+                                trabajoId: job.id,
+                                montoRestante: restante,
+                              });
+                            }}
+                            className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 cursor-pointer"
+                          >
+                            {marcarPagadoMutation.isPending ? (
+                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />
+                            ) : (
+                              <CheckCircle className="w-4 h-4" strokeWidth={2.5} />
+                            )}
+                            {marcarPagadoMutation.isPending ? "Procesando..." : "Marcar como Pagado"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={pdfDownloading}
+                            onClick={handleCompartirWhatsApp}
+                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
+                          >
+                            {pdfDownloading ? (
+                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.25} />
+                            ) : (
+                              <Share2 className="w-4 h-4" strokeWidth={2.25} />
+                            )}
+                            Compartir por WhatsApp
+                          </button>
+                        </div>
                       )}
                   </div>
                 </div>
