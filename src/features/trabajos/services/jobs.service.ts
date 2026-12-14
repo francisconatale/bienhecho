@@ -1,5 +1,6 @@
 import { Job, Task, Cobro, Material } from "@/types";
 import { requireAuth } from "@/utils/supabase/require-auth";
+import { sanitizeSearchTerm } from "@/lib/utils";
 import { cobrosService } from "@/features/finanzas/services/cobros.service";
 import { tasksService } from "@/features/tareas/services/tasks.service";
 import { materialsService } from "@/features/tareas/services/materials.service";
@@ -53,8 +54,26 @@ export const jobsService = {
       .select("*, clientes(nombre), tareas(id, completada)", { count: "exact" })
       .eq("user_id", user.id);
 
-    if (filter && filter !== "todos") {
-      query = query.ilike("titulo", `%${filter}%`);
+    const term = filter && filter !== "todos" ? sanitizeSearchTerm(filter) : "";
+    if (term) {
+      const { data: matchingClients, error: clientsError } = await supabase
+        .from("clientes")
+        .select("id")
+        .eq("user_id", user.id)
+        .ilike("nombre", `%${term}%`);
+
+      if (clientsError) throw new Error(clientsError.message);
+
+      const orParts = [
+        `titulo.ilike.%${term}%`,
+        `descripcion.ilike.%${term}%`,
+        `direccion.ilike.%${term}%`,
+      ];
+      const clientIds = (matchingClients || []).map((c) => c.id);
+      if (clientIds.length > 0) {
+        orParts.push(`cliente_id.in.(${clientIds.join(",")})`);
+      }
+      query = query.or(orParts.join(","));
     }
 
     query = query.order("created_at", { ascending: false });

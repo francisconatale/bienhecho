@@ -1,5 +1,6 @@
 import { Client } from "@/types";
 import { requireAuth } from "@/utils/supabase/require-auth";
+import { sanitizeSearchTerm } from "@/lib/utils";
 
 export interface SaveClientDTO {
   nombre: string;
@@ -24,8 +25,11 @@ export const clientsService = {
       .select("*", { count: "exact" })
       .eq("user_id", user.id);
 
-    if (search) {
-      query = query.ilike("nombre", `%${search}%`);
+    const term = sanitizeSearchTerm(search);
+    if (term) {
+      query = query.or(
+        `nombre.ilike.%${term}%,telefono.ilike.%${term}%,email.ilike.%${term}%`
+      );
     }
 
     query = query.order("nombre", { ascending: true });

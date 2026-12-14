@@ -29,3 +29,15 @@ export function formatDateAR(
 export function formatNumberAR(value: number): string {
   return value.toLocaleString("es-AR");
 }
+
+/**
+ * Sanitizes a user search string before interpolating it into a PostgREST `.or()` / `.ilike()` filter.
+ */
+export function sanitizeSearchTerm(raw?: string): string {
+  if (!raw) return "";
+  return raw
+    .replace(/[,()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}

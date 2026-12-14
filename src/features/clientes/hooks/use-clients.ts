@@ -1,9 +1,10 @@
 import { useState, useEffect, useDeferredValue } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { clientsService_getPaginated, clientsService_delete, clientsService_getById } from "@/features/clientes/actions/clients.actions";
 import { Client } from "@/types";
 import { useConfirm } from "@/hooks/use-confirm";
+import { useDebounce } from "@/hooks/use-debounce";
 
 export function useClients(initialData?: { data: Client[], total: number }) {
   const queryClient = useQueryClient();
@@ -12,7 +13,8 @@ export function useClients(initialData?: { data: Client[], total: number }) {
   const pathname = usePathname();
 
   const [search, setSearch] = useState("");
-  const deferredSearch = useDeferredValue(search);
+  const debouncedSearch = useDebounce(search, 300);
+  const deferredSearch = useDeferredValue(debouncedSearch);
   const [selectedId, setSelectedId] = useState<string | null>(searchParams.get("clienteId"));
 
   const [showCreationForm, setShowCreationForm] = useState(false);
@@ -34,6 +36,7 @@ export function useClients(initialData?: { data: Client[], total: number }) {
       const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);
       return loaded < lastPage.total ? allPages.length + 1 : undefined;
     },
+    placeholderData: keepPreviousData,
     initialData:
       deferredSearch === "" && initialData
         ? { pages: [initialData], pageParams: [1] }

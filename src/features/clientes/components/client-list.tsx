@@ -14,7 +14,6 @@ import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
 import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
 import { Client } from "@/types";
-import { ClientesSkeleton } from "./clientes-skeleton";
 
 export function ClientList({ initialData }: { initialData?: { data: Client[]; total: number } }) {
   const {
@@ -26,6 +25,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
     isEditing,
     setIsEditing,
     filtered,
+    total,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -64,15 +64,11 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
     setIsEditing(false);
   };
 
-  if (isLoading && filtered.length === 0) {
-    return <ClientesSkeleton />;
-  }
-
   return (
     <div className="flex flex-col flex-1 w-full">
       <NavBar
         title="Clientes"
-        subtitle={`${filtered.length} ${filtered.length === 1 ? "cliente" : "clientes"} registrados`}
+        subtitle={`${total} ${total === 1 ? "cliente" : "clientes"} registrados`}
         actionLabel="+"
         onAction={handleToggleCreation}
       />
@@ -89,7 +85,13 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
       />
 
       {/* Content */}
-      {filtered.length === 0 ? (
+      {isLoading && filtered.length === 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-32 surface-card animate-pulse" />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border border-dashed border-outline bg-surface-container/50">
           <Users className="w-12 h-12 text-on-surface-variant/30 mb-4" strokeWidth={1.5} />
           <h3 className="text-base font-semibold text-on-surface mb-1">

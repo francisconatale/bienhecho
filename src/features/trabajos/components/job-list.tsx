@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { GridList, GridListItem } from "react-aria-components";
 import { Briefcase, ChevronRight, MapPin } from "lucide-react";
 import { NavBar } from "@/components/ui/nav-bar";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 import { fetchAndSeedJobDetailBundle } from "@/features/trabajos/queries/job-detail-bundle.query";
 import { Job } from "@/types";
@@ -42,6 +42,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
       const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);
       return loaded < lastPage.total ? allPages.length + 1 : undefined;
     },
+    placeholderData: keepPreviousData,
     initialData:
       !deferredSearch && initialData
         ? { pages: [initialData], pageParams: [1] }
