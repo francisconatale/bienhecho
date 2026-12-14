@@ -1,7 +1,7 @@
 import { useState, useEffect, useDeferredValue } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { clientsService_getPaginated, clientsService_delete, clientsService_getById } from "@/features/clientes/actions/clients.actions";
+import { clientsService_delete, clientsService_getById } from "@/features/clientes/actions/clients.actions";
 import { Client } from "@/types";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -30,7 +30,16 @@ export function useClients(initialData?: { data: Client[], total: number }) {
     fetchNextPage,
   } = useInfiniteQuery({
     queryKey: ["clients", "paginated", pageSize, deferredSearch],
-    queryFn: ({ pageParam }) => clientsService_getPaginated(pageParam, pageSize, deferredSearch),
+    queryFn: async ({ pageParam, signal }) => {
+      const params = new URLSearchParams({
+        page: String(pageParam),
+        pageSize: String(pageSize),
+        search: deferredSearch,
+      });
+      const res = await fetch(`/api/clientes?${params.toString()}`, { signal });
+      if (!res.ok) throw new Error("No se pudieron cargar los clientes");
+      return res.json() as Promise<{ data: Client[]; total: number }>;
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);

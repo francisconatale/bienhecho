@@ -6,7 +6,6 @@ import { GridList, GridListItem } from "react-aria-components";
 import { Briefcase, ChevronRight, MapPin } from "lucide-react";
 import { NavBar } from "@/components/ui/nav-bar";
 import { useInfiniteQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 import { fetchAndSeedJobDetailBundle } from "@/features/trabajos/queries/job-detail-bundle.query";
 import { Job } from "@/types";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -35,8 +34,16 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
 
   const jobsQuery = useInfiniteQuery({
     queryKey: ["jobs", "paginated", pageSize, deferredSearch],
-    queryFn: ({ pageParam }) =>
-      jobsService_getPaginated(pageParam, pageSize, deferredSearch || undefined),
+    queryFn: async ({ pageParam, signal }) => {
+      const params = new URLSearchParams({
+        page: String(pageParam),
+        pageSize: String(pageSize),
+      });
+      if (deferredSearch) params.set("filter", deferredSearch);
+      const res = await fetch(`/api/trabajos?${params.toString()}`, { signal });
+      if (!res.ok) throw new Error("No se pudieron cargar los trabajos");
+      return res.json() as Promise<{ data: Job[]; total: number }>;
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);
