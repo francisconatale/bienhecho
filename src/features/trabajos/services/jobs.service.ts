@@ -5,6 +5,8 @@ import { cobrosService } from "@/features/finanzas/services/cobros.service";
 import { tasksService } from "@/features/tareas/services/tasks.service";
 import { materialsService } from "@/features/tareas/services/materials.service";
 
+export type JobStatusFilter = "activos" | "pagados" | "todos";
+
 export interface JobDetailBundle {
   job: Job | null;
   tasks: Task[];
@@ -46,7 +48,12 @@ export const jobsService = {
     return { totalJobs: jobs.length, totalToInvoice };
   },
 
-  getPaginated: async (page: number = 1, pageSize: number = 10, filter?: string) => {
+  getPaginated: async (
+    page: number = 1,
+    pageSize: number = 10,
+    filter?: string,
+    statusFilter: JobStatusFilter = "todos"
+  ) => {
     const { supabase, user } = await requireAuth();
 
     let query = supabase
@@ -55,6 +62,15 @@ export const jobsService = {
       .eq("user_id", user.id);
 
     const term = filter && filter !== "todos" ? sanitizeSearchTerm(filter) : "";
+
+    if (!term) {
+      if (statusFilter === "activos") {
+        query = query.in("estado", ["borrador", "presupuestado"]);
+      } else if (statusFilter === "pagados") {
+        query = query.eq("estado", "pagado");
+      }
+    }
+
     if (term) {
       const { data: matchingClients, error: clientsError } = await supabase
         .from("clientes")

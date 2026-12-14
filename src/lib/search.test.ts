@@ -14,12 +14,17 @@ function createQueryChain(result: { data: unknown; error: null | { message: stri
     or: [],
     ilike: [],
     eq: [],
+    in: [],
   };
 
   const chain: Record<string, unknown> = {
     select: vi.fn(() => chain),
     eq: vi.fn((...args: unknown[]) => {
       calls.eq.push(args);
+      return chain;
+    }),
+    in: vi.fn((...args: unknown[]) => {
+      calls.in.push(args);
       return chain;
     }),
     ilike: vi.fn((...args: unknown[]) => {
@@ -114,5 +119,41 @@ describe("jobsService.getPaginated search", () => {
     expect(trabajosChain.calls.or).toEqual([
       ["titulo.ilike.%Cocina%,descripcion.ilike.%Cocina%,direccion.ilike.%Cocina%"],
     ]);
+  });
+
+  it("applies statusFilter for activos and pagados", async () => {
+    const activosChain = createQueryChain({ data: [], error: null, count: 0 });
+    const pagadosChain = createQueryChain({ data: [], error: null, count: 0 });
+
+    mockRequireAuth.mockResolvedValue({
+      user: { id: "user-1" },
+      supabase: { from: vi.fn(() => activosChain.chain) },
+    });
+    await jobsService.getPaginated(1, 20, undefined, "activos");
+    expect(activosChain.calls.in).toEqual([["estado", ["borrador", "presupuestado"]]]);
+
+    mockRequireAuth.mockResolvedValue({
+      user: { id: "user-1" },
+      supabase: { from: vi.fn(() => pagadosChain.chain) },
+    });
+    await jobsService.getPaginated(1, 20, undefined, "pagados");
+    expect(pagadosChain.calls.eq).toContainEqual(["estado", "pagado"]);
+  });
+
+  it("ignores statusFilter when searching by term", async () => {
+    const clientesChain = createQueryChain({ data: [], error: null });
+    const trabajosChain = createQueryChain({ data: [], error: null, count: 0 });
+
+    mockRequireAuth.mockResolvedValue({
+      user: { id: "user-1" },
+      supabase: {
+        from: vi.fn((table: string) =>
+          table === "clientes" ? clientesChain.chain : trabajosChain.chain
+        ),
+      },
+    });
+
+    await jobsService.getPaginated(1, 20, "Juan", "activos");
+    expect(trabajosChain.calls.in).toEqual([]);
   });
 });

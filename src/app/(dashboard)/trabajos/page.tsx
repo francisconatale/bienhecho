@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 async function TrabajosData() {
-  const initialData = await jobsService_getPaginated(1, 20, "");
+  const initialData = await jobsService_getPaginated(1, 20, "", "activos");
   return <JobList initialData={initialData} />;
 }
 

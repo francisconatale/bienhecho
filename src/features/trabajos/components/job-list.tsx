@@ -15,6 +15,7 @@ import { SearchInput } from "@/components/ui/input";
 import { QueryState } from "@/components/ui/query-state";
 import { Modal } from "@/components/ui/modal";
 import { JobForm } from "./job-form";
+import type { JobStatusFilter } from "@/features/trabajos/services/jobs.service";
 import { formatCurrency, formatDateAR } from "@/lib/utils";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -23,21 +24,37 @@ const STATUS_LABELS: Record<string, string> = {
   pagado: "Pagado",
 };
 
+const STATUS_BADGE_STYLES: Record<string, string> = {
+  borrador: "bg-surface-container-high text-on-surface-variant",
+  presupuestado: "bg-warning-container text-on-warning-container",
+  pagado: "bg-success-container text-on-success-container",
+};
+
+const STATUS_TABS: { value: JobStatusFilter; label: string }[] = [
+  { value: "activos", label: "Activos" },
+  { value: "pagados", label: "Pagados" },
+  { value: "todos", label: "Todos" },
+];
+
 export function JobList({ initialData }: { initialData?: { data: Job[]; total: number } }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<JobStatusFilter>("activos");
   const [isAdding, setIsAdding] = useState(false);
   const debouncedSearch = useDebounce(search, 300);
   const deferredSearch = useDeferredValue(debouncedSearch);
+  const effectiveStatus: JobStatusFilter = deferredSearch.trim() ? "todos" : statusFilter;
+  const activeTab: JobStatusFilter = search.trim() ? "todos" : statusFilter;
   const pageSize = 20;
 
   const jobsQuery = useInfiniteQuery({
-    queryKey: ["jobs", "paginated", pageSize, deferredSearch],
+    queryKey: ["jobs", "paginated", pageSize, deferredSearch, effectiveStatus],
     queryFn: async ({ pageParam, signal }) => {
       const params = new URLSearchParams({
         page: String(pageParam),
         pageSize: String(pageSize),
+        status: effectiveStatus,
       });
       if (deferredSearch) params.set("filter", deferredSearch);
       const res = await fetch(`/api/trabajos?${params.toString()}`, { signal });
@@ -51,7 +68,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
     },
     placeholderData: keepPreviousData,
     initialData:
-      !deferredSearch && initialData
+      !deferredSearch && effectiveStatus === "activos" && initialData
         ? { pages: [initialData], pageParams: [1] }
         : undefined,
   });
@@ -97,16 +114,44 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
 
       <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
 
-      {/* Search bar */}
-      <SearchInput
-        type="text"
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
-        }}
-        placeholder="Buscar por descripción, dirección o cliente..."
-        containerClassName="max-w-md"
-      />
+      {/* Search bar + status filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <SearchInput
+          type="text"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+          }}
+          placeholder="Buscar por descripción, dirección o cliente..."
+          containerClassName="w-full sm:max-w-md"
+        />
+
+        <div
+          role="tablist"
+          aria-label="Filtrar por estado"
+          className="inline-flex items-center p-1 rounded-2xl bg-surface-container self-start sm:self-auto shrink-0"
+        >
+          {STATUS_TABS.map((tab) => {
+            const active = activeTab === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setStatusFilter(tab.value)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-ring ${
+                  active
+                    ? "bg-surface text-on-surface shadow-card"
+                    : "text-on-surface-variant hover:text-on-surface"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Content */}
       <QueryState
@@ -123,12 +168,20 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
           <div className="flex-1 flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border border-dashed border-outline bg-surface-container/50">
             <Briefcase className="w-12 h-12 text-on-surface-variant/30 mb-4" strokeWidth={1.5} />
             <h3 className="text-base font-semibold text-on-surface mb-1">
-              {search ? "No se encontraron trabajos" : "Todavía no tenés trabajos"}
+              {search
+                ? "No se encontraron trabajos"
+                : statusFilter === "pagados"
+                  ? "Todavía no tenés trabajos pagados"
+                  : statusFilter === "activos"
+                    ? "No tenés trabajos activos"
+                    : "Todavía no tenés trabajos"}
             </h3>
             <p className="text-sm text-on-surface-variant max-w-xs">
               {search
                 ? "Probá con otro término de búsqueda."
-                : "Creá tu primer trabajo para empezar a presupuestar."}
+                : statusFilter === "pagados"
+                  ? "Cuando marques un trabajo como pagado va a aparecer acá."
+                  : "Creá tu primer trabajo para empezar a presupuestar."}
             </p>
           </div>
         }
@@ -157,7 +210,11 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
                       <h3 className="text-row-title font-semibold text-on-surface line-clamp-2 md:group-hover:text-primary transition-colors">
                         {job.titulo}
                       </h3>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-label font-semibold bg-primary-container text-on-primary-container shrink-0">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-label font-semibold shrink-0 ${
+                          STATUS_BADGE_STYLES[job.estado] ?? "bg-primary-container text-on-primary-container"
+                        }`}
+                      >
                         {STATUS_LABELS[job.estado] ?? job.estado}
                       </span>
                     </div>
