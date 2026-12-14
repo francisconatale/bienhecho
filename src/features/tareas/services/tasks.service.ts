@@ -1,7 +1,7 @@
 import { Task } from "@/types";
 import { requireAuth } from "@/utils/supabase/require-auth";
 
-const applyDefaults = (task: any): Task => {
+export const applyDefaults = (task: any): Task => {
   const result = { ...task };
   if (result.cantidad === undefined || result.cantidad === null) {
     result.cantidad = 1;

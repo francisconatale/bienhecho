@@ -2,8 +2,7 @@ import { Job, Task, Cobro, Material } from "@/types";
 import { requireAuth } from "@/utils/supabase/require-auth";
 import { sanitizeSearchTerm } from "@/lib/utils";
 import { cobrosService } from "@/features/finanzas/services/cobros.service";
-import { tasksService } from "@/features/tareas/services/tasks.service";
-import { materialsService } from "@/features/tareas/services/materials.service";
+import { applyDefaults as applyTaskDefaults } from "@/features/tareas/services/tasks.service";
 
 export type JobStatusFilter = "activos" | "pagados" | "todos";
 
@@ -111,14 +110,30 @@ export const jobsService = {
   },
 
   getDetailBundle: async (id: string): Promise<JobDetailBundle> => {
-    await requireAuth();
-    const [job, tasks, cobros, materials] = await Promise.all([
-      jobsService.getById(id),
-      tasksService.getByJobId(id),
-      cobrosService.getByJobId(id),
-      materialsService.getByJobId(id),
-    ]);
-    return { job, tasks, cobros, materials };
+    const { supabase, user } = await requireAuth();
+    const { data, error } = await supabase
+      .from("trabajos")
+      .select("*, clientes(*), tareas(*), cobros(*), materiales(*)")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    const { tareas = [], cobros = [], materiales = [], ...job } = data as any;
+
+    return {
+      job: job as Job,
+      tasks: (tareas as any[])
+        .map(applyTaskDefaults)
+        .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)),
+      cobros: [...(cobros as Cobro[])].sort((a, b) =>
+        (b.fecha_cobro || "").localeCompare(a.fecha_cobro || "")
+      ),
+      materials: [...(materiales as Material[])].sort((a, b) =>
+        (b.created_at || "").localeCompare(a.created_at || "")
+      ),
+    };
   },
 
   getByClientId: async (clientId: string): Promise<Job[]> => {
