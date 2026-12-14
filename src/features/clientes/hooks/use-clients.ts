@@ -1,10 +1,11 @@
 import { useState, useEffect, useDeferredValue } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { clientsService_delete, clientsService_getById } from "@/features/clientes/actions/clients.actions";
+import { clientsService_delete } from "@/features/clientes/actions/clients.actions";
 import { Client } from "@/types";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useDebounce } from "@/hooks/use-debounce";
+import { apiGet } from "@/lib/api-client";
 
 export function useClients(initialData?: { data: Client[], total: number }) {
   const queryClient = useQueryClient();
@@ -91,7 +92,7 @@ export function useClients(initialData?: { data: Client[], total: number }) {
 
   const { data: missingClientData } = useQuery({
     queryKey: ["clients", selectedId],
-    queryFn: () => clientsService_getById(selectedId!),
+    queryFn: ({ signal }) => apiGet<Client | null>(`/api/clientes/${selectedId}`, signal),
     enabled: !!selectedId && !clients.some(c => c.id === selectedId),
   });
 

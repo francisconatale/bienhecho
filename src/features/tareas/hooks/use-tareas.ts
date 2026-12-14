@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { tasksService_getCounts, tasksService_getResumen, tasksService_getPaginated, tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
+import { tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
+import { apiGet } from "@/lib/api-client";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useServerPagination } from "@/hooks/use-server-pagination";
 
@@ -25,14 +26,14 @@ export function useTareas(initialData?: TareasInitialData) {
   // 1. Fetch counts
   const { data: counts, isLoading: isLoadingCounts } = useQuery({
     queryKey: ["tasks", "counts"],
-    queryFn: tasksService_getCounts,
+    queryFn: ({ signal }) => apiGet<any>("/api/tareas?mode=counts", signal),
     initialData: initialData?.counts,
   });
 
   // 2. Fetch resumen if needed
   const { data: resumen, isLoading: isLoadingResumen } = useQuery({
     queryKey: ["tasks", "resumen"],
-    queryFn: tasksService_getResumen,
+    queryFn: ({ signal }) => apiGet<any>("/api/tareas?mode=resumen", signal),
     enabled: category === "resumen" && filter === "pendientes",
     placeholderData: keepPreviousData,
     initialData: category === "resumen" && filter === "pendientes" ? initialData?.resumen : undefined,
@@ -41,7 +42,16 @@ export function useTareas(initialData?: TareasInitialData) {
   // 3. Fetch paginated category if needed
   const { data: paginated, isLoading: isLoadingPaginated } = useQuery({
     queryKey: ["tasks", "paginated", filter, category, page, pageSize],
-    queryFn: () => tasksService_getPaginated(page, pageSize, filter, category !== "resumen" ? category : undefined),
+    queryFn: ({ signal }) => {
+      const params = new URLSearchParams({
+        mode: "paginated",
+        page: String(page),
+        pageSize: String(pageSize),
+        filter,
+      });
+      if (category !== "resumen") params.set("category", category);
+      return apiGet<any>(`/api/tareas?${params.toString()}`, signal);
+    },
     enabled: category !== "resumen" || filter === "completadas",
     placeholderData: keepPreviousData,
   });

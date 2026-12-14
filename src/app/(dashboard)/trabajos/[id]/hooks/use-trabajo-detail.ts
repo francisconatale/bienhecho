@@ -1,10 +1,11 @@
 import { useState, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { jobsService_getById, jobsService_update } from "@/features/trabajos/actions/jobs.actions";
-import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
-import { cobrosService_getByJobId, cobrosService_create } from "@/features/finanzas/actions/cobros.actions";
+import { jobsService_update } from "@/features/trabajos/actions/jobs.actions";
+import { cobrosService_create } from "@/features/finanzas/actions/cobros.actions";
 import { fetchAndSeedJobDetailBundle } from "@/features/trabajos/queries/job-detail-bundle.query";
 import { useBudgetPDF } from '@/features/trabajos/hooks/use-budget-pdf';
+import { apiGet } from '@/lib/api-client';
+import type { Job, Task, Cobro } from '@/types';
 
 export function useTrabajoDetail(id: string) {
   const queryClient = useQueryClient();
@@ -18,20 +19,20 @@ export function useTrabajoDetail(id: string) {
 
   const { data: job, isLoading: isLoadingJobQuery } = useQuery({
     queryKey: ['jobs', id],
-    queryFn: () => jobsService_getById(id),
+    queryFn: ({ signal }) => apiGet<Job | null>(`/api/trabajos/${id}`, signal),
     enabled: isBundleReady,
   });
   const isLoadingJob = !isBundleReady || isLoadingJobQuery;
   const client = job?.clientes ?? null;
   const { data: jobTasks = [], isLoading: isLoadingTasksQuery } = useQuery({
     queryKey: ['tasks', id],
-    queryFn: () => tasksService_getByJobId(id),
+    queryFn: ({ signal }) => apiGet<Task[]>(`/api/trabajos/${id}/tareas`, signal),
     enabled: isBundleReady,
   });
   const isLoadingTasks = !isBundleReady || isLoadingTasksQuery;
   const { data: cobros = [] } = useQuery({
     queryKey: ['cobros', id],
-    queryFn: () => cobrosService_getByJobId(id),
+    queryFn: ({ signal }) => apiGet<Cobro[]>(`/api/trabajos/${id}/cobros`, signal),
     enabled: isBundleReady,
   });
 

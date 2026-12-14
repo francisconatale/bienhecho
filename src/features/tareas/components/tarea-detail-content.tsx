@@ -3,7 +3,8 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { tasksService_getById } from "@/features/tareas/actions/tasks.actions";
+import { apiGet } from "@/lib/api-client";
+import type { Task } from "@/types";
 import { TaskDetailPanel } from "@/app/(dashboard)/trabajos/[id]/components/task-detail-panel";
 import { NavBar } from "@/components/ui/nav-bar";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ export function TareaDetailContent({ id }: TareaPageClientProps) {
   const router = useRouter();
   const { data: task, isLoading } = useQuery({
     queryKey: ["tasks", id],
-    queryFn: () => tasksService_getById(id),
+    queryFn: ({ signal }) => apiGet<Task | null>(`/api/tareas/${id}`, signal),
   });
 
   if (isLoading) {

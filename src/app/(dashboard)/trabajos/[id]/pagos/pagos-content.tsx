@@ -4,7 +4,8 @@ import React from "react";
 import { notFound, useRouter } from "next/navigation";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { useQuery } from "@tanstack/react-query";
-import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
+import { apiGet } from "@/lib/api-client";
+import type { Job } from "@/types";
 import { NavBar } from "@/components/ui/nav-bar";
 import { PaymentsDashboard } from "../components/payments-dashboard";
 import { QueryState } from "@/components/ui/query-state";
@@ -19,7 +20,7 @@ export function PagosContent({ id }: PagosContentProps) {
   const { popHistory } = useNavigationHistory();
   const jobQuery = useQuery({
     queryKey: ["jobs", id],
-    queryFn: () => jobsService_getById(id),
+    queryFn: ({ signal }) => apiGet<Job | null>(`/api/trabajos/${id}`, signal),
   });
 
   return (

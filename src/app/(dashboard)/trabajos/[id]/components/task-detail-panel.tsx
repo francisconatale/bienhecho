@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import { ChevronLeft, Pencil, Check, Loader2, Trash2 } from "lucide-react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
-import { tasksService_getByJobId, tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
+import { tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
+import { apiGet } from "@/lib/api-client";
+import type { Job, Task } from "@/types";
 import { cn } from "@/lib/utils";
 import { MobileHeaderActions } from "@/components/ui/mobile-header-actions";
 import { NavBar } from "@/components/ui/nav-bar";
@@ -36,11 +37,11 @@ export function TaskDetailPanel({
 }: TaskDetailPanelProps) {
   const { data: job, isLoading: isJobsLoading } = useQuery({
     queryKey: ["jobs", jobId],
-    queryFn: () => jobsService_getById(jobId),
+    queryFn: ({ signal }) => apiGet<Job | null>(`/api/trabajos/${jobId}`, signal),
   });
   const { data: tasks = [], isLoading: isTasksLoading } = useQuery({
     queryKey: ["tasks", jobId],
-    queryFn: () => tasksService_getByJobId(jobId),
+    queryFn: ({ signal }) => apiGet<Task[]>(`/api/trabajos/${jobId}/tareas`, signal),
   });
   const isLoading = isJobsLoading || isTasksLoading;
 

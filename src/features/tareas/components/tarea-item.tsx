@@ -4,8 +4,8 @@ import { Check, Briefcase, Flame, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
-import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
-import { tasksService_getById, tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
+import { apiGet } from "@/lib/api-client";
+import type { Job, Task } from "@/types";
 
 interface TareaItemProps {
   task: any; // Type as needed, ideally Task with job and client attached
@@ -23,18 +23,18 @@ export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending 
     queryClient.setQueryData(["tasks", task.id], (prev: any) => prev ?? task);
     void queryClient.prefetchQuery({
       queryKey: ["tasks", task.id],
-      queryFn: () => tasksService_getById(task.id),
+      queryFn: ({ signal }) => apiGet<Task | null>(`/api/tareas/${task.id}`, signal),
       staleTime: 60_000,
     });
     if (task.trabajo_id) {
       void queryClient.prefetchQuery({
         queryKey: ["jobs", task.trabajo_id],
-        queryFn: () => jobsService_getById(task.trabajo_id),
+        queryFn: ({ signal }) => apiGet<Job | null>(`/api/trabajos/${task.trabajo_id}`, signal),
         staleTime: 60_000,
       });
       void queryClient.prefetchQuery({
         queryKey: ["tasks", task.trabajo_id],
-        queryFn: () => tasksService_getByJobId(task.trabajo_id),
+        queryFn: ({ signal }) => apiGet<Task[]>(`/api/trabajos/${task.trabajo_id}/tareas`, signal),
         staleTime: 60_000,
       });
     }

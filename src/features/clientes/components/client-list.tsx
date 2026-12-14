@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { useClients } from "../hooks/use-clients";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
 import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
 import { Client } from "@/types";
+import { apiGet } from "@/lib/api-client";
 
 export function ClientList({ initialData }: { initialData?: { data: Client[]; total: number } }) {
   const {
@@ -47,7 +47,7 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
       });
       void queryClient.prefetchQuery({
         queryKey: ["transactions", "client", clientId],
-        queryFn: () => transaccionesService_getByClientId(clientId),
+        queryFn: ({ signal }) => apiGet<any[]>(`/api/clientes/${clientId}/transacciones`, signal),
       });
     },
     [queryClient]

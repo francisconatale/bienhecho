@@ -3,8 +3,9 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { clientsService_getAll } from "@/features/clientes/actions/clients.actions";
 import { jobsService_create } from "@/features/trabajos/actions/jobs.actions";
+import { apiGet } from "@/lib/api-client";
+import type { Client } from "@/types";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SearchableSelect } from "@/components/ui/combobox";
@@ -25,7 +26,7 @@ export function JobForm({ initialClienteId = "", onSuccess, onCancel }: JobFormP
 
   const { data: clients = [], isLoading: isLoadingClients } = useQuery({
     queryKey: ["clients"],
-    queryFn: clientsService_getAll,
+    queryFn: ({ signal }) => apiGet<Client[]>("/api/clientes?all=true", signal),
   });
 
   const createMutation = useMutation({

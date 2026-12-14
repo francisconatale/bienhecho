@@ -1,12 +1,12 @@
 import { useState, useMemo, useCallback } from "react";
-import { Plus, ChevronRight, Phone, Mail, MapPin } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Client, Job } from "@/types";
 import { ClientForm } from "./client-form";
 import { JobForm } from "@/features/trabajos/components/job-form";
 import { Modal } from "@/components/ui/modal";
 import { fetchClientDetailData } from "@/features/clientes/queries/client-detail.query";
-import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
+import { apiGet } from "@/lib/api-client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -46,7 +46,7 @@ export function ClientDetailPane({
   const prefetchCuentaCorriente = useCallback(() => {
     void queryClient.prefetchQuery({
       queryKey: ["transactions", "client", client.id],
-      queryFn: () => transaccionesService_getByClientId(client.id),
+      queryFn: ({ signal }) => apiGet<any[]>(`/api/clientes/${client.id}/transacciones`, signal),
     });
   }, [queryClient, client.id]);
 
@@ -81,29 +81,6 @@ export function ClientDetailPane({
   return (
     <div className="flex-1 relative w-full flex flex-col">
       <div className="relative z-10 w-full flex flex-col gap-4">
-        {(client.telefono || client.email || client.direccion) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-caption text-on-surface-variant">
-            {client.telefono && (
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Phone className="w-3.5 h-3.5 text-on-surface-variant/60 shrink-0" aria-hidden="true" />
-                <span className="truncate">{client.telefono}</span>
-              </span>
-            )}
-            {client.email && (
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Mail className="w-3.5 h-3.5 text-on-surface-variant/60 shrink-0" aria-hidden="true" />
-                <span className="truncate">{client.email}</span>
-              </span>
-            )}
-            {client.direccion && (
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <MapPin className="w-3.5 h-3.5 text-on-surface-variant/60 shrink-0" aria-hidden="true" />
-                <span className="truncate">{client.direccion}</span>
-              </span>
-            )}
-          </div>
-        )}
-
         {/* 1. Cuenta Corriente Card */}
         <Link
           href={`/clientes/${client.id}/cuenta-corriente`}

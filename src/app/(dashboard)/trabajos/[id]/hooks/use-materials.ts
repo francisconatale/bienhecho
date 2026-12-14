@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { z } from "zod";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { materialsService_getByJobId, materialsService_create, materialsService_update, materialsService_delete } from "@/features/tareas/actions/materials.actions";
+import { materialsService_create, materialsService_update, materialsService_delete } from "@/features/tareas/actions/materials.actions";
 import { Material } from "@/types";
+import { apiGet } from "@/lib/api-client";
 const materialSchema = z.object({
   nombre_material: z.string().min(1, "El nombre es obligatorio"),
   cantidad: z.coerce.number().min(0.01, "La cantidad debe ser mayor a 0"),
@@ -16,7 +17,7 @@ export function useMaterials(trabajoId: string, options?: { enabled?: boolean })
 
   const { data: materiales = [], isLoading } = useQuery({
     queryKey: ["materials", trabajoId],
-    queryFn: () => materialsService_getByJobId(trabajoId),
+    queryFn: ({ signal }) => apiGet<Material[]>(`/api/trabajos/${trabajoId}/materiales`, signal),
     enabled: options?.enabled ?? true,
   });
 

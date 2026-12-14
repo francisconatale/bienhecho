@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { alertsService_getDashboardAlerts } from "@/actions/alerts.actions";
+import { apiGet } from "@/lib/api-client";
 
 export interface ClientAlert {
   id: string;
@@ -12,7 +12,7 @@ export interface ClientAlert {
 export function useClientAlerts(initialData?: { alerts?: ClientAlert[] }) {
   const { data: alerts = [], isLoading } = useQuery({ 
     queryKey: ["dashboardAlerts"], 
-    queryFn: alertsService_getDashboardAlerts,
+    queryFn: ({ signal }) => apiGet<ClientAlert[]>("/api/alertas", signal),
     initialData: initialData?.alerts,
   });
 

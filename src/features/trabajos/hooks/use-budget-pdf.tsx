@@ -4,33 +4,31 @@ import { generateBudgetPDF } from "@/features/trabajos/pdf/generate-budget";
 import type { PDFData } from "@/features/trabajos/pdf/generate-budget";
 import type { PDFParams } from "@/features/trabajos/pdf/types";
 import { useQueryClient } from "@tanstack/react-query";
-import { jobsService_getById } from "@/features/trabajos/actions/jobs.actions";
-import { clientsService_getById } from "@/features/clientes/actions/clients.actions";
-import { tasksService_getByJobId } from "@/features/tareas/actions/tasks.actions";
-import { materialsService_getByJobId } from "@/features/tareas/actions/materials.actions";
 import { getPublicLogoUrl } from "@/lib/storage-utils";
 import { useProfile } from "@/features/perfil/hooks/use-profile";
-import { profileService_get } from "@/features/perfil/actions/profile.actions";
+import type { Profile } from "@/features/perfil/services/profile.service";
+import type { Job, Client, Task, Material } from "@/types";
+import { apiGet } from "@/lib/api-client";
 
 export function useBudgetPDF() {
   const queryClient = useQueryClient();
   const { profile } = useProfile();
 
   const getBudgetData = async (jobId: string): Promise<PDFData> => {
-    const job = await queryClient.fetchQuery({ queryKey: ["jobs", jobId], queryFn: () => jobsService_getById(jobId) });
+    const job = await queryClient.fetchQuery({ queryKey: ["jobs", jobId], queryFn: ({ signal }) => apiGet<Job | null>(`/api/trabajos/${jobId}`, signal) });
 
     if (!job) {
       throw new Error("Trabajo no encontrado");
     }
 
-    const client = await queryClient.fetchQuery({ queryKey: ["clients", job.cliente_id], queryFn: () => clientsService_getById(job.cliente_id) });
+    const client = await queryClient.fetchQuery({ queryKey: ["clients", job.cliente_id], queryFn: ({ signal }) => apiGet<Client | null>(`/api/clientes/${job.cliente_id}`, signal) });
 
     if (!client) {
       throw new Error("Cliente no encontrado");
     }
 
-    const tasks = await queryClient.fetchQuery({ queryKey: ["tasks", jobId], queryFn: () => tasksService_getByJobId(jobId) });
-    const materiales = await queryClient.fetchQuery({ queryKey: ["materials", jobId], queryFn: () => materialsService_getByJobId(jobId) });
+    const tasks = await queryClient.fetchQuery({ queryKey: ["tasks", jobId], queryFn: ({ signal }) => apiGet<Task[]>(`/api/trabajos/${jobId}/tareas`, signal) });
+    const materiales = await queryClient.fetchQuery({ queryKey: ["materials", jobId], queryFn: ({ signal }) => apiGet<Material[]>(`/api/trabajos/${jobId}/materiales`, signal) });
 
     const jobTasks = tasks
       .filter((t) => t.precio !== null)
@@ -46,7 +44,7 @@ export function useBudgetPDF() {
       profile ??
       (await queryClient.fetchQuery({
         queryKey: ["profile"],
-        queryFn: () => profileService_get(),
+        queryFn: ({ signal }) => apiGet<Profile | null>("/api/perfil", signal),
         staleTime: 1000 * 60 * 60 * 24,
       }));
 

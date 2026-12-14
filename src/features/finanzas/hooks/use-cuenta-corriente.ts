@@ -1,11 +1,13 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { transaccionesService_getByClientId } from "@/features/finanzas/actions/transacciones.actions";
+import { apiGet } from "@/lib/api-client";
+import type { TransaccionCuentaCorriente } from "@/types";
 
 export function useCuentaCorriente(clienteId: string) {
   const { data: transacciones = [], isLoading } = useQuery({
     queryKey: ["transactions", "client", clienteId],
-    queryFn: () => transaccionesService_getByClientId(clienteId),
+    queryFn: ({ signal }) =>
+      apiGet<TransaccionCuentaCorriente[]>(`/api/clientes/${clienteId}/transacciones`, signal),
     enabled: !!clienteId,
   });
 

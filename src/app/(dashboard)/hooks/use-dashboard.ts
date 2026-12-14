@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { jobsService_getDashboardStats, jobsService_getPaginated } from "@/features/trabajos/actions/jobs.actions";
 import { useProfile } from "@/features/perfil/hooks/use-profile";
 import { useClientAlerts, ClientAlert } from "@/features/tareas/hooks/use-client-alerts";
 import { Job } from "@/types";
 import { Profile } from "@/features/perfil/services/profile.service";
+import { apiGet } from "@/lib/api-client";
 
 export interface DashboardInitialData {
   stats?: { totalJobs: number; totalToInvoice: number };
@@ -17,13 +17,13 @@ const RECENT_LIMIT = 5;
 export function useDashboard(initialData?: DashboardInitialData) {
   const { data: stats, isLoading: isLoadingStats } = useQuery({
     queryKey: ["dashboardStats"],
-    queryFn: () => jobsService_getDashboardStats(),
+    queryFn: ({ signal }) => apiGet<{ totalJobs: number; totalToInvoice: number }>("/api/trabajos/stats", signal),
     initialData: initialData?.stats,
   });
 
   const { data: recentData, isLoading: isLoadingRecent } = useQuery({
     queryKey: ["jobs", "paginated", 1, RECENT_LIMIT, ""],
-    queryFn: () => jobsService_getPaginated(1, RECENT_LIMIT, ""),
+    queryFn: ({ signal }) => apiGet<{ data: Job[]; total: number }>(`/api/trabajos?page=1&pageSize=${RECENT_LIMIT}`, signal),
     initialData: initialData?.paginatedData,
   });
 

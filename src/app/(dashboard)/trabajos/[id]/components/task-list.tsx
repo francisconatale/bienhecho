@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Plus, ChevronDown } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { tasksService_getByJobId, tasksService_create } from "@/features/tareas/actions/tasks.actions";
+import { tasksService_create } from "@/features/tareas/actions/tasks.actions";
+import { apiGet } from "@/lib/api-client";
 import { TaskItem } from "./task-item";
 import { TaskForm } from "./task-form";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -20,7 +21,7 @@ export function TaskList({ jobId, isJobPaid, onSelectTask }: TaskListProps) {
   const queryClient = useQueryClient();
   const { data: jobTasksUnsorted = [], isLoading } = useQuery({ 
     queryKey: ["tasks", jobId], 
-    queryFn: () => tasksService_getByJobId(jobId) 
+    queryFn: ({ signal }) => apiGet<Task[]>(`/api/trabajos/${jobId}/tareas`, signal) 
   });
   const createTaskMutation = useMutation({
     mutationFn: tasksService_create,

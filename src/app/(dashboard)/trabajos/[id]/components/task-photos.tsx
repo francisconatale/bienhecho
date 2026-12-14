@@ -8,8 +8,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { PhotoUpload } from "./photo-upload";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { taskPhotosService_getByTaskId, taskPhotosService_uploadFile, taskPhotosService_create, taskPhotosService_delete } from "@/features/tareas/actions/task-photos.actions";
+import { taskPhotosService_uploadFile, taskPhotosService_create, taskPhotosService_delete } from "@/features/tareas/actions/task-photos.actions";
 import { useConfirm } from "@/hooks/use-confirm";
+import { apiGet } from "@/lib/api-client";
 
 interface TaskPhotosProps {
   tareaId: string;
@@ -21,7 +22,7 @@ export function TaskPhotos({ tareaId }: TaskPhotosProps) {
   const queryClient = useQueryClient();
   const { data: photos = [], isLoading } = useQuery({
     queryKey: ["taskPhotos", tareaId],
-    queryFn: () => taskPhotosService_getByTaskId(tareaId),
+    queryFn: ({ signal }) => apiGet<TaskPhoto[]>(`/api/tareas/${tareaId}/fotos`, signal),
   });
 
   const [showUploadForm, setShowUploadForm] = useState(false);
