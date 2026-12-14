@@ -3,7 +3,8 @@ import { PriorityTaskGroup } from "./priority-task-group";
 import { TareaItem } from "./tarea-item";
 import { TareasListSkeleton } from "./tareas-skeleton";
 import type { FilterType, CategoryType } from "../hooks/use-tareas";
-import { PaginationButtons } from "@/components/ui/pagination-buttons";
+import { Button } from "@/components/ui/button";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 
 interface TareasListProps {
   groupedTasks: {
@@ -21,17 +22,22 @@ interface TareasListProps {
   category: CategoryType;
   setCategory: (c: CategoryType) => void;
   onToggle: (taskId: string, current: boolean) => void;
-  onTogglePriority: (taskId: string, currentPriority: string | null) => void;
   onDelete: (taskId: string) => void;
   pendingId?: string | null;
   pag: any;
   isLoading?: boolean;
 }
 
-export function TareasList({ groupedTasks, categoryCounts, filter, category, setCategory, onToggle, onTogglePriority, onDelete, pendingId, pag, isLoading = false }: TareasListProps) {
+export function TareasList({ groupedTasks, categoryCounts, filter, category, setCategory, onToggle, onDelete, pendingId, pag, isLoading = false }: TareasListProps) {
   const { alta, media, baja, completadas } = groupedTasks;
   const isResumen = category === "resumen";
   const activeTasks = category === "alta" ? alta : category === "media" ? media : baja;
+
+  const loadMoreRef = useInfiniteScroll({
+    hasNextPage: !!pag?.hasNextPage,
+    isFetchingNextPage: !!pag?.isFetchingNextPage,
+    fetchNextPage: () => pag?.fetchNextPage?.(),
+  });
 
   if (isLoading) {
     return <TareasListSkeleton showFilters={false} />;
@@ -39,7 +45,7 @@ export function TareasList({ groupedTasks, categoryCounts, filter, category, set
 
   if (filter === "completadas") {
     if (completadas.length === 0) return <TareasEmpty filter={filter} />;
-    return <PriorityTaskGroup title="Completadas" tasks={completadas} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pendingId={pendingId} />;
+    return <PriorityTaskGroup title="Completadas" tasks={completadas} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />;
   }
 
   const hasPending = categoryCounts.alta > 0 || categoryCounts.media > 0 || categoryCounts.baja > 0;
@@ -61,28 +67,31 @@ export function TareasList({ groupedTasks, categoryCounts, filter, category, set
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {pag.paginatedItems.map(task => (
             <div key={task.id} className="surface-card overflow-hidden h-full">
-              <TareaItem task={task} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pending={pendingId === task.id} />
+              <TareaItem task={task} onToggle={onToggle} onDelete={onDelete} pending={pendingId === task.id} />
             </div>
           ))}
         </div>
-        <div className="pb-8">
-          <PaginationButtons
-            currentPage={pag.currentPage}
-            totalPages={pag.totalPages}
-            totalItems={pag.totalItems}
-            pageSize={pag.pageSize}
-            onPageChange={pag.goToPage}
-          />
-        </div>
+        {pag?.hasNextPage && (
+          <div ref={loadMoreRef} className="flex justify-center pt-2 pb-8">
+            <Button
+              variant="secondary"
+              onClick={() => pag.fetchNextPage()}
+              disabled={pag.isFetchingNextPage}
+              className="w-full sm:w-auto min-w-[200px]"
+            >
+              {pag.isFetchingNextPage ? "Cargando..." : "Cargar más"}
+            </Button>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6 w-full" aria-live="polite">
-      <PriorityTaskGroup title="Hoy" tasks={alta} totalCount={categoryCounts.alta} isResumen={isResumen} onViewAll={() => setCategory("alta")} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pendingId={pendingId} />
-      <PriorityTaskGroup title="Próximamente" tasks={media} totalCount={categoryCounts.media} isResumen={isResumen} onViewAll={() => setCategory("media")} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pendingId={pendingId} />
-      <PriorityTaskGroup title="Sin apuro" tasks={baja} totalCount={categoryCounts.baja} isResumen={isResumen} onViewAll={() => setCategory("baja")} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pendingId={pendingId} />
+      <PriorityTaskGroup title="Hoy" tasks={alta} totalCount={categoryCounts.alta} isResumen={isResumen} onViewAll={() => setCategory("alta")} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />
+      <PriorityTaskGroup title="Próximamente" tasks={media} totalCount={categoryCounts.media} isResumen={isResumen} onViewAll={() => setCategory("media")} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />
+      <PriorityTaskGroup title="Tareas a resolver" tasks={baja} totalCount={categoryCounts.baja} isResumen={isResumen} onViewAll={() => setCategory("baja")} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />
     </div>
   );
 }

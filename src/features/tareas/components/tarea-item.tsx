@@ -10,13 +10,12 @@ import type { Job, Task } from "@/types";
 interface TareaItemProps {
   task: any; // Type as needed, ideally Task with job and client attached
   onToggle: (taskId: string, current: boolean) => void;
-  onTogglePriority: (taskId: string, currentPriority: string | null) => void;
   onDelete: (taskId: string) => void;
   pending?: boolean;
   viewMode?: "list" | "board";
 }
 
-export function TareaItem({ task, onToggle, onTogglePriority, onDelete, pending = false }: TareaItemProps) {
+export function TareaItem({ task, onToggle, onDelete, pending = false }: TareaItemProps) {
   const queryClient = useQueryClient();
 
   const handlePrefetch = () => {

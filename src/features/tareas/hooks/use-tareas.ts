@@ -1,9 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { tasksService_update, tasksService_delete } from "@/features/tareas/actions/tasks.actions";
 import { apiGet } from "@/lib/api-client";
 import { useConfirm } from "@/hooks/use-confirm";
-import { useServerPagination } from "@/hooks/use-server-pagination";
 
 export type FilterType = "pendientes" | "completadas";
 export type CategoryType = "resumen" | "alta" | "media" | "baja";
@@ -20,7 +19,6 @@ export function useTareas(initialData?: TareasInitialData) {
   const [category, setCategory] = useState<CategoryType>("resumen");
   const [pendingId, setPendingId] = useState<string | null>(null);
 
-  const [page, setPage] = useState(1);
   const pageSize = 12;
 
   // 1. Fetch counts
@@ -39,27 +37,43 @@ export function useTareas(initialData?: TareasInitialData) {
     initialData: category === "resumen" && filter === "pendientes" ? initialData?.resumen : undefined,
   });
 
-  // 3. Fetch paginated category if needed
-  const { data: paginated, isLoading: isLoadingPaginated } = useQuery({
-    queryKey: ["tasks", "paginated", filter, category, page, pageSize],
-    queryFn: ({ signal }) => {
+  // 3. Fetch paginated category with infinite query
+  const {
+    data: paginatedData,
+    isLoading: isLoadingPaginated,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["tasks", "paginated", filter, category, pageSize],
+    queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({
         mode: "paginated",
-        page: String(page),
+        page: String(pageParam),
         pageSize: String(pageSize),
         filter,
       });
       if (category !== "resumen") params.set("category", category);
-      return apiGet<any>(`/api/tareas?${params.toString()}`, signal);
+      return apiGet<{ data: any[]; total: number }>(`/api/tareas?${params.toString()}`, signal);
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((sum, p) => sum + p.data.length, 0);
+      return loaded < lastPage.total ? allPages.length + 1 : undefined;
     },
     enabled: category !== "resumen" || filter === "completadas",
     placeholderData: keepPreviousData,
   });
 
+  const paginatedItems = useMemo(
+    () => paginatedData?.pages.flatMap((p) => p.data) || [],
+    [paginatedData]
+  );
+
   const isPaginatedView = category !== "resumen" || filter === "completadas";
-  const hasAnyData = !!(resumen?.alta?.length || resumen?.media?.length || resumen?.baja?.length || paginated?.data?.length);
+  const hasAnyData = !!(resumen?.alta?.length || resumen?.media?.length || resumen?.baja?.length || paginatedItems.length);
   const isLoading = !hasAnyData && (isLoadingCounts || isLoadingResumen || isLoadingPaginated);
-  const isViewLoading = isPaginatedView ? (!paginated && isLoadingPaginated) : (!resumen && isLoadingResumen);
+  const isViewLoading = isPaginatedView ? (!paginatedData && isLoadingPaginated) : (!resumen && isLoadingResumen);
 
   const updateTaskMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<any> }) => tasksService_update(id, data),
@@ -88,7 +102,7 @@ export function useTareas(initialData?: TareasInitialData) {
   // Grouped tasks matching the old format so UI doesn't break
   const groupedTasks = useMemo(() => {
     if (filter === "completadas") {
-      return { alta: [], media: [], baja: [], completadas: paginated?.data || [] };
+      return { alta: [], media: [], baja: [], completadas: paginatedItems };
     }
     if (category === "resumen") {
       return {
@@ -100,27 +114,18 @@ export function useTareas(initialData?: TareasInitialData) {
     }
     // Specific category
     return {
-      alta: category === "alta" ? (paginated?.data || []) : [],
-      media: category === "media" ? (paginated?.data || []) : [],
-      baja: category === "baja" ? (paginated?.data || []) : [],
+      alta: category === "alta" ? paginatedItems : [],
+      media: category === "media" ? paginatedItems : [],
+      baja: category === "baja" ? paginatedItems : [],
       completadas: [],
     };
-  }, [filter, category, resumen, paginated]);
-
-  // Server pagination hook
-  const totalForCurrentView = filter === "completadas" ? completedCount : (category !== "resumen" ? categoryCounts[category] : 0);
-  const serverPag = useServerPagination(totalForCurrentView, pageSize);
-  
-  useEffect(() => { serverPag.goToPage(page); }, [page]);
-  useEffect(() => { setPage(1); }, [filter, category]);
+  }, [filter, category, resumen, paginatedItems]);
 
   const pag = {
-    ...serverPag,
-    goToPage: (p: number) => { setPage(p); serverPag.goToPage(p); },
-    nextPage: () => { if (!serverPag.isLastPage) { setPage(p => p + 1); serverPag.nextPage(); } },
-    prevPage: () => { if (!serverPag.isFirstPage) { setPage(p => p - 1); serverPag.prevPage(); } },
-    // UI expects paginatedItems to just exist, we attach the current list depending on the view
-    paginatedItems: filter === "completadas" ? groupedTasks.completadas : groupedTasks[category as keyof typeof groupedTasks] || [],
+    paginatedItems,
+    hasNextPage: !!hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   };
 
   const [ConfirmDialog, confirm] = useConfirm();

@@ -61,7 +61,6 @@ export function TareasContent({ initialData }: { initialData?: TareasInitialData
               category={category}
               setCategory={setCategory}
               onToggle={toggleTask}
-              onTogglePriority={async () => {}}
               onDelete={deleteTask}
               pendingId={pendingId}
               pag={pag}

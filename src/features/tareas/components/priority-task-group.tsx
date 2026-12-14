@@ -5,7 +5,6 @@ interface PriorityTaskGroupProps {
   title: string;
   tasks: any[];
   onToggle: (taskId: string, current: boolean) => void;
-  onTogglePriority: (taskId: string, currentPriority: string | null) => void;
   onDelete: (taskId: string) => void;
   pendingId?: string | null;
   viewMode?: "list" | "board";
@@ -14,7 +13,7 @@ interface PriorityTaskGroupProps {
   onViewAll?: () => void;
 }
 
-export function PriorityTaskGroup({ title, tasks, onToggle, onTogglePriority, onDelete, pendingId, totalCount = 0, isResumen = false, onViewAll }: PriorityTaskGroupProps) {
+export function PriorityTaskGroup({ title, tasks, onToggle, onDelete, pendingId, totalCount = 0, isResumen = false, onViewAll }: PriorityTaskGroupProps) {
   const effectiveCount = totalCount || tasks.length;
   const hasMore = isResumen && effectiveCount > tasks.length;
 
@@ -23,7 +22,7 @@ export function PriorityTaskGroup({ title, tasks, onToggle, onTogglePriority, on
       <>
         <div className="flex flex-col divide-y divide-outline-variant/10">
           {tasks.map((task) => (
-            <TareaItem key={task.id} task={task} onToggle={onToggle} onTogglePriority={onTogglePriority} onDelete={onDelete} pending={pendingId === task.id} />
+            <TareaItem key={task.id} task={task} onToggle={onToggle} onDelete={onDelete} pending={pendingId === task.id} />
           ))}
         </div>
         {hasMore && onViewAll && (
