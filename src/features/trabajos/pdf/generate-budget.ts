@@ -132,7 +132,10 @@ export async function generateBudgetPDF(
   const doc = await createDocWithInter();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const { margin, headerHeight, footerHeight } = LAYOUT;
+  const { margin, headerHeight, continuationHeaderHeight, footerHeight, footerGap } = LAYOUT;
+  const continuationTop = continuationHeaderHeight + LAYOUT.headerPadding;
+  const tableBottomMargin = footerHeight + footerGap;
+  const contentBottomLimit = pageHeight - tableBottomMargin;
 
   const effectiveParams = params ?? DEFAULT_PDF_PARAMS;
   const colors = derivePDFColors(effectiveParams.primaryColor);
@@ -141,11 +144,11 @@ export async function generateBudgetPDF(
   
   let currentY = 0;
   
-  // Helper to add a new page if needed
+  // Helper to add a new page if needed (respects continuation header and footer band)
   const checkPageBreak = (neededHeight: number) => {
-    if (currentY + neededHeight > pageHeight - margin) {
+    if (currentY + neededHeight > contentBottomLimit) {
       doc.addPage();
-      currentY = margin;
+      currentY = continuationTop;
     }
   };
 
@@ -235,6 +238,24 @@ export async function generateBudgetPDF(
     doc.text(dateStr, pageWidth - margin, 22, { align: "right" });
   };
 
+  // Compact header for continuation pages (page 2+)
+  const drawContinuationHeader = (page: number, totalPages: number) => {
+    strategy.applyHeaderBackground(doc, 0, 0, pageWidth, continuationHeaderHeight);
+    doc.setFont("Inter", "bold");
+    doc.setFontSize(LAYOUT.dateFontSize);
+    doc.setTextColor(...onPrimary);
+    doc.text(senderName, margin, 9);
+
+    doc.setFont("Inter", "normal");
+    doc.setTextColor(230, 245, 235);
+    doc.text(
+      `PRESUPUESTO #${invoiceId}  ·  Pág. ${page}/${totalPages}`,
+      pageWidth - margin,
+      9,
+      { align: "right" }
+    );
+  };
+
   currentY = headerHeight + LAYOUT.headerPadding;
   
   // Separator
@@ -321,7 +342,7 @@ export async function generateBudgetPDF(
   
   autoTable.default(doc, {
     startY: currentY,
-    margin: { left: margin, right: margin },
+    margin: { left: margin, right: margin, top: continuationTop, bottom: tableBottomMargin },
     showHead: 'firstPage',
     head: [[
       { content: "TRABAJOS", styles: { halign: "left" } },
@@ -337,7 +358,7 @@ export async function generateBudgetPDF(
     ]),
     theme: "plain",
     styles: {
-      cellPadding: { top: 4, bottom: 4, left: 0, right: 0 },
+      cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 },
       font: "Inter",
     },
     headStyles: {
@@ -345,7 +366,7 @@ export async function generateBudgetPDF(
       textColor: onSurfaceVariant,
       fontSize: LAYOUT.descriptionLabelFontSize,
       fontStyle: "bold",
-      cellPadding: { top: 0, bottom: 6, left: 0, right: 0 }
+      cellPadding: { top: 0, bottom: 4, left: 0, right: 0 }
     },
     columnStyles: {
       0: { cellWidth: colWidth * 1.1, halign: "left", textColor: onSurface, fontSize: LAYOUT.itemDescFontSize, fontStyle: "normal" },
@@ -374,12 +395,12 @@ export async function generateBudgetPDF(
     drawSeparator(currentY);
     currentY += LAYOUT.sectionGap;
     
-    checkPageBreak(25);
+    checkPageBreak(20);
     currentY += LAYOUT.itemRowGap;
     
     autoTable.default(doc, {
       startY: currentY,
-      margin: { left: margin, right: margin },
+      margin: { left: margin, right: margin, top: continuationTop, bottom: tableBottomMargin },
       showHead: 'firstPage',
       head: [[
         { content: "MATERIALES", styles: { halign: "left" } },
@@ -395,7 +416,7 @@ export async function generateBudgetPDF(
       ]),
       theme: "plain",
       styles: {
-        cellPadding: { top: 4, bottom: 4, left: 0, right: 0 },
+        cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 },
         font: "Inter",
       },
       headStyles: {
@@ -403,7 +424,7 @@ export async function generateBudgetPDF(
         textColor: onSurfaceVariant,
         fontSize: LAYOUT.descriptionLabelFontSize,
         fontStyle: "bold",
-        cellPadding: { top: 0, bottom: 6, left: 0, right: 0 }
+        cellPadding: { top: 0, bottom: 4, left: 0, right: 0 }
       },
       columnStyles: {
         0: { cellWidth: colWidth * 1.1, halign: "left", textColor: onSurface, fontSize: LAYOUT.itemDescFontSize, fontStyle: "normal" },
@@ -428,12 +449,12 @@ export async function generateBudgetPDF(
     currentY = (doc as any).lastAutoTable.finalY + LAYOUT.tightSectionGap;
   }
   
-  drawSeparator(currentY);
-  currentY += LAYOUT.sectionGap;
-  
   // Observations
   if (job.descripcion) {
-    checkPageBreak(30);
+    drawSeparator(currentY);
+    currentY += LAYOUT.sectionGap;
+
+    checkPageBreak(18);
     doc.setFont("Inter", "bold");
     doc.setFontSize(LAYOUT.observationsLabelFontSize);
     doc.setTextColor(...onSurfaceVariant);
@@ -445,23 +466,19 @@ export async function generateBudgetPDF(
     doc.setTextColor(...onSurfaceVariant);
     const obsLines = doc.splitTextToSize(job.descripcion, pageWidth - margin * 2);
     doc.text(obsLines, margin, currentY);
-    currentY += obsLines.length * 4 + 4;
-    
-    drawSeparator(currentY);
-    currentY += LAYOUT.sectionGap;
+    currentY += obsLines.length * 4;
   }
 
   // Footer / Total
-
-  // Only add a new page if the content overlaps with the fixed footer area
-  if (currentY + footerHeight + 10 > pageHeight) {
+  // Only add a new page if actual content overlaps with the footer area
+  if (currentY > contentBottomLimit) {
     doc.addPage();
   }
 
   const finalTotal = [...tasksItems, ...materialsItems].reduce((acc, i) => acc + i.total, 0);
   const totalPages = doc.getNumberOfPages();
 
-  const drawFooterBand = () => {
+  const drawFooterBand = (page: number) => {
     const finalFooterY = pageHeight - footerHeight;
 
     strategy.applyFooterBackground(doc, 0, finalFooterY, pageWidth, footerHeight);
@@ -469,7 +486,9 @@ export async function generateBudgetPDF(
     doc.setFont("Inter", "normal");
     doc.setFontSize(LAYOUT.dateFontSize);
     doc.setTextColor(230, 245, 235);
-    doc.text("bien-hecho.com", margin, finalFooterY + footerHeight - 10);
+    const footerText =
+      totalPages > 1 ? `bien-hecho.com  ·  Pág. ${page} de ${totalPages}` : "bien-hecho.com";
+    doc.text(footerText, margin, finalFooterY + footerHeight - 8);
   };
 
   const drawTotalFooter = () => {
@@ -477,18 +496,22 @@ export async function generateBudgetPDF(
 
     doc.setFont("Inter", "bold");
     doc.setFontSize(LAYOUT.totalLabelFontSize);
-    doc.text("TOTAL", pageWidth - margin, finalFooterY + 12, { align: "right", charSpace: LAYOUT.labelCharSpace });
+    doc.text("TOTAL", pageWidth - margin, finalFooterY + 9, { align: "right", charSpace: LAYOUT.labelCharSpace });
 
     doc.setFontSize(LAYOUT.totalAmountFontSize);
     doc.setTextColor(...onPrimary);
-    doc.text(`$${finalTotal.toLocaleString("es-AR")}`, pageWidth - margin, finalFooterY + 22, { align: "right" });
+    doc.text(`$${finalTotal.toLocaleString("es-AR")}`, pageWidth - margin, finalFooterY + 18, { align: "right" });
   };
 
-  // Header y banda de footer en cada página; el TOTAL solo en la última
+  // Full header on page 1, compact continuation header on page 2+; TOTAL only on last page
   for (let page = 1; page <= totalPages; page++) {
     doc.setPage(page);
-    drawHeader();
-    drawFooterBand();
+    if (page === 1) {
+      drawHeader();
+    } else {
+      drawContinuationHeader(page, totalPages);
+    }
+    drawFooterBand(page);
     if (page === totalPages) {
       drawTotalFooter();
     }

@@ -66,7 +66,7 @@ export function useTrabajoDetail(id: string) {
       return;
     }
     try {
-      downloadPDF(job.id);
+      await downloadPDF(job.id);
       if (emitir && job.estado !== 'presupuestado') {
         await updateJobMutation.mutateAsync({
           id: job.id,

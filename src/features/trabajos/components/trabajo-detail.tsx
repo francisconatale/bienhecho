@@ -600,11 +600,15 @@ export function TrabajoDetail({
                         <div className="mt-3 flex flex-col gap-2">
                           <button
                             type="button"
-                            disabled={pdfDownloading}
+                            disabled={pdfDownloading || generatingAction !== null}
                             onClick={handleEmitPresupuesto}
                             className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
                           >
-                            <FileDown className="w-4 h-4" strokeWidth={2.5} />
+                            {pdfDownloading || generatingAction === "emitir" ? (
+                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />
+                            ) : (
+                              <FileDown className="w-4 h-4" strokeWidth={2.5} />
+                            )}
                             Generar presupuesto
                           </button>
                           <button
