@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { NavBar } from "@/components/ui/nav-bar";
 import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator } from "react-aria-components";
-import { MoreVertical, Pencil, Trash2, Share2, RotateCcw } from "lucide-react";
+import { MoreVertical, Pencil, Trash2, RotateCcw } from "lucide-react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { TrabajoDetailSkeleton } from "./trabajo-detail-skeleton";
 import { useTrabajoDetail } from "@/app/(dashboard)/trabajos/[id]/hooks/use-trabajo-detail";
@@ -440,13 +440,6 @@ export function TrabajoDetail({
                       <span>Editar</span>
                     </MenuItem>
                   )}
-                  <MenuItem
-                    onAction={handleVerPDF}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
-                  >
-                    <FileDown className="w-4 h-4 text-on-surface-variant" />
-                    <span>{job.estado === "borrador" ? "Generar presupuesto" : "Ver PDF"}</span>
-                  </MenuItem>
                   {job.estado === "presupuestado" && (
                     <MenuItem
                       onAction={handleRevertToDraft}
@@ -656,19 +649,6 @@ export function TrabajoDetail({
                             )}
                             Generar presupuesto
                           </button>
-                          <button
-                            type="button"
-                            disabled={isPdfBusy}
-                            onClick={() => handleCompartirWhatsApp()}
-                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface md:hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
-                          >
-                            {pdfAction === "share" ? (
-                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.25} />
-                            ) : (
-                              <Share2 className="w-4 h-4" strokeWidth={2.25} />
-                            )}
-                            Compartir por WhatsApp
-                          </button>
                         </div>
                       )}
 
@@ -696,16 +676,26 @@ export function TrabajoDetail({
                           </button>
                           <button
                             type="button"
-                            disabled={isPdfBusy}
-                            onClick={() => handleCompartirWhatsApp()}
+                            disabled={isPdfBusy || generatingAction !== null}
+                            onClick={handleVerPDF}
                             className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface md:hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
                           >
-                            {pdfAction === "share" ? (
-                              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.25} />
-                            ) : (
-                              <Share2 className="w-4 h-4" strokeWidth={2.25} />
-                            )}
-                            Compartir por WhatsApp
+                            <FileDown className="w-4 h-4" strokeWidth={2.25} />
+                            Visualizar presupuesto
+                          </button>
+                        </div>
+                      )}
+
+                      {job.estado === "pagado" && (
+                        <div className="mt-3 flex flex-col gap-2">
+                          <button
+                            type="button"
+                            disabled={isPdfBusy || generatingAction !== null}
+                            onClick={handleVerPDF}
+                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface md:hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
+                          >
+                            <FileDown className="w-4 h-4" strokeWidth={2.25} />
+                            Visualizar presupuesto
                           </button>
                         </div>
                       )}
