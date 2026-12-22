@@ -109,10 +109,11 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
         title="Trabajos"
         subtitle={`${total} ${total === 1 ? "trabajo" : "trabajos"} registrados`}
         actionLabel="+"
+        actionAriaLabel="Nuevo trabajo"
         onAction={() => setIsAdding(true)}
       />
 
-      <div className="flex flex-col flex-1 w-full max-w-[1200px] mx-auto px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
+      <div className="flex flex-col flex-1 container-page px-4 md:px-10 pt-3 md:pt-5 pb-20 md:pb-12 gap-4 md:gap-6">
 
       {/* Search bar + status filter */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -122,6 +123,7 @@ export function JobList({ initialData }: { initialData?: { data: Job[]; total: n
           onChange={(e) => {
             setSearch(e.target.value);
           }}
+          onClear={() => setSearch("")}
           placeholder="Buscar por descripción, dirección o cliente..."
           containerClassName="w-full sm:max-w-md"
         />

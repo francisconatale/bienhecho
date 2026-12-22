@@ -27,9 +27,10 @@ export function PriorityTaskGroup({ title, tasks, onToggle, onDelete, pendingId,
         </div>
         {hasMore && onViewAll && (
           <div className="flex justify-center pt-3 pb-3 border-t border-outline-variant/10 bg-surface/30">
-            <button 
+            <button
+              type="button"
               onClick={onViewAll}
-              className="group flex items-center gap-2 px-4 py-2 rounded-full hover:bg-surface-variant/30 text-xs font-semibold text-on-surface-variant hover:text-primary tap-press"
+              className="group flex items-center gap-2 px-4 py-2 rounded-full hover:bg-surface-variant/30 text-xs font-semibold text-on-surface-variant hover:text-primary tap-press focus-ring cursor-pointer"
             >
               <span>Mostrar {effectiveCount - tasks.length} tareas más</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:translate-x-1 transition-transform">
@@ -47,7 +48,7 @@ export function PriorityTaskGroup({ title, tasks, onToggle, onDelete, pendingId,
   }
 
   return (
-    <div className="flex flex-col overflow-hidden bg-surface rounded-2xl border border-outline-variant/10 shadow-sm">
+    <div className="flex flex-col overflow-hidden bg-surface rounded-2xl border border-outline-variant/10 shadow-card">
       <div className="flex items-center justify-between gap-4 px-4 py-3 shrink-0 border-b border-outline-variant/10">
         <h3 className="text-body-sm font-bold text-on-surface-variant">
           {title}

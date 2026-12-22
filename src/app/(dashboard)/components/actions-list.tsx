@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PlusCircle, Briefcase, UserPlus, ChevronRight } from "lucide-react";
+import { PlusCircle, Briefcase, UserPlus } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { JobForm } from "@/features/trabajos/components/job-form";
 
@@ -22,30 +22,24 @@ export function ActionsList() {
         <button
           type="button"
           onClick={() => setIsAddingJob(true)}
-          className="w-full md:w-auto flex items-center justify-between md:justify-start gap-3 p-4 md:px-5 md:py-4 tap-surface md:hover-surface focus-ring cursor-pointer text-left"
+          className="w-full md:w-auto flex items-center gap-3 px-5 py-3.5 tap-surface md:hover-surface focus-ring cursor-pointer text-left"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-primary/10 text-primary" aria-hidden="true">
-              <PlusCircle size={17} strokeWidth={2.5} />
-            </div>
-            <span className="text-base md:text-row-title font-medium text-on-surface inline">Nuevo Trabajo</span>
+          <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-primary/10 text-primary" aria-hidden="true">
+            <PlusCircle size={17} strokeWidth={2.5} />
           </div>
-          <ChevronRight size={19} className="md:hidden text-on-surface-variant/50" aria-hidden="true" />
+          <span className="text-row-title font-medium text-on-surface">Nuevo Trabajo</span>
         </button>
 
         {linkItems.map(({ href, icon, label }) => (
           <Link
             key={href}
             href={href}
-            className="w-full md:w-auto flex items-center justify-between md:justify-start gap-3 p-4 md:px-5 md:py-4 tap-surface md:hover-surface focus-ring"
+            className="w-full md:w-auto flex items-center gap-3 px-5 py-3.5 tap-surface md:hover-surface focus-ring"
           >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-on-surface/5 text-on-surface-variant" aria-hidden="true">
-                {icon}
-              </div>
-              <span className="text-base md:text-row-title font-medium text-on-surface inline">{label}</span>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-on-surface/5 text-on-surface-variant" aria-hidden="true">
+              {icon}
             </div>
-            <ChevronRight size={19} className="md:hidden text-on-surface-variant/50" aria-hidden="true" />
+            <span className="text-row-title font-medium text-on-surface">{label}</span>
           </Link>
         ))}
       </div>

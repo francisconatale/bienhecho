@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Briefcase, Flame, Trash2, Loader2 } from "lucide-react";
+import { Check, Briefcase, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,6 @@ interface TareaItemProps {
   onToggle: (taskId: string, current: boolean) => void;
   onDelete: (taskId: string) => void;
   pending?: boolean;
-  viewMode?: "list" | "board";
 }
 
 export function TareaItem({ task, onToggle, onDelete, pending = false }: TareaItemProps) {
@@ -44,16 +43,17 @@ export function TareaItem({ task, onToggle, onDelete, pending = false }: TareaIt
       {/* Top Row: Checkbox & Title */}
       <div className="flex items-center gap-4 flex-1 min-w-0">
         <button
+          type="button"
           onClick={() => onToggle(task.id, task.completada)}
           disabled={pending}
           role="checkbox"
           aria-checked={task.completada}
           aria-label={task.completada ? `Marcar "${task.descripcion}" como pendiente` : `Marcar "${task.descripcion}" como completada`}
           className={cn(
-            "rounded-lg border-2 flex items-center justify-center shrink-0 tap-press w-6 h-6 disabled:opacity-70",
+            "hit-padding rounded-lg border-2 flex items-center justify-center shrink-0 tap-press w-6 h-6 disabled:opacity-70 focus-ring cursor-pointer",
             task.completada
               ? "bg-success border-success"
-              : "border-outline-variant/30 hover:border-primary/50 group-hover:border-primary/40"
+              : "border-outline-variant/40 hover:border-primary/50 group-hover:border-primary/40"
           )}
         >
           {pending ? (
@@ -79,10 +79,10 @@ export function TareaItem({ task, onToggle, onDelete, pending = false }: TareaIt
           >
             {task.descripcion}
           </p>
-          <div className="flex items-center gap-2 text-label text-on-surface-variant/40 mt-0.5">
-            <Briefcase className="w-3 h-3" />
+          <div className="flex items-center gap-2 text-label text-on-surface-variant/80 mt-0.5">
+            <Briefcase className="w-3 h-3 shrink-0" />
             <span className="font-bold truncate">{task.job?.titulo}</span>
-            <span className="opacity-30 shrink-0">•</span>
+            <span className="opacity-40 shrink-0">•</span>
             <span className="truncate">{task.client?.nombre}</span>
           </div>
         </Link>
@@ -93,17 +93,18 @@ export function TareaItem({ task, onToggle, onDelete, pending = false }: TareaIt
         {/* Price and Actions */}
         <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           {task.precio !== null && (
-            <span className="font-bold text-on-surface/50 cursor-default select-none hidden sm:inline-block text-xs mr-2 tabular-nums">
+            <span className="font-semibold text-on-surface-variant cursor-default select-none hidden sm:inline-block text-xs mr-2 tabular-nums">
               ${task.precio.toLocaleString("es-AR")}
             </span>
           )}
 
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => onDelete(task.id)}
               title="Eliminar tarea"
               aria-label={`Eliminar tarea: ${task.descripcion}`}
-              className="p-2.5 touch-target flex items-center justify-center rounded-full text-on-surface-variant/50 md:opacity-40 md:group-hover:opacity-100 md:focus-visible:opacity-100 hover:text-error hover:bg-error/10 transition-opacity tap-press focus-ring cursor-pointer"
+              className="p-2.5 touch-target flex items-center justify-center rounded-full text-on-surface-variant/65 md:opacity-65 md:group-hover:opacity-100 md:focus-visible:opacity-100 hover:text-error hover:bg-error/10 transition-opacity tap-press focus-ring cursor-pointer"
             >
               <Trash2 className="w-[18px] h-[18px]" />
             </button>

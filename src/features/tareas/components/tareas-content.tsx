@@ -40,19 +40,22 @@ export function TareasContent({ initialData }: { initialData?: TareasInitialData
         onBack={isSpecialized ? () => setCategory("resumen") : undefined}
       />
 
-      <div className="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-10 xl:px-16 py-4 md:py-6 pb-24 md:pb-10 space-y-6">
+      <div className="flex-1 container-page px-4 md:px-10 pt-4 md:pt-5 pb-24 md:pb-12 space-y-6">
         {isLoading ? (
           <TareasListSkeleton showFilters={!isSpecialized} />
         ) : (
           <div className="flex flex-col w-full space-y-6">
-            {!isSpecialized && (
-              <TareasFilter
-                filter={filter}
-                setFilter={setFilter}
-                pendingCount={pendingCount}
-                completedCount={completedCount}
-              />
-            )}
+            <TareasFilter
+              filter={filter}
+              setFilter={(next) => {
+                setFilter(next);
+                if (next === "completadas" && isSpecialized) {
+                  setCategory("resumen");
+                }
+              }}
+              pendingCount={pendingCount}
+              completedCount={completedCount}
+            />
 
             <TareasList
               groupedTasks={groupedTasks}

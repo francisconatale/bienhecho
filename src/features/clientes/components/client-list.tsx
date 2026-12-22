@@ -70,12 +70,13 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
         title="Clientes"
         subtitle={`${total} ${total === 1 ? "cliente" : "clientes"} registrados`}
         actionLabel="+"
+        actionAriaLabel="Nuevo cliente"
         onAction={handleToggleCreation}
       />
 
       <div className="flex flex-col flex-1 container-page px-4 md:px-10 pt-3 md:pt-5 pb-20 md:pb-12 gap-4 md:gap-5">
 
-      {/* Search bar + desktop toolbar */}
+      {/* Search bar */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <SearchInput
           type="text"
@@ -86,46 +87,46 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
           containerClassName="w-full md:max-w-md"
         />
 
-        <div className="hidden md:flex items-center gap-3 shrink-0">
-          <span className="text-xs font-medium text-on-surface-variant tabular-nums">
-            {search
-              ? `${filtered.length} ${filtered.length === 1 ? "resultado" : "resultados"}`
-              : `${total} ${total === 1 ? "cliente" : "clientes"}`}
+        {search.trim() !== "" && (
+          <span className="hidden md:block text-xs font-medium text-on-surface-variant tabular-nums shrink-0">
+            {filtered.length} {filtered.length === 1 ? "resultado" : "resultados"}
           </span>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            onClick={handleToggleCreation}
-            className="gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Nuevo cliente</span>
-          </Button>
-        </div>
+        )}
       </div>
 
       {/* Content */}
       {isLoading && filtered.length === 0 ? (
-        <div className="ios-list md:bg-surface md:surface-section md:divide-y md:divide-outline-variant/10">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-3 px-4 py-3.5 md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_24px] md:items-center md:gap-4 md:px-5 md:py-3.5"
-            >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-9 h-9 rounded-xl bg-surface-container-high shrink-0" />
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="h-4 w-32 rounded-md bg-surface-container-high" />
-                  <div className="h-3 w-40 rounded-md bg-surface-container md:hidden" />
+        <div className="md:surface-section md:overflow-hidden animate-pulse">
+          <div
+            aria-hidden="true"
+            className="hidden md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_24px] md:items-center md:gap-4 md:px-5 md:py-2.5 md:border-b md:border-outline-variant/20 md:bg-surface-variant/20"
+          >
+            <div className="h-3 w-14 rounded bg-surface-container-high" />
+            <div className="h-3 w-16 rounded bg-surface-container-high" />
+            <div className="h-3 w-12 rounded bg-surface-container-high" />
+            <div className="h-3 w-16 rounded bg-surface-container-high" />
+            <span />
+          </div>
+          <div className="ios-list md:bg-transparent md:rounded-none md:shadow-none md:divide-y md:divide-outline-variant/10">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-3 px-4 py-3.5 md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_24px] md:items-center md:gap-4 md:px-5 md:py-3.5"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-9 h-9 rounded-xl bg-surface-container-high shrink-0" />
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="h-4 w-32 rounded-md bg-surface-container-high" />
+                    <div className="h-3 w-40 rounded-md bg-surface-container md:hidden" />
+                  </div>
                 </div>
+                <div className="hidden md:block h-3.5 w-24 rounded-md bg-surface-container" />
+                <div className="hidden md:block h-3.5 w-36 rounded-md bg-surface-container" />
+                <div className="hidden md:block h-3.5 w-28 rounded-md bg-surface-container" />
+                <div className="hidden md:block w-4 h-4 rounded bg-surface-container" />
               </div>
-              <div className="hidden md:block h-3.5 w-24 rounded-md bg-surface-container" />
-              <div className="hidden md:block h-3.5 w-36 rounded-md bg-surface-container" />
-              <div className="hidden md:block h-3.5 w-28 rounded-md bg-surface-container" />
-              <div className="hidden md:block w-4 h-4 rounded bg-surface-container" />
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border border-dashed border-outline bg-surface-container/50">
@@ -139,14 +140,15 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
               : "Agregá tu primer cliente para empezar a gestionar sus trabajos y presupuestos."}
           </p>
           {!search && (
-            <button
+            <Button
               type="button"
+              variant="primary"
               onClick={handleToggleCreation}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-outline text-sm font-medium text-on-surface md:hover-surface tap-press focus-ring cursor-pointer"
+              className="gap-2"
             >
               <Plus className="w-4 h-4" />
               <span>Crear cliente</span>
-            </button>
+            </Button>
           )}
         </div>
       ) : (

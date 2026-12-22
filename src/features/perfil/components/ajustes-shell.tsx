@@ -33,8 +33,8 @@ export function AjustesShell({
     <div className="relative w-full min-h-screen">
       <AuroraBackground preset="ajustes" />
       <NavBar title="Ajustes" subtitle="Configurá tu cuenta y preferencias" />
-      <div className="relative flex-1 px-5 md:px-8 lg:px-12 py-4 md:py-6 pb-32 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto items-start">
+      <div className="relative flex-1 container-page px-5 md:px-10 pt-4 md:pt-5 pb-32 md:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 flex flex-col space-y-6">
             {accountSlot}
             {preferencesSlot}

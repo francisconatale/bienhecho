@@ -31,7 +31,7 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
         title="Dashboard"
         subtitle={displayName ? `¡Hola, ${displayName}!` : undefined}
       />
-      <div className="flex flex-col px-4 md:px-10 xl:px-16 pt-4 md:pt-6 pb-28 md:pb-16 gap-5 md:gap-8 container-wide">
+      <div className="flex flex-col px-4 md:px-10 pt-4 md:pt-5 pb-28 md:pb-12 gap-5 md:gap-8 container-page">
           <div className="hidden md:flex md:items-center md:justify-between">
             <ActionsList />
           </div>

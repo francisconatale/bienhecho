@@ -34,7 +34,7 @@ export function TareasSkeleton() {
         title="Tareas"
         subtitle="Gestión y seguimiento de tareas operativas."
       />
-      <div className="flex-1 container-wide px-4 md:px-10 xl:px-16 py-4 md:py-6 pb-24 md:pb-10">
+      <div className="flex-1 container-page px-4 md:px-10 pt-4 md:pt-5 pb-24 md:pb-12">
         <TareasListSkeleton showFilters />
       </div>
     </>
