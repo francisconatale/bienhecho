@@ -45,7 +45,11 @@ export function TareasList({ groupedTasks, categoryCounts, filter, category, set
 
   if (filter === "completadas") {
     if (completadas.length === 0) return <TareasEmpty filter={filter} />;
-    return <PriorityTaskGroup title="Completadas" tasks={completadas} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />;
+    return (
+      <div className="w-full lg:max-w-4xl">
+        <PriorityTaskGroup title="Completadas" tasks={completadas} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />
+      </div>
+    );
   }
 
   const hasPending = categoryCounts.alta > 0 || categoryCounts.media > 0 || categoryCounts.baja > 0;
@@ -88,7 +92,7 @@ export function TareasList({ groupedTasks, categoryCounts, filter, category, set
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full" aria-live="polite">
+    <div className="grid grid-cols-1 lg:grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-5 lg:gap-6 items-start w-full" aria-live="polite">
       <PriorityTaskGroup title="Hoy" tasks={alta} totalCount={categoryCounts.alta} isResumen={isResumen} onViewAll={() => setCategory("alta")} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />
       <PriorityTaskGroup title="Próximamente" tasks={media} totalCount={categoryCounts.media} isResumen={isResumen} onViewAll={() => setCategory("media")} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />
       <PriorityTaskGroup title="Tareas a resolver" tasks={baja} totalCount={categoryCounts.baja} isResumen={isResumen} onViewAll={() => setCategory("baja")} onToggle={onToggle} onDelete={onDelete} pendingId={pendingId} />

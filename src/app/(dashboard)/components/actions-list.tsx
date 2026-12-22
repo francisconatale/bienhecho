@@ -18,7 +18,7 @@ export function ActionsList() {
 
   return (
     <>
-      <div className="bg-surface/70 dark:bg-surface/40 backdrop-blur-xl rounded-xl overflow-hidden border border-outline-variant/20 shadow-sm flex flex-col md:flex-row md:divide-x md:divide-y-0 divide-y divide-outline-variant/15 shrink-0">
+      <div className="surface-section overflow-hidden flex flex-col md:inline-flex md:flex-row md:divide-x md:divide-y-0 divide-y divide-outline-variant/15 shrink-0">
         <button
           type="button"
           onClick={() => setIsAddingJob(true)}

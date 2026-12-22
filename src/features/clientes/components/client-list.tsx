@@ -73,35 +73,57 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
         onAction={handleToggleCreation}
       />
 
-      <div className="flex flex-col flex-1 container-page px-4 md:px-10 pt-3 md:pt-4 pb-20 md:pb-12 gap-4 md:gap-6">
+      <div className="flex flex-col flex-1 container-page px-4 md:px-10 pt-3 md:pt-5 pb-20 md:pb-12 gap-4 md:gap-5">
 
-      {/* Search bar */}
-      <SearchInput
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Buscar por nombre, teléfono o email..."
-        containerClassName="max-w-md"
-      />
+      {/* Search bar + desktop toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <SearchInput
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onClear={() => setSearch("")}
+          placeholder="Buscar por nombre, teléfono o email..."
+          containerClassName="w-full md:max-w-md"
+        />
+
+        <div className="hidden md:flex items-center gap-3 shrink-0">
+          <span className="text-xs font-medium text-on-surface-variant tabular-nums">
+            {search
+              ? `${filtered.length} ${filtered.length === 1 ? "resultado" : "resultados"}`
+              : `${total} ${total === 1 ? "cliente" : "clientes"}`}
+          </span>
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            onClick={handleToggleCreation}
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Nuevo cliente</span>
+          </Button>
+        </div>
+      </div>
 
       {/* Content */}
       {isLoading && filtered.length === 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="ios-list md:bg-surface md:surface-section md:divide-y md:divide-outline-variant/10">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-32 p-4 rounded-2xl border border-outline/30 bg-surface/50 flex flex-col justify-between"
+              className="flex items-center gap-3 px-4 py-3.5 md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_24px] md:items-center md:gap-4 md:px-5 md:py-3.5"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-surface-container-high shrink-0" />
-                <div className="space-y-2 flex-1">
-                  <div className="h-4 w-1/2 rounded-md bg-surface-container-high" />
-                  <div className="h-3 w-1/3 rounded-md bg-surface-container" />
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-9 h-9 rounded-xl bg-surface-container-high shrink-0" />
+                <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="h-4 w-32 rounded-md bg-surface-container-high" />
+                  <div className="h-3 w-40 rounded-md bg-surface-container md:hidden" />
                 </div>
               </div>
-              <div className="pt-3 border-t border-outline/20 space-y-1.5">
-                <div className="h-3 w-2/5 rounded-md bg-surface-container" />
-              </div>
+              <div className="hidden md:block h-3.5 w-24 rounded-md bg-surface-container" />
+              <div className="hidden md:block h-3.5 w-36 rounded-md bg-surface-container" />
+              <div className="hidden md:block h-3.5 w-28 rounded-md bg-surface-container" />
+              <div className="hidden md:block w-4 h-4 rounded bg-surface-container" />
             </div>
           ))}
         </div>
@@ -129,66 +151,89 @@ export function ClientList({ initialData }: { initialData?: { data: Client[]; to
         </div>
       ) : (
         <>
-          <GridList
-            aria-label="Lista de clientes"
-            layout="grid"
-            items={filtered as Client[]}
-            className="ios-list md:bg-transparent md:rounded-none md:divide-y-0 md:shadow-none md:overflow-visible md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4 outline-none"
-          >
-            {(client) => (
-              <GridListItem
-                id={client.id}
-                textValue={client.nombre}
-                href={`/clientes/${client.id}`}
-                className="group relative ios-list-item md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-4 md:surface-card md:hover:shadow-card-hover md:tap-press-subtle"
-              >
-                <div
-                  className="flex items-center justify-between gap-3 min-w-0 flex-1 md:items-start"
-                  onPointerEnter={() => prefetchClientExtras(client.id)}
-                  onTouchStart={() => prefetchClientExtras(client.id)}
+          <div className="md:surface-section md:overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="hidden md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_24px] md:items-center md:gap-4 md:px-5 md:py-2.5 md:border-b md:border-outline-variant/20 md:bg-surface-variant/20 md:text-xs md:font-bold md:text-on-surface-variant"
+            >
+              <span>Cliente</span>
+              <span>Teléfono</span>
+              <span>Email</span>
+              <span>Dirección</span>
+              <span />
+            </div>
+
+            <GridList
+              aria-label="Lista de clientes"
+              layout="grid"
+              items={filtered as Client[]}
+              className="ios-list md:bg-transparent md:rounded-none md:shadow-none md:divide-y md:divide-outline-variant/10 outline-none"
+            >
+              {(client) => (
+                <GridListItem
+                  id={client.id}
+                  textValue={client.nombre}
+                  href={`/clientes/${client.id}`}
+                  className="group relative ios-list-item md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_24px] md:items-center md:gap-4 md:px-5 md:py-3.5 md:hover:bg-primary/5 md:transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-primary-container text-on-primary-container font-semibold text-sm flex items-center justify-center shrink-0">
-                      {client.nombre.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-row-title font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
-                        {client.nombre}
-                      </h3>
-                      <p className="text-xs text-on-surface-variant truncate mt-0.5 md:hidden">
-                        {client.telefono || client.email || client.direccion || "Sin datos de contacto"}
-                      </p>
-                      {client.direccion && (
-                        <p className="hidden md:flex text-xs text-on-surface-variant truncate items-center gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3 shrink-0 text-on-surface-variant/70" />
-                          <span className="truncate">{client.direccion}</span>
+                  <div
+                    className="flex items-center justify-between gap-3 min-w-0 flex-1 md:contents"
+                    onPointerEnter={() => prefetchClientExtras(client.id)}
+                    onTouchStart={() => prefetchClientExtras(client.id)}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-primary-container text-on-primary-container font-semibold text-sm flex items-center justify-center shrink-0">
+                        {client.nombre.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-row-title font-semibold text-on-surface truncate md:group-hover:text-primary transition-colors">
+                          {client.nombre}
+                        </h3>
+                        <p className="text-xs text-on-surface-variant truncate mt-0.5 md:hidden">
+                          {client.telefono || client.email || client.direccion || "Sin datos de contacto"}
                         </p>
+                      </div>
+                    </div>
+
+                    <div className="hidden md:flex items-center gap-2 min-w-0 text-sm text-on-surface-variant">
+                      {client.telefono ? (
+                        <>
+                          <Phone className="w-3.5 h-3.5 text-on-surface-variant/60 shrink-0" />
+                          <span className="truncate tabular-nums">{client.telefono}</span>
+                        </>
+                      ) : (
+                        <span className="text-on-surface-variant/40">—</span>
                       )}
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-on-surface-variant/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 md:mt-1" />
-                </div>
 
-                <div className="hidden md:flex flex-col gap-1.5 pt-3 border-t border-outline/40 text-xs text-on-surface-variant">
-                  {client.telefono && (
-                    <div className="flex items-center gap-2 truncate">
-                      <Phone className="w-3.5 h-3.5 text-on-surface-variant/70 shrink-0" />
-                      <span className="truncate">{client.telefono}</span>
+                    <div className="hidden md:flex items-center gap-2 min-w-0 text-sm text-on-surface-variant">
+                      {client.email ? (
+                        <>
+                          <Mail className="w-3.5 h-3.5 text-on-surface-variant/60 shrink-0" />
+                          <span className="truncate">{client.email}</span>
+                        </>
+                      ) : (
+                        <span className="text-on-surface-variant/40">—</span>
+                      )}
                     </div>
-                  )}
-                  {client.email && (
-                    <div className="flex items-center gap-2 truncate">
-                      <Mail className="w-3.5 h-3.5 text-on-surface-variant/70 shrink-0" />
-                      <span className="truncate">{client.email}</span>
+
+                    <div className="hidden md:flex items-center gap-2 min-w-0 text-sm text-on-surface-variant">
+                      {client.direccion ? (
+                        <>
+                          <MapPin className="w-3.5 h-3.5 text-on-surface-variant/60 shrink-0" />
+                          <span className="truncate">{client.direccion}</span>
+                        </>
+                      ) : (
+                        <span className="text-on-surface-variant/40">—</span>
+                      )}
                     </div>
-                  )}
-                  {!client.telefono && !client.email && (
-                    <span className="text-on-surface-variant/60 italic">Sin datos de contacto</span>
-                  )}
-                </div>
-              </GridListItem>
-            )}
-          </GridList>
+
+                    <ChevronRight className="w-4 h-4 text-on-surface-variant/40 md:justify-self-end group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </div>
+                </GridListItem>
+              )}
+            </GridList>
+          </div>
 
           {hasNextPage && (
             <div ref={loadMoreRef} className="flex justify-center pt-2">

@@ -32,12 +32,12 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
         subtitle={displayName ? `¡Hola, ${displayName}!` : undefined}
       />
       <div className="flex flex-col px-4 md:px-10 xl:px-16 pt-4 md:pt-6 pb-28 md:pb-16 gap-5 md:gap-8 container-wide">
-          <div className="hidden md:block">
+          <div className="hidden md:flex md:items-center md:justify-between">
             <ActionsList />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-start">
-            <div className="lg:col-span-7 flex flex-col gap-5 md:gap-8">
+            <div className={`${alerts.length > 0 ? "lg:col-span-8" : "lg:col-span-12"} flex flex-col gap-5 md:gap-8`}>
               <StatCards stats={stats} row />
               <div className="lg:hidden">
                 <AlertsList alerts={alerts} />
@@ -45,9 +45,11 @@ export function DashboardContent({ initialData }: { initialData?: DashboardIniti
               <ActivityList jobs={recentJobs} />
             </div>
 
-            <div className="hidden lg:block lg:col-span-5">
-              <AlertsList alerts={alerts} />
-            </div>
+            {alerts.length > 0 && (
+              <div className="hidden lg:block lg:col-span-4">
+                <AlertsList alerts={alerts} />
+              </div>
+            )}
           </div>
         </div>
     </>

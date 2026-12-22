@@ -47,7 +47,7 @@ export function PriorityTaskGroup({ title, tasks, onToggle, onDelete, pendingId,
   }
 
   return (
-    <div className="flex flex-col overflow-hidden bg-surface rounded-2xl border border-outline-variant/10 shadow-sm mb-6 last:mb-0">
+    <div className="flex flex-col overflow-hidden bg-surface rounded-2xl border border-outline-variant/10 shadow-sm">
       <div className="flex items-center justify-between gap-4 px-4 py-3 shrink-0 border-b border-outline-variant/10">
         <h3 className="text-body-sm font-bold text-on-surface-variant">
           {title}

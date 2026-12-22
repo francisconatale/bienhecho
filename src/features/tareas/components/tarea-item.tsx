@@ -103,7 +103,7 @@ export function TareaItem({ task, onToggle, onDelete, pending = false }: TareaIt
               onClick={() => onDelete(task.id)}
               title="Eliminar tarea"
               aria-label={`Eliminar tarea: ${task.descripcion}`}
-              className="p-2.5 touch-target flex items-center justify-center rounded-full text-on-surface-variant/50 hover:text-error hover:bg-error/10 tap-press focus-ring"
+              className="p-2.5 touch-target flex items-center justify-center rounded-full text-on-surface-variant/50 md:opacity-40 md:group-hover:opacity-100 md:focus-visible:opacity-100 hover:text-error hover:bg-error/10 transition-opacity tap-press focus-ring cursor-pointer"
             >
               <Trash2 className="w-[18px] h-[18px]" />
             </button>
