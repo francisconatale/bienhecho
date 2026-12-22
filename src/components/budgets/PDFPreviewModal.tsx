@@ -15,10 +15,19 @@ interface PDFPreviewModalProps {
   onDownload: (params: PDFParams) => void;
   onShare?: (params: PDFParams) => void;
   onCancel: () => void;
-  loading?: boolean;
+  downloading?: boolean;
+  sharing?: boolean;
 }
 
-export function PDFPreviewModal({ data, onDownload, onShare, onCancel, loading = false }: PDFPreviewModalProps) {
+export function PDFPreviewModal({
+  data,
+  onDownload,
+  onShare,
+  onCancel,
+  downloading = false,
+  sharing = false,
+}: PDFPreviewModalProps) {
+  const isBusy = downloading || sharing;
   const [params, setParams] = useState<PDFParams>(DEFAULT_PDF_PARAMS);
   const [pageCount, setPageCount] = useState(1);
   const [activePage, setActivePage] = useState(1);
@@ -54,34 +63,35 @@ export function PDFPreviewModal({ data, onDownload, onShare, onCancel, loading =
     <Modal
       isOpen={true}
       onClose={onCancel}
-      title="Presupuesto PDF"
+      ariaLabel="Presupuesto PDF"
       size="lg"
       footer={
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           {onShare && (
             <Button
               type="button"
               variant="secondary"
-              size="lg"
+              size="md"
               onClick={() => onShare(params)}
-              disabled={loading}
-              className="flex-1 inline-flex items-center justify-center gap-2"
+              disabled={isBusy}
+              isLoading={sharing}
+              className="w-full sm:flex-1 whitespace-nowrap"
             >
-              <Share2 className="w-4 h-4" />
-              Compartir por WhatsApp
+              {!sharing && <Share2 className="w-4 h-4" />}
+              {sharing ? "Compartiendo..." : "Compartir por WhatsApp"}
             </Button>
           )}
           <Button
             type="button"
             variant="primary"
-            size="lg"
+            size="md"
             onClick={() => onDownload(params)}
-            disabled={loading}
-            isLoading={loading}
-            className="flex-1 inline-flex items-center justify-center gap-2"
+            disabled={isBusy}
+            isLoading={downloading}
+            className="w-full sm:flex-1 whitespace-nowrap"
           >
-            {!loading && <FileDown className="w-4 h-4" />}
-            {loading ? "Generando..." : "Descargar"}
+            {!downloading && <FileDown className="w-4 h-4" />}
+            {downloading ? "Generando..." : "Descargar"}
           </Button>
         </div>
       }
@@ -95,8 +105,9 @@ export function PDFPreviewModal({ data, onDownload, onShare, onCancel, loading =
                 Modo
               </label>
               <button
+                type="button"
                 onClick={handleModeToggle}
-                className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-on-surface/5 text-on-surface-variant hover:bg-on-surface/10 tap-press cursor-pointer"
+                className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-on-surface/5 text-on-surface-variant md:hover:bg-on-surface/10 tap-press focus-ring cursor-pointer"
               >
                 {params.colorMode === "solid" ? "Sólido" : "Degradado"}
               </button>
@@ -149,7 +160,7 @@ export function PDFPreviewModal({ data, onDownload, onShare, onCancel, loading =
                 aria-label="Página anterior"
                 onClick={() => setActivePage((p) => Math.max(1, p - 1))}
                 disabled={activePage <= 1}
-                className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-on-surface/5 disabled:opacity-35 tap-press cursor-pointer"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant md:hover:bg-on-surface/5 disabled:opacity-35 tap-press focus-ring cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -161,7 +172,7 @@ export function PDFPreviewModal({ data, onDownload, onShare, onCancel, loading =
                 aria-label="Página siguiente"
                 onClick={() => setActivePage((p) => Math.min(pageCount, p + 1))}
                 disabled={activePage >= pageCount}
-                className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:bg-on-surface/5 disabled:opacity-35 tap-press cursor-pointer"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant md:hover:bg-on-surface/5 disabled:opacity-35 tap-press focus-ring cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

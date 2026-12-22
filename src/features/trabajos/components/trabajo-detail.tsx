@@ -108,7 +108,8 @@ export function TrabajoDetail({
   const [isHeaderEditing, setIsHeaderEditing] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [previewData, setPreviewData] = useState<PDFData | null>(null);
-  const [pdfDownloading, setPdfDownloading] = useState(false);
+  const [pdfAction, setPdfAction] = useState<"download" | "share" | null>(null);
+  const isPdfBusy = pdfAction !== null;
   const [sentToast, setSentToast] = useState<{ wasDraft: boolean } | null>(null);
   const pendingReturnToastRef = useRef<{ wasDraft: boolean } | null>(null);
   const [headerHasChanges, setHeaderHasChanges] = useState(false);
@@ -233,7 +234,7 @@ export function TrabajoDetail({
 
   const handleDownloadWithParams = useCallback(async (params: PDFParams) => {
     setPdfError(null);
-    setPdfDownloading(true);
+    setPdfAction("download");
     try {
       const { file, fileName } = await getPDFFile(id, params);
       const url = URL.createObjectURL(file);
@@ -250,7 +251,7 @@ export function TrabajoDetail({
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : "Error al generar el PDF");
     } finally {
-      setPdfDownloading(false);
+      setPdfAction(null);
     }
   }, [id, job, getPDFFile, setPdfError, emitirPresupuestoMutation]);
 
@@ -279,7 +280,7 @@ export function TrabajoDetail({
     const text = `Presupuesto: ${job.titulo}\nTotal estimado: $${total.toLocaleString("es-AR")}`;
 
     setPdfError(null);
-    setPdfDownloading(true);
+    setPdfAction("share");
     try {
       const { file, fileName } = await getPDFFile(job.id, params);
       if (
@@ -322,7 +323,7 @@ export function TrabajoDetail({
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : "No se pudo generar el PDF para compartir");
     } finally {
-      setPdfDownloading(false);
+      setPdfAction(null);
     }
   }, [job, getPDFFile, setPdfError, emitirPresupuestoMutation]);
 
@@ -644,11 +645,11 @@ export function TrabajoDetail({
                         <div className="mt-3 flex flex-col gap-2">
                           <button
                             type="button"
-                            disabled={pdfDownloading || generatingAction !== null}
+                            disabled={isPdfBusy || generatingAction !== null}
                             onClick={handleVerPDF}
-                            className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
+                            className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary text-on-primary md:hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
                           >
-                            {pdfDownloading || generatingAction === "emitir" ? (
+                            {pdfAction === "download" || generatingAction === "emitir" ? (
                               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />
                             ) : (
                               <FileDown className="w-4 h-4" strokeWidth={2.5} />
@@ -657,11 +658,11 @@ export function TrabajoDetail({
                           </button>
                           <button
                             type="button"
-                            disabled={pdfDownloading}
+                            disabled={isPdfBusy}
                             onClick={() => handleCompartirWhatsApp()}
-                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
+                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface md:hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
                           >
-                            {pdfDownloading ? (
+                            {pdfAction === "share" ? (
                               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.25} />
                             ) : (
                               <Share2 className="w-4 h-4" strokeWidth={2.25} />
@@ -684,7 +685,7 @@ export function TrabajoDetail({
                                 montoRestante: restante,
                               });
                             }}
-                            className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 cursor-pointer"
+                            className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary/10 text-primary md:hover:bg-primary/20 disabled:opacity-50 cursor-pointer"
                           >
                             {marcarPagadoMutation.isPending ? (
                               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />
@@ -695,11 +696,11 @@ export function TrabajoDetail({
                           </button>
                           <button
                             type="button"
-                            disabled={pdfDownloading}
+                            disabled={isPdfBusy}
                             onClick={() => handleCompartirWhatsApp()}
-                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
+                            className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface md:hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
                           >
-                            {pdfDownloading ? (
+                            {pdfAction === "share" ? (
                               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.25} />
                             ) : (
                               <Share2 className="w-4 h-4" strokeWidth={2.25} />
@@ -739,7 +740,8 @@ export function TrabajoDetail({
           onCancel={() => { setShowPreviewModal(false); setPreviewData(null); }}
           onDownload={handleDownloadWithParams}
           onShare={handleCompartirWhatsApp}
-          loading={pdfDownloading}
+          downloading={pdfAction === "download"}
+          sharing={pdfAction === "share"}
         />
       )}
       {sentToast && (

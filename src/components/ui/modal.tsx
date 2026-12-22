@@ -14,7 +14,8 @@ import { useBottomSheet } from "@/hooks/use-bottom-sheet";
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title?: string;
+  ariaLabel?: string;
   children: React.ReactNode;
   position?: "auto" | "center";
   size?: "sm" | "md" | "lg";
@@ -37,6 +38,7 @@ export function Modal({
   isOpen,
   onClose,
   title,
+  ariaLabel,
   children,
   position = "auto",
   size = "md",
@@ -98,12 +100,17 @@ export function Modal({
           )}
 
           <div
-            className={`flex items-center justify-between px-5 sm:px-6 pb-2 shrink-0 ${
-              position === "center" ? "pt-6" : "pt-3 sm:pt-6"
+            className={`flex items-center px-5 sm:px-6 shrink-0 ${
+              title
+                ? `justify-between pb-2 ${position === "center" ? "pt-6" : "pt-3 sm:pt-6"}`
+                : `justify-end pb-0 ${position === "center" ? "pt-4" : "pt-1 sm:pt-4"}`
             }`}
           >
-            <Heading slot="title" className="text-heading text-on-surface">
-              {title}
+            <Heading
+              slot="title"
+              className={title ? "text-heading text-on-surface" : "sr-only"}
+            >
+              {title || ariaLabel || "Diálogo"}
             </Heading>
             <AriaButton
               onPress={requestClose}
