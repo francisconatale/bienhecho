@@ -55,7 +55,6 @@ export function PDFPreviewModal({ data, onDownload, onShare, onCancel, loading =
       isOpen={true}
       onClose={onCancel}
       title="Presupuesto PDF"
-      position="center"
       size="lg"
       footer={
         <div className="flex gap-2">
