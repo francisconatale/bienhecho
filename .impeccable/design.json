@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T18:59:00.000Z",
+  "generatedAt": "2026-12-21T22:30:30-03:00",
   "title": "Design System: Bien Hecho",
   "extensions": {
     "colorMeta": {
@@ -48,6 +48,7 @@
       "caption": { "displayName": "Caption", "purpose": "Metadata, section labels, and status pills." }
     },
     "shadows": [
+      { "name": "control", "value": "0 1px 2px rgba(0, 0, 0, 0.03)", "purpose": "Sidebar brand/action pills and compact controls." },
       { "name": "card", "value": "0 2px 12px rgba(0, 0, 0, 0.04)", "purpose": "Default list items, search bars, and grouped cards." },
       { "name": "card-hover", "value": "0 6px 20px rgba(0, 0, 0, 0.07)", "purpose": "Interactive desktop cards on pointer hover." },
       { "name": "panel", "value": "0 8px 32px rgba(0, 0, 0, 0.06)", "purpose": "Sticky summary panels, dashboards, and dialogs." },
@@ -145,12 +146,16 @@
     ],
     "dos": [
       "Do use semantic color tokens (`bg-error`, `text-error`, `bg-warning-container`, `bg-info-container`, `bg-primary-container`) for all states and feedback.",
-      "Do use `shadow-card`, `shadow-card-hover`, `shadow-panel`, and `shadow-sheet` instead of arbitrary `shadow-[...]` values.",
-      "Do reuse `Button`, `Input`, `SearchInput`, `Modal`, `Row`, and `Toggle` from `src/components/ui/` before creating feature-local equivalents.",
-      "Do maintain `44px–48px` minimum touch targets on mobile actions and inputs."
+      "Do use `shadow-control`, `shadow-card`, `shadow-card-hover`, `shadow-panel`, and `shadow-sheet` instead of arbitrary `shadow-[...]` values.",
+      "Do use `tap-surface` for list/card touch highlights, `tap-opacity` (`--tap-opacity: 0.5`) for iOS-style text nav actions, `tap-press` (`--press-scale: 0.96`) / `tap-press-subtle` (`--press-scale-subtle: 0.985`) for press scale, and `focus-ring` (`--focus-ring-width`, `--focus-ring-color`) for keyboard focus; global base styles already enforce `touch-action: manipulation` and `-webkit-tap-highlight-color: transparent`.",
+      "Do reuse `Button`, `Input`, `Textarea`, `Select`, `FormField`, `SearchInput`, `Modal`, `Row`, and `Toggle` from `src/components/ui/` before creating feature-local equivalents.",
+      "Do keep `Cancel` (`variant=\"secondary\"`, left) and `Confirm` (`variant=\"primary\" | \"danger\"`, right) in modal/form footers with `isLoading`.",
+      "Do maintain `44px–48px` minimum touch targets on mobile actions and inputs (or `hit-padding` on compact icon triggers)."
     ],
     "donts": [
       "Don't hardcode hex colors, `rgba(...)` shadows, or raw Tailwind palette classes (`bg-red-500`, `bg-emerald-500`, `bg-amber-100`) in UI components.",
+      "Don't add ad-hoc `active:scale-*` classes—always use `tap-press` or `tap-press-subtle`.",
+      "Don't apply unprefixed `hover:bg-*` without `tap-surface` on mobile list or detail-section rows (such as materials or tasks)—it causes sticky hover and dead-feeling taps inconsistent with `Clients`.",
       "Don't use `text-white` on semantic buttons or badges—pair `bg-primary` with `text-on-primary` and `bg-error` with `text-on-error`.",
       "Don't create custom modal overlays with raw `<div>` backdrops when `Modal` from `src/components/ui/modal.tsx` covers the interaction."
     ]
