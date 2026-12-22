@@ -4,6 +4,7 @@ import type { PDFParams } from "@/features/trabajos/pdf/types";
 import { derivePDFColors } from "@/features/trabajos/pdf/derivePDFColors";
 import { createColorStrategy } from "@/features/trabajos/pdf/color-strategies";
 import {
+  BUDGET_STYLE,
   buildTasksList,
   buildMaterialsList,
   paginateBudgetItems,
@@ -77,7 +78,7 @@ export function BudgetPreview({
     items.map((item, i) => (
       <div
         key={`${item.desc}-${i}`}
-        style={{ backgroundColor: i % 2 === 1 ? rgba(colors.primary, 0.06) : "transparent" }}
+        style={{ backgroundColor: i % 2 === 1 ? rgba(colors.primary, BUDGET_STYLE.zebraAlpha) : "transparent" }}
         className="flex items-center py-[3px]"
       >
         <div className="flex-1 min-w-0 px-1.5">
@@ -107,19 +108,19 @@ export function BudgetPreview({
     >
       <div
         className="flex-1 px-1.5 py-1 border-r"
-        style={{ borderColor: rgba(colors.onPrimary, 0.55) }}
+        style={{ borderColor: rgba(colors.onPrimary, BUDGET_STYLE.headerDividerAlpha) }}
       >
         {label}
       </div>
       <div
         className="w-10 text-right px-1 py-1 border-r shrink-0"
-        style={{ borderColor: rgba(colors.onPrimary, 0.55) }}
+        style={{ borderColor: rgba(colors.onPrimary, BUDGET_STYLE.headerDividerAlpha) }}
       >
         CANT.
       </div>
       <div
         className="w-14 text-right px-1 py-1 border-r shrink-0"
-        style={{ borderColor: rgba(colors.onPrimary, 0.55) }}
+        style={{ borderColor: rgba(colors.onPrimary, BUDGET_STYLE.headerDividerAlpha) }}
       >
         P. UNIT
       </div>
@@ -192,8 +193,11 @@ export function BudgetPreview({
           <div className="flex-1 flex flex-col px-4 py-3 overflow-hidden">
             {page.pageNumber === 1 && (
               <div
-                style={{ backgroundColor: rgba(colors.primary, 0.06) }}
-                className="grid grid-cols-2 gap-4 rounded-md px-3 py-2.5 mb-3"
+                style={{
+                  backgroundColor: rgba(colors.primary, BUDGET_STYLE.zebraAlpha),
+                  borderRadius: BUDGET_STYLE.cornerRadiusCss,
+                }}
+                className="grid grid-cols-2 gap-4 px-3 py-2.5 mb-3"
               >
                 <div>
                   <div style={{ color: rgb(colors.onSurfaceVariant) }} className="text-[8px] font-bold tracking-widest uppercase">
@@ -227,8 +231,11 @@ export function BudgetPreview({
             {/* Tasks */}
             {page.tasks.length > 0 && (
               <div
-                style={{ borderColor: rgba(colors.primary, 0.14) }}
-                className="border rounded-md overflow-hidden"
+                style={{
+                  borderColor: rgba(colors.primary, BUDGET_STYLE.tableBorderAlpha),
+                  borderRadius: BUDGET_STYLE.cornerRadiusCss,
+                }}
+                className="border overflow-hidden"
               >
                 {page.showTasksHeader && renderTableHeader("TRABAJOS")}
                 {renderRows(page.tasks)}
@@ -247,8 +254,11 @@ export function BudgetPreview({
             {/* Materials */}
             {page.materials.length > 0 && (
               <div
-                style={{ borderColor: rgba(colors.primary, 0.14) }}
-                className={page.tasks.length > 0 ? "mt-3 border rounded-md overflow-hidden" : "border rounded-md overflow-hidden"}
+                style={{
+                  borderColor: rgba(colors.primary, BUDGET_STYLE.tableBorderAlpha),
+                  borderRadius: BUDGET_STYLE.cornerRadiusCss,
+                }}
+                className={page.tasks.length > 0 ? "mt-3 border overflow-hidden" : "border overflow-hidden"}
               >
                 {page.showMaterialsHeader && renderTableHeader("MATERIALES")}
                 {renderRows(page.materials)}

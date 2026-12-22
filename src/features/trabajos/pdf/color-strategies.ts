@@ -34,13 +34,76 @@ function drawHorizontalGradient(
   }
 }
 
+export interface FooterRadiusOptions {
+  topRadius?: number;
+  bottomRadius?: number;
+}
+
+function drawBottomOrAllRoundedSolid(
+  doc: jsPDF,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  { topRadius = 0, bottomRadius = 0 }: FooterRadiusOptions
+): void {
+  const r = Math.max(topRadius, bottomRadius);
+  if (r <= 0) {
+    doc.rect(x, y, w, h, "F");
+    return;
+  }
+  doc.roundedRect(x, y, w, h, r, r, "F");
+  if (topRadius === 0) {
+    doc.rect(x, y, w, r, "F");
+  }
+  if (bottomRadius === 0) {
+    doc.rect(x, y + h - r, w, r, "F");
+  }
+}
+
+function drawRoundedGradient(
+  doc: jsPDF,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  from: [number, number, number],
+  to: [number, number, number],
+  { topRadius = 0, bottomRadius = 0 }: FooterRadiusOptions
+): void {
+  const r = Math.max(topRadius, bottomRadius);
+  if (r <= 0) {
+    drawHorizontalGradient(doc, x, y, w, h, from, to);
+    return;
+  }
+  doc.saveGraphicsState();
+  doc.roundedRect(x, y, w, h, r, r, null);
+  doc.clip();
+  doc.discardPath();
+  drawHorizontalGradient(doc, x, y, w, h, from, to);
+  doc.restoreGraphicsState();
+  if (topRadius === 0) {
+    drawHorizontalGradient(doc, x, y, w, r, from, to);
+  }
+  if (bottomRadius === 0) {
+    drawHorizontalGradient(doc, x, y + h - r, w, r, from, to);
+  }
+}
+
 export interface ColorStrategy {
   mode: ColorMode;
   colors: PDFColorSet;
   cssHeaderBackground: string;
   cssFooterBackground: string;
   applyHeaderBackground(doc: jsPDF, x: number, y: number, w: number, h: number): void;
-  applyFooterBackground(doc: jsPDF, x: number, y: number, w: number, h: number): void;
+  applyFooterBackground(
+    doc: jsPDF,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius?: FooterRadiusOptions
+  ): void;
 }
 
 export function createColorStrategy(
@@ -62,9 +125,9 @@ export function createColorStrategy(
         doc.setFillColor(...rgb);
         doc.rect(x, y, w, h, "F");
       },
-      applyFooterBackground(doc, x, y, w, h) {
+      applyFooterBackground(doc, x, y, w, h, radius) {
         doc.setFillColor(...rgb);
-        doc.rect(x, y, w, h, "F");
+        drawBottomOrAllRoundedSolid(doc, x, y, w, h, radius ?? {});
       },
     };
   }
@@ -79,8 +142,8 @@ export function createColorStrategy(
     applyHeaderBackground(doc, x, y, w, h) {
       drawHorizontalGradient(doc, x, y, w, h, rgb, secondaryRgb);
     },
-    applyFooterBackground(doc, x, y, w, h) {
-      drawHorizontalGradient(doc, x, y, w, h, rgb, secondaryRgb);
+    applyFooterBackground(doc, x, y, w, h, radius) {
+      drawRoundedGradient(doc, x, y, w, h, rgb, secondaryRgb, radius ?? {});
     },
   };
 }

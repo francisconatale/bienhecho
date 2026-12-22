@@ -3,7 +3,14 @@ import type { PDFParams } from "./types";
 import { DEFAULT_PDF_PARAMS } from "./types";
 import { derivePDFColors } from "./derivePDFColors";
 import { createColorStrategy } from "./color-strategies";
-import { LAYOUT, buildTasksList, buildMaterialsList } from "./budget-layout";
+import {
+  LAYOUT,
+  BUDGET_STYLE,
+  mixRgb,
+  buildTasksList,
+  buildMaterialsList,
+  type LayoutItem,
+} from "./budget-layout";
 
 export interface PDFData {
   client: Client;
@@ -157,16 +164,11 @@ export async function generateBudgetPDF(
   const effectiveParams = params ?? DEFAULT_PDF_PARAMS;
   const colors = derivePDFColors(effectiveParams.primaryColor);
   const { onPrimary, onSurface, onSurfaceVariant, outlineVariant } = colors;
-  const zebraFill: [number, number, number] = [
-    Math.round(colors.primary[0] * 0.06 + 255 * 0.94),
-    Math.round(colors.primary[1] * 0.06 + 255 * 0.94),
-    Math.round(colors.primary[2] * 0.06 + 255 * 0.94),
-  ];
-  const tableBorderColor: [number, number, number] = [
-    Math.round(colors.primary[0] * 0.14 + 255 * 0.86),
-    Math.round(colors.primary[1] * 0.14 + 255 * 0.86),
-    Math.round(colors.primary[2] * 0.14 + 255 * 0.86),
-  ];
+  const zebraFill = mixRgb(colors.primary, [255, 255, 255], BUDGET_STYLE.zebraAlpha);
+  const tableBorderColor = mixRgb(colors.primary, [255, 255, 255], BUDGET_STYLE.tableBorderAlpha);
+  const headerDividerColor = mixRgb(onPrimary, colors.primary, BUDGET_STYLE.headerDividerAlpha);
+  const r = BUDGET_STYLE.cornerRadiusMm;
+  const tableWidth = pageWidth - margin * 2;
   const strategy = createColorStrategy(effectiveParams.primaryColor, effectiveParams.secondaryColor);
   
   let currentY = 0;
@@ -303,7 +305,7 @@ export async function generateBudgetPDF(
     maxInfoLines * LAYOUT.infoLineGap;
 
   doc.setFillColor(...zebraFill);
-  doc.roundedRect(margin, cardTopY, pageWidth - margin * 2, cardHeight, 2, 2, "F");
+  doc.roundedRect(margin, cardTopY, tableWidth, cardHeight, r, r, "F");
 
   // DE column
   const deX = margin + cardPadX;
@@ -355,91 +357,33 @@ export async function generateBudgetPDF(
   
   const tasksItems = buildTasksList(tasks);
   const materialsItems = buildMaterialsList(materiales);
-  
-  autoTable.default(doc, {
-    startY: currentY,
-    margin: { left: margin, right: margin, top: continuationTop, bottom: tableBottomMargin },
-    showHead: 'firstPage',
-    head: [[
-      { content: "TRABAJOS", styles: { halign: "left" } },
-      { content: "CANTIDAD", styles: { halign: "right" } },
-      { content: "PRECIO UNITARIO", styles: { halign: "right" } },
-      { content: "TOTAL", styles: { halign: "right" } }
-    ]],
-    body: tasksItems.map(item => [
-      item.desc,
-      `${item.qty} un.`,
-      `$${item.unitPrice.toLocaleString("es-AR")}`,
-      `$${item.total.toLocaleString("es-AR")}`
-    ]),
-    theme: "plain",
-    styles: {
-      cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 },
-      font: "Inter",
-    },
-    alternateRowStyles: {
-      fillColor: zebraFill,
-    },
-    headStyles: {
-      fillColor: colors.primary,
-      textColor: onPrimary,
-      fontSize: LAYOUT.descriptionLabelFontSize,
-      fontStyle: "bold",
-      cellPadding: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
-    },
-    columnStyles: {
-      0: { cellWidth: colWidth * 1.1, halign: "left", textColor: onSurface, fontSize: LAYOUT.itemDescFontSize, fontStyle: "normal" },
-      1: { halign: "right", textColor: onSurfaceVariant, fontSize: LAYOUT.itemQtyFontSize },
-      2: { halign: "right", textColor: onSurfaceVariant, fontSize: LAYOUT.itemQtyFontSize },
-      3: { halign: "right", textColor: onSurface, fontStyle: "bold", fontSize: LAYOUT.itemTotalFontSize }
-    },
-    didDrawCell: (data) => {
-      if (data.cell.section === "head" && data.column.index < 3) {
-        doc.setDrawColor(...onPrimary);
-        doc.setLineWidth(0.3);
-        const x = data.cell.x + data.cell.width;
-        doc.line(x, data.cell.y, x, data.cell.y + data.cell.height);
-      } else if (data.cell.section === "body") {
-        doc.setDrawColor(...tableBorderColor);
-        doc.setLineWidth(0.15);
-        const { x, y, width, height } = data.cell;
-        if (data.column.index === 0) {
-          doc.line(x, y, x, y + height);
-        }
-        if (data.column.index === 3) {
-          doc.line(x + width, y, x + width, y + height);
-        }
-        if (data.row.index === tasksItems.length - 1) {
-          doc.line(x, y + height, x + width, y + height);
-        }
-      }
-    }
-  });
 
-  currentY = (doc as any).lastAutoTable.finalY + LAYOUT.tightSectionGap;
-  
-    // Materiales (if any)
-  if (materialsItems.length > 0) {
-    currentY += LAYOUT.sectionGap;
-    
-    checkPageBreak(20);
-    currentY += LAYOUT.itemRowGap;
-    
+  const drawRoundedBorder = (x: number, y: number, w: number, h: number) => {
+    doc.setDrawColor(...tableBorderColor);
+    doc.setLineWidth(BUDGET_STYLE.tableBorderWidthMm);
+    doc.roundedRect(x, y, w, h, r, r, "S");
+  };
+
+  const drawBudgetTable = (title: string, items: LayoutItem[], startY: number) => {
+    const startPage = doc.getNumberOfPages();
+    let headerY = startY;
+    let headerHeight = 0;
+
     autoTable.default(doc, {
-      startY: currentY,
+      startY,
       margin: { left: margin, right: margin, top: continuationTop, bottom: tableBottomMargin },
-      showHead: 'firstPage',
+      showHead: "firstPage",
       head: [[
-        { content: "MATERIALES", styles: { halign: "left" } },
+        { content: title, styles: { halign: "left" } },
         { content: "CANTIDAD", styles: { halign: "right" } },
         { content: "PRECIO UNITARIO", styles: { halign: "right" } },
-        { content: "TOTAL", styles: { halign: "right" } }
+        { content: "TOTAL", styles: { halign: "right" } },
       ]],
-      body: materialsItems.map(item => [
+      body: items.map((item) => [
         item.desc,
         `${item.qty} un.`,
         `$${item.unitPrice.toLocaleString("es-AR")}`,
-        `$${item.total.toLocaleString("es-AR")}`
+        `$${item.total.toLocaleString("es-AR")}`,
       ]),
       theme: "plain",
       styles: {
@@ -450,7 +394,7 @@ export async function generateBudgetPDF(
         fillColor: zebraFill,
       },
       headStyles: {
-        fillColor: colors.primary,
+        fillColor: false as any,
         textColor: onPrimary,
         fontSize: LAYOUT.descriptionLabelFontSize,
         fontStyle: "bold",
@@ -460,46 +404,74 @@ export async function generateBudgetPDF(
         0: { cellWidth: colWidth * 1.1, halign: "left", textColor: onSurface, fontSize: LAYOUT.itemDescFontSize, fontStyle: "normal" },
         1: { halign: "right", textColor: onSurfaceVariant, fontSize: LAYOUT.itemQtyFontSize },
         2: { halign: "right", textColor: onSurfaceVariant, fontSize: LAYOUT.itemQtyFontSize },
-        3: { halign: "right", textColor: onSurface, fontStyle: "bold", fontSize: LAYOUT.itemTotalFontSize }
+        3: { halign: "right", textColor: onSurface, fontStyle: "bold", fontSize: LAYOUT.itemTotalFontSize },
+      },
+      willDrawCell: (data) => {
+        if (data.section === "head" && data.column.index === 0) {
+          headerY = data.cell.y;
+          headerHeight = data.cell.height;
+          doc.setFillColor(...colors.primary);
+          doc.roundedRect(margin, headerY, tableWidth, headerHeight, r, r, "F");
+          if (items.length > 0) {
+            doc.rect(margin, headerY + headerHeight - r, tableWidth, r, "F");
+          }
+        }
       },
       didDrawCell: (data) => {
-        if (data.cell.section === "head" && data.column.index < 3) {
-          doc.setDrawColor(...onPrimary);
+        if (data.section === "head" && data.column.index < 3) {
+          doc.setDrawColor(...headerDividerColor);
           doc.setLineWidth(0.3);
           const x = data.cell.x + data.cell.width;
           doc.line(x, data.cell.y, x, data.cell.y + data.cell.height);
-        } else if (data.cell.section === "body") {
-          doc.setDrawColor(...tableBorderColor);
-          doc.setLineWidth(0.15);
-          const { x, y, width, height } = data.cell;
-          if (data.column.index === 0) {
-            doc.line(x, y, x, y + height);
-          }
-          if (data.column.index === 3) {
-            doc.line(x + width, y, x + width, y + height);
-          }
-          if (data.row.index === materialsItems.length - 1) {
-            doc.line(x, y + height, x + width, y + height);
-          }
         }
-      }
+      },
     });
-    
-    currentY = (doc as any).lastAutoTable.finalY + LAYOUT.tightSectionGap;
+
+    const endPage = doc.getNumberOfPages();
+    const endY = (doc as any).lastAutoTable.finalY as number;
+    return { startPage, startY: headerY, endPage, endY };
+  };
+
+  const tasksBox = drawBudgetTable("TRABAJOS", tasksItems, currentY);
+  currentY = tasksBox.endY + LAYOUT.tightSectionGap;
+
+  let lastTableBox = tasksBox;
+  if (materialsItems.length > 0) {
+    if (tasksBox.startPage === tasksBox.endPage) {
+      drawRoundedBorder(margin, tasksBox.startY, tableWidth, tasksBox.endY - tasksBox.startY);
+    }
+
+    currentY += LAYOUT.sectionGap;
+    checkPageBreak(20);
+    currentY += LAYOUT.itemRowGap;
+
+    const materialsBox = drawBudgetTable("MATERIALES", materialsItems, currentY);
+    lastTableBox = materialsBox;
+    currentY = materialsBox.endY + LAYOUT.tightSectionGap;
   }
-  
+
   // TOTAL row integrated flush at the bottom of the last table
   const finalTotal = [...tasksItems, ...materialsItems].reduce((acc, i) => acc + i.total, 0);
-  const totalBoxHeight = 12;
-  const lastTableY = (doc as any).lastAutoTable.finalY as number;
-  currentY = lastTableY;
+  const totalBoxHeight = BUDGET_STYLE.totalBoxHeightMm;
+  currentY = lastTableBox.endY;
 
-  if (currentY + totalBoxHeight > pageHeight - footerHeight - 2) {
+  const brokeBeforeTotal = currentY + totalBoxHeight > pageHeight - footerHeight - 2;
+  if (brokeBeforeTotal) {
+    if (lastTableBox.startPage === lastTableBox.endPage) {
+      drawRoundedBorder(margin, lastTableBox.startY, tableWidth, lastTableBox.endY - lastTableBox.startY);
+    }
     doc.addPage();
     currentY = continuationTop;
   }
 
-  strategy.applyFooterBackground(doc, margin, currentY, pageWidth - margin * 2, totalBoxHeight);
+  strategy.applyFooterBackground(
+    doc,
+    margin,
+    currentY,
+    tableWidth,
+    totalBoxHeight,
+    brokeBeforeTotal ? { topRadius: r, bottomRadius: r } : { bottomRadius: r }
+  );
 
   doc.setFont("Inter", "bold");
   doc.setFontSize(LAYOUT.totalLabelFontSize);
@@ -514,6 +486,17 @@ export async function generateBudgetPDF(
     currentY + 8,
     { align: "right" }
   );
+
+  if (!brokeBeforeTotal && lastTableBox.startPage === lastTableBox.endPage) {
+    drawRoundedBorder(
+      margin,
+      lastTableBox.startY,
+      tableWidth,
+      currentY + totalBoxHeight - lastTableBox.startY
+    );
+  } else if (brokeBeforeTotal) {
+    drawRoundedBorder(margin, currentY, tableWidth, totalBoxHeight);
+  }
 
   currentY += totalBoxHeight + LAYOUT.sectionGap;
 

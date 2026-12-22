@@ -1,3 +1,25 @@
+export const BUDGET_STYLE = {
+  cornerRadiusMm: 2,
+  cornerRadiusCss: "6px",
+  zebraAlpha: 0.06,
+  tableBorderAlpha: 0.14,
+  tableBorderWidthMm: 0.25,
+  headerDividerAlpha: 0.55,
+  totalBoxHeightMm: 12,
+} as const;
+
+export function mixRgb(
+  fg: [number, number, number],
+  bg: [number, number, number],
+  alpha: number
+): [number, number, number] {
+  return [
+    Math.round(fg[0] * alpha + bg[0] * (1 - alpha)),
+    Math.round(fg[1] * alpha + bg[1] * (1 - alpha)),
+    Math.round(fg[2] * alpha + bg[2] * (1 - alpha)),
+  ];
+}
+
 export const LAYOUT = {
   margin: 14,
   headerHeight: 26,
