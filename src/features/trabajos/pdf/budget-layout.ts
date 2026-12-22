@@ -2,7 +2,7 @@ export const LAYOUT = {
   margin: 14,
   headerHeight: 26,
   continuationHeaderHeight: 14,
-  footerHeight: 24,
+  footerHeight: 10,
   footerGap: 4,
   senderNameFontSize: 18,
   tradeFontSize: 9,
@@ -57,4 +57,135 @@ export function buildMaterialsList(materiales: any[]): LayoutItem[] {
     unitPrice: m.precio_unitario || 0,
     total: m.subtotal || 0,
   }));
+}
+
+export interface BudgetPage {
+  pageNumber: number;
+  tasks: LayoutItem[];
+  materials: LayoutItem[];
+  showTasksHeader: boolean;
+  showMaterialsHeader: boolean;
+  showTotal: boolean;
+  showObservations: boolean;
+}
+
+/**
+ * Estimates A4 pagination using the same LAYOUT constants as generateBudgetPDF
+ * so the lightweight in-app viewer renders discrete pages with no iframe chrome.
+ */
+export function paginateBudgetItems(
+  tasks: LayoutItem[],
+  materials: LayoutItem[],
+  options: {
+    senderInfoLines: number;
+    clientInfoLines: number;
+    hasObservations: boolean;
+    observationText?: string;
+  }
+): BudgetPage[] {
+  const pageHeight = 297;
+  const ptToMm = 25.4 / 72;
+  const lh = 1.15;
+
+  const continuationTop = LAYOUT.margin;
+  const contentBottom = pageHeight - LAYOUT.footerHeight - LAYOUT.footerGap;
+  const headHeight = 4 + LAYOUT.descriptionLabelFontSize * ptToMm * lh;
+  const lineHeight = LAYOUT.itemDescFontSize * ptToMm * lh;
+  const rowBasePadding = 4.4; // top 2.2 + bottom 2.2
+
+  const estimateRowHeight = (desc: string) => {
+    const charsPerLine = 42;
+    const lines = Math.max(1, Math.ceil((desc || "").length / charsPerLine));
+    return rowBasePadding + lines * lineHeight;
+  };
+
+  const infoLines = Math.max(options.senderInfoLines, options.clientInfoLines);
+  const deParaHeight = LAYOUT.deParaLineGap * 2 + infoLines * LAYOUT.infoLineGap;
+  let y =
+    LAYOUT.headerHeight +
+    LAYOUT.headerPadding +
+    LAYOUT.sectionGap +
+    deParaHeight +
+    LAYOUT.tightSectionGap +
+    LAYOUT.sectionGap +
+    LAYOUT.itemRowGap;
+
+  const pages: BudgetPage[] = [];
+  const createPage = (): BudgetPage => ({
+    pageNumber: pages.length + 1,
+    tasks: [],
+    materials: [],
+    showTasksHeader: false,
+    showMaterialsHeader: false,
+    showTotal: false,
+    showObservations: false,
+  });
+
+  let currentPage = createPage();
+  pages.push(currentPage);
+
+  const pushPage = () => {
+    currentPage = createPage();
+    pages.push(currentPage);
+    y = continuationTop;
+  };
+
+  if (tasks.length > 0) {
+    if (y + headHeight + estimateRowHeight(tasks[0].desc) > contentBottom) {
+      pushPage();
+    }
+    currentPage.showTasksHeader = true;
+    y += headHeight;
+
+    for (const item of tasks) {
+      const h = estimateRowHeight(item.desc);
+      if (y + h > contentBottom && currentPage.tasks.length > 0) {
+        pushPage();
+      }
+      currentPage.tasks.push(item);
+      y += h;
+    }
+    y += LAYOUT.tightSectionGap;
+  }
+
+  if (materials.length > 0) {
+    y += LAYOUT.sectionGap + LAYOUT.itemRowGap;
+    if (y + headHeight + estimateRowHeight(materials[0].desc) > contentBottom) {
+      pushPage();
+    }
+    currentPage.showMaterialsHeader = true;
+    y += headHeight;
+
+    for (const item of materials) {
+      const h = estimateRowHeight(item.desc);
+      if (y + h > contentBottom && currentPage.materials.length > 0) {
+        pushPage();
+      }
+      currentPage.materials.push(item);
+      y += h;
+    }
+    y += LAYOUT.tightSectionGap;
+  }
+
+  // Inline TOTAL block (13mm tall + 2mm gap)
+  const totalBlockHeight = 15;
+  if (y + totalBlockHeight > pageHeight - LAYOUT.footerHeight - 2) {
+    pushPage();
+  }
+  currentPage.showTotal = true;
+  y += totalBlockHeight + LAYOUT.sectionGap;
+
+  if (options.hasObservations) {
+    const obsLines = Math.max(
+      1,
+      Math.ceil((options.observationText?.length || 0) / 90)
+    );
+    const obsHeight = LAYOUT.sectionGap + LAYOUT.tightSectionGap + obsLines * 4;
+    if (y + obsHeight > contentBottom) {
+      pushPage();
+    }
+    currentPage.showObservations = true;
+  }
+
+  return pages;
 }

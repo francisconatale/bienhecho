@@ -86,18 +86,35 @@ async function compressLogo(
   }
 }
 
+let cachedFontsPromise: Promise<{ regular: string; bold: string; italic: string }> | null = null;
+const cachedLogoMap = new Map<string, { base64: string; format: string }>();
+
+function loadFonts(): Promise<{ regular: string; bold: string; italic: string }> {
+  if (!cachedFontsPromise) {
+    cachedFontsPromise = Promise.all([
+      fetch("/fonts/Inter-Regular.ttf")
+        .then((r) => r.arrayBuffer())
+        .then(arrayBufferToBase64),
+      fetch("/fonts/Inter-Bold.ttf")
+        .then((r) => r.arrayBuffer())
+        .then(arrayBufferToBase64),
+      fetch("/fonts/Inter-Italic.ttf")
+        .then((r) => r.arrayBuffer())
+        .then(arrayBufferToBase64),
+    ])
+      .then(([regular, bold, italic]) => ({ regular, bold, italic }))
+      .catch((err) => {
+        cachedFontsPromise = null;
+        throw err;
+      });
+  }
+  return cachedFontsPromise;
+}
+
 async function createDocWithInter(): Promise<InstanceType<Awaited<typeof import("jspdf")>["default"]>> {
-  const [{ default: jsPDF }, regular, bold, italic] = await Promise.all([
+  const [{ default: jsPDF }, { regular, bold, italic }] = await Promise.all([
     import("jspdf"),
-    fetch("/fonts/Inter-Regular.ttf")
-      .then((r) => r.arrayBuffer())
-      .then(arrayBufferToBase64),
-    fetch("/fonts/Inter-Bold.ttf")
-      .then((r) => r.arrayBuffer())
-      .then(arrayBufferToBase64),
-    fetch("/fonts/Inter-Italic.ttf")
-      .then((r) => r.arrayBuffer())
-      .then(arrayBufferToBase64),
+    loadFonts(),
   ]);
 
   const doc = new jsPDF();
@@ -132,14 +149,24 @@ export async function generateBudgetPDF(
   const doc = await createDocWithInter();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const { margin, headerHeight, continuationHeaderHeight, footerHeight, footerGap } = LAYOUT;
-  const continuationTop = continuationHeaderHeight + LAYOUT.headerPadding;
+  const { margin, headerHeight, footerHeight, footerGap } = LAYOUT;
+  const continuationTop = margin;
   const tableBottomMargin = footerHeight + footerGap;
   const contentBottomLimit = pageHeight - tableBottomMargin;
 
   const effectiveParams = params ?? DEFAULT_PDF_PARAMS;
   const colors = derivePDFColors(effectiveParams.primaryColor);
   const { onPrimary, onSurface, onSurfaceVariant, outlineVariant } = colors;
+  const zebraFill: [number, number, number] = [
+    Math.round(colors.primary[0] * 0.06 + 255 * 0.94),
+    Math.round(colors.primary[1] * 0.06 + 255 * 0.94),
+    Math.round(colors.primary[2] * 0.06 + 255 * 0.94),
+  ];
+  const tableBorderColor: [number, number, number] = [
+    Math.round(colors.primary[0] * 0.14 + 255 * 0.86),
+    Math.round(colors.primary[1] * 0.14 + 255 * 0.86),
+    Math.round(colors.primary[2] * 0.14 + 255 * 0.86),
+  ];
   const strategy = createColorStrategy(effectiveParams.primaryColor, effectiveParams.secondaryColor);
   
   let currentY = 0;
@@ -152,26 +179,33 @@ export async function generateBudgetPDF(
     }
   };
 
-  // Load logo
+  // Load logo (cached per URL for fast preview regeneration)
   let logoBase64 = null;
   let logoFormat = null;
   if (userProfile.logo_url) {
-    try {
-      const response = await fetch(userProfile.logo_url);
-      if (response.ok) {
-        const buffer = await response.arrayBuffer();
-        let rawBase64 = arrayBufferToBase64(buffer);
-        let rawFormat = "PNG";
-        const urlLower = userProfile.logo_url.toLowerCase();
-        if (urlLower.includes(".jpg") || urlLower.includes(".jpeg") || urlLower.includes(".webp")) {
-          rawFormat = "JPEG";
+    const cached = cachedLogoMap.get(userProfile.logo_url);
+    if (cached) {
+      logoBase64 = cached.base64;
+      logoFormat = cached.format;
+    } else {
+      try {
+        const response = await fetch(userProfile.logo_url);
+        if (response.ok) {
+          const buffer = await response.arrayBuffer();
+          const rawBase64 = arrayBufferToBase64(buffer);
+          let rawFormat = "PNG";
+          const urlLower = userProfile.logo_url.toLowerCase();
+          if (urlLower.includes(".jpg") || urlLower.includes(".jpeg") || urlLower.includes(".webp")) {
+            rawFormat = "JPEG";
+          }
+          const compressed = await compressLogo(rawBase64, rawFormat);
+          logoBase64 = compressed.base64;
+          logoFormat = compressed.format;
+          cachedLogoMap.set(userProfile.logo_url, compressed);
         }
-        const compressed = await compressLogo(rawBase64, rawFormat);
-        logoBase64 = compressed.base64;
-        logoFormat = compressed.format;
+      } catch (error) {
+        console.error("Failed to load logo", error);
       }
-    } catch (error) {
-      console.error("Failed to load logo", error);
     }
   }
 
@@ -238,24 +272,6 @@ export async function generateBudgetPDF(
     doc.text(dateStr, pageWidth - margin, 22, { align: "right" });
   };
 
-  // Compact header for continuation pages (page 2+)
-  const drawContinuationHeader = (page: number, totalPages: number) => {
-    strategy.applyHeaderBackground(doc, 0, 0, pageWidth, continuationHeaderHeight);
-    doc.setFont("Inter", "bold");
-    doc.setFontSize(LAYOUT.dateFontSize);
-    doc.setTextColor(...onPrimary);
-    doc.text(senderName, margin, 9);
-
-    doc.setFont("Inter", "normal");
-    doc.setTextColor(230, 245, 235);
-    doc.text(
-      `PRESUPUESTO #${invoiceId}  ·  Pág. ${page}/${totalPages}`,
-      pageWidth - margin,
-      9,
-      { align: "right" }
-    );
-  };
-
   currentY = headerHeight + LAYOUT.headerPadding;
   
   // Separator
@@ -265,73 +281,73 @@ export async function generateBudgetPDF(
     doc.line(margin, yPos, pageWidth - margin, yPos);
   };
   
-  drawSeparator(currentY);
   currentY += LAYOUT.sectionGap;
   
-  // Client & Sender blocks (De / Para)
+  // Client & Sender blocks (De / Para) inside a subtle tinted surface card
   const colWidth = (pageWidth - margin * 2) / 2;
-  
+  const cardPadX = 4;
+  const cardPadY = 4;
+  const cardTopY = currentY - 1;
+  const senderLines = [
+    userProfile.address,
+    userProfile.phone,
+    userProfile.cuit ? `CUIT: ${userProfile.cuit}` : null,
+    userProfile.matricula ? `Matrícula: ${userProfile.matricula}` : null,
+  ].filter(Boolean) as string[];
+  const clientLines = [client.direccion, client.telefono].filter(Boolean) as string[];
+  const maxInfoLines = Math.max(senderLines.length, clientLines.length);
+  const cardHeight =
+    cardPadY * 2 +
+    LAYOUT.deParaLineGap +
+    LAYOUT.deParaLineGap +
+    maxInfoLines * LAYOUT.infoLineGap;
+
+  doc.setFillColor(...zebraFill);
+  doc.roundedRect(margin, cardTopY, pageWidth - margin * 2, cardHeight, 2, 2, "F");
+
   // DE column
+  const deX = margin + cardPadX;
+  const deTitleY = cardTopY + cardPadY + 2;
   doc.setFont("Inter", "bold");
   doc.setFontSize(LAYOUT.deParaTitleFontSize);
   doc.setTextColor(...onSurfaceVariant);
-  doc.text("DE", margin, currentY, { charSpace: LAYOUT.labelCharSpace });
-  
-  currentY += LAYOUT.deParaLineGap;
+  doc.text("DE", deX, deTitleY, { charSpace: LAYOUT.labelCharSpace });
+
+  const deNameY = deTitleY + LAYOUT.deParaLineGap;
   doc.setFontSize(LAYOUT.deParaNameFontSize);
   doc.setTextColor(...onSurface);
-  doc.text(senderName, margin, currentY);
-  
+  doc.text(senderName, deX, deNameY);
+
   doc.setFont("Inter", "normal");
   doc.setFontSize(LAYOUT.deParaInfoFontSize);
   doc.setTextColor(...onSurfaceVariant);
-  let senderInfoY = currentY + LAYOUT.deParaLineGap;
-  if (userProfile.address) {
-    doc.text(userProfile.address, margin, senderInfoY);
+  let senderInfoY = deNameY + LAYOUT.deParaLineGap;
+  for (const line of senderLines) {
+    doc.text(line, deX, senderInfoY);
     senderInfoY += LAYOUT.infoLineGap;
   }
-  if (userProfile.phone) {
-    doc.text(userProfile.phone, margin, senderInfoY);
-    senderInfoY += LAYOUT.infoLineGap;
-  }
-  if (userProfile.cuit) {
-    doc.text(`CUIT: ${userProfile.cuit}`, margin, senderInfoY);
-    senderInfoY += LAYOUT.infoLineGap;
-  }
-  if (userProfile.matricula) {
-    doc.text(`Matrícula: ${userProfile.matricula}`, margin, senderInfoY);
-    senderInfoY += LAYOUT.infoLineGap;
-  }
-  
+
   // PARA column
-  let paraY = currentY - LAYOUT.deParaLineGap;
+  const paraX = margin + colWidth + cardPadX;
   doc.setFont("Inter", "bold");
   doc.setFontSize(LAYOUT.deParaTitleFontSize);
   doc.setTextColor(...onSurfaceVariant);
-  doc.text("PARA", margin + colWidth, paraY, { charSpace: LAYOUT.labelCharSpace });
-  
-  paraY += LAYOUT.deParaLineGap;
+  doc.text("PARA", paraX, deTitleY, { charSpace: LAYOUT.labelCharSpace });
+
   doc.setFontSize(LAYOUT.deParaNameFontSize);
   doc.setTextColor(...onSurface);
-  doc.text(client.nombre || "Cliente sin nombre", margin + colWidth, paraY);
-  
+  doc.text(client.nombre || "Cliente sin nombre", paraX, deNameY);
+
   doc.setFont("Inter", "normal");
   doc.setFontSize(LAYOUT.deParaInfoFontSize);
   doc.setTextColor(...onSurfaceVariant);
-  let clientInfoY = paraY + LAYOUT.deParaLineGap;
-  if (client.direccion) {
-    doc.text(client.direccion, margin + colWidth, clientInfoY);
+  let clientInfoY = deNameY + LAYOUT.deParaLineGap;
+  for (const line of clientLines) {
+    doc.text(line, paraX, clientInfoY);
     clientInfoY += LAYOUT.infoLineGap;
   }
-  if (client.telefono) {
-    doc.text(client.telefono, margin + colWidth, clientInfoY);
-    clientInfoY += LAYOUT.infoLineGap;
-  }
-  
-  currentY = Math.max(senderInfoY, clientInfoY) + LAYOUT.tightSectionGap;
-  
-  drawSeparator(currentY);
-  currentY += LAYOUT.sectionGap;
+
+  currentY = cardTopY + cardHeight + LAYOUT.sectionGap + 2;
   
   // Items (Trabajos)
   checkPageBreak(25);
@@ -358,15 +374,18 @@ export async function generateBudgetPDF(
     ]),
     theme: "plain",
     styles: {
-      cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 },
+      cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 },
       font: "Inter",
     },
+    alternateRowStyles: {
+      fillColor: zebraFill,
+    },
     headStyles: {
-      fillColor: false,
-      textColor: onSurfaceVariant,
+      fillColor: colors.primary,
+      textColor: onPrimary,
       fontSize: LAYOUT.descriptionLabelFontSize,
       fontStyle: "bold",
-      cellPadding: { top: 0, bottom: 4, left: 0, right: 0 }
+      cellPadding: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
     },
     columnStyles: {
       0: { cellWidth: colWidth * 1.1, halign: "left", textColor: onSurface, fontSize: LAYOUT.itemDescFontSize, fontStyle: "normal" },
@@ -375,15 +394,24 @@ export async function generateBudgetPDF(
       3: { halign: "right", textColor: onSurface, fontStyle: "bold", fontSize: LAYOUT.itemTotalFontSize }
     },
     didDrawCell: (data) => {
-      if (data.row.index < tasksItems.length - 1 && data.cell.section === 'body') {
-        doc.setDrawColor(...outlineVariant);
-        doc.setLineWidth(LAYOUT.cellLineWidth);
-        doc.line(
-          data.cell.x,
-          data.cell.y + data.cell.height,
-          data.cell.x + data.cell.width,
-          data.cell.y + data.cell.height
-        );
+      if (data.cell.section === "head" && data.column.index < 3) {
+        doc.setDrawColor(...onPrimary);
+        doc.setLineWidth(0.3);
+        const x = data.cell.x + data.cell.width;
+        doc.line(x, data.cell.y, x, data.cell.y + data.cell.height);
+      } else if (data.cell.section === "body") {
+        doc.setDrawColor(...tableBorderColor);
+        doc.setLineWidth(0.15);
+        const { x, y, width, height } = data.cell;
+        if (data.column.index === 0) {
+          doc.line(x, y, x, y + height);
+        }
+        if (data.column.index === 3) {
+          doc.line(x + width, y, x + width, y + height);
+        }
+        if (data.row.index === tasksItems.length - 1) {
+          doc.line(x, y + height, x + width, y + height);
+        }
       }
     }
   });
@@ -392,7 +420,6 @@ export async function generateBudgetPDF(
   
     // Materiales (if any)
   if (materialsItems.length > 0) {
-    drawSeparator(currentY);
     currentY += LAYOUT.sectionGap;
     
     checkPageBreak(20);
@@ -416,15 +443,18 @@ export async function generateBudgetPDF(
       ]),
       theme: "plain",
       styles: {
-        cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 },
+        cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 },
         font: "Inter",
       },
+      alternateRowStyles: {
+        fillColor: zebraFill,
+      },
       headStyles: {
-        fillColor: false,
-        textColor: onSurfaceVariant,
+        fillColor: colors.primary,
+        textColor: onPrimary,
         fontSize: LAYOUT.descriptionLabelFontSize,
         fontStyle: "bold",
-        cellPadding: { top: 0, bottom: 4, left: 0, right: 0 }
+        cellPadding: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
       },
       columnStyles: {
         0: { cellWidth: colWidth * 1.1, halign: "left", textColor: onSurface, fontSize: LAYOUT.itemDescFontSize, fontStyle: "normal" },
@@ -433,15 +463,24 @@ export async function generateBudgetPDF(
         3: { halign: "right", textColor: onSurface, fontStyle: "bold", fontSize: LAYOUT.itemTotalFontSize }
       },
       didDrawCell: (data) => {
-        if (data.row.index < materialsItems.length - 1 && data.cell.section === 'body') {
-          doc.setDrawColor(...outlineVariant);
-          doc.setLineWidth(LAYOUT.cellLineWidth);
-          doc.line(
-            data.cell.x,
-            data.cell.y + data.cell.height,
-            data.cell.x + data.cell.width,
-            data.cell.y + data.cell.height
-          );
+        if (data.cell.section === "head" && data.column.index < 3) {
+          doc.setDrawColor(...onPrimary);
+          doc.setLineWidth(0.3);
+          const x = data.cell.x + data.cell.width;
+          doc.line(x, data.cell.y, x, data.cell.y + data.cell.height);
+        } else if (data.cell.section === "body") {
+          doc.setDrawColor(...tableBorderColor);
+          doc.setLineWidth(0.15);
+          const { x, y, width, height } = data.cell;
+          if (data.column.index === 0) {
+            doc.line(x, y, x, y + height);
+          }
+          if (data.column.index === 3) {
+            doc.line(x + width, y, x + width, y + height);
+          }
+          if (data.row.index === materialsItems.length - 1) {
+            doc.line(x, y + height, x + width, y + height);
+          }
         }
       }
     });
@@ -449,18 +488,47 @@ export async function generateBudgetPDF(
     currentY = (doc as any).lastAutoTable.finalY + LAYOUT.tightSectionGap;
   }
   
-  // Observations
+  // TOTAL row integrated flush at the bottom of the last table
+  const finalTotal = [...tasksItems, ...materialsItems].reduce((acc, i) => acc + i.total, 0);
+  const totalBoxHeight = 12;
+  const lastTableY = (doc as any).lastAutoTable.finalY as number;
+  currentY = lastTableY;
+
+  if (currentY + totalBoxHeight > pageHeight - footerHeight - 2) {
+    doc.addPage();
+    currentY = continuationTop;
+  }
+
+  strategy.applyFooterBackground(doc, margin, currentY, pageWidth - margin * 2, totalBoxHeight);
+
+  doc.setFont("Inter", "bold");
+  doc.setFontSize(LAYOUT.totalLabelFontSize);
+  doc.setTextColor(...onPrimary);
+  doc.text("TOTAL", margin + 3, currentY + 7.5, { charSpace: LAYOUT.labelCharSpace });
+
+  doc.setFontSize(LAYOUT.totalAmountFontSize - 6);
+  doc.setTextColor(...onPrimary);
+  doc.text(
+    `$${finalTotal.toLocaleString("es-AR")}`,
+    pageWidth - margin - 3,
+    currentY + 8,
+    { align: "right" }
+  );
+
+  currentY += totalBoxHeight + LAYOUT.sectionGap;
+
+  // Observations (after totals so the sum stays attached to the line items)
   if (job.descripcion) {
+    checkPageBreak(18);
     drawSeparator(currentY);
     currentY += LAYOUT.sectionGap;
 
-    checkPageBreak(18);
     doc.setFont("Inter", "bold");
     doc.setFontSize(LAYOUT.observationsLabelFontSize);
     doc.setTextColor(...onSurfaceVariant);
     doc.text("OBSERVACIONES", margin, currentY, { charSpace: LAYOUT.labelCharSpace });
     currentY += LAYOUT.tightSectionGap;
-    
+
     doc.setFont("Inter", "normal");
     doc.setFontSize(LAYOUT.observationsTextFontSize);
     doc.setTextColor(...onSurfaceVariant);
@@ -469,13 +537,6 @@ export async function generateBudgetPDF(
     currentY += obsLines.length * 4;
   }
 
-  // Footer / Total
-  // Only add a new page if actual content overlaps with the footer area
-  if (currentY > contentBottomLimit) {
-    doc.addPage();
-  }
-
-  const finalTotal = [...tasksItems, ...materialsItems].reduce((acc, i) => acc + i.total, 0);
   const totalPages = doc.getNumberOfPages();
 
   const drawFooterBand = (page: number) => {
@@ -484,37 +545,24 @@ export async function generateBudgetPDF(
     strategy.applyFooterBackground(doc, 0, finalFooterY, pageWidth, footerHeight);
 
     doc.setFont("Inter", "normal");
-    doc.setFontSize(LAYOUT.dateFontSize);
-    doc.setTextColor(230, 245, 235);
-    const footerText =
-      totalPages > 1 ? `bien-hecho.com  ·  Pág. ${page} de ${totalPages}` : "bien-hecho.com";
-    doc.text(footerText, margin, finalFooterY + footerHeight - 8);
-  };
-
-  const drawTotalFooter = () => {
-    const finalFooterY = pageHeight - footerHeight;
-
-    doc.setFont("Inter", "bold");
-    doc.setFontSize(LAYOUT.totalLabelFontSize);
-    doc.text("TOTAL", pageWidth - margin, finalFooterY + 9, { align: "right", charSpace: LAYOUT.labelCharSpace });
-
-    doc.setFontSize(LAYOUT.totalAmountFontSize);
+    doc.setFontSize(8);
     doc.setTextColor(...onPrimary);
-    doc.text(`$${finalTotal.toLocaleString("es-AR")}`, pageWidth - margin, finalFooterY + 18, { align: "right" });
+    doc.text("bien-hecho.com", margin, finalFooterY + 6.5);
+
+    if (totalPages > 1) {
+      doc.text(`Pág. ${page} de ${totalPages}`, pageWidth - margin, finalFooterY + 6.5, {
+        align: "right",
+      });
+    }
   };
 
-  // Full header on page 1, compact continuation header on page 2+; TOTAL only on last page
+  // Full header on page 1 only; thin footer band on every page
   for (let page = 1; page <= totalPages; page++) {
     doc.setPage(page);
     if (page === 1) {
       drawHeader();
-    } else {
-      drawContinuationHeader(page, totalPages);
     }
     drawFooterBand(page);
-    if (page === totalPages) {
-      drawTotalFooter();
-    }
   }
   
   // Asignar el nombre del archivo para que al descargar desde el visor tenga el nombre correcto
