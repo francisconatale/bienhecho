@@ -39,7 +39,7 @@ export function DataTable<T>({
   return (
     <div className="surface-section dark:bg-surface/50 backdrop-blur-sm overflow-hidden">
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-4 px-4 py-4 border-b border-outline-variant/10 bg-surface-container-low/50 dark:bg-surface-container-low/30">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 border-b border-outline-variant/10 bg-surface-container-low/50 dark:bg-surface-container-low/30">
           {title && (
             <h2 className="text-body-sm font-bold text-on-surface-variant">
               {title}

@@ -39,25 +39,25 @@ export function ConfirmModal({
           <Button
             type="button"
             variant="secondary"
-            size="lg"
+            size="md"
             onClick={onClose}
             disabled={isLoading}
-            className="flex-1"
+            className="shrink-0 whitespace-nowrap"
           >
             {cancelText}
           </Button>
           <Button
             type="button"
             variant={variant === "danger" ? "danger" : "primary"}
-            size="lg"
+            size="md"
             isLoading={isLoading}
             onClick={() => {
               if (!isLoading) onConfirm();
             }}
             className={
               variant === "warning"
-                ? "flex-1 bg-warning text-on-primary hover:bg-warning/90"
-                : "flex-1"
+                ? "flex-1 whitespace-nowrap bg-warning text-on-primary md:hover:bg-warning/90"
+                : "flex-1 whitespace-nowrap"
             }
           >
             {confirmText}

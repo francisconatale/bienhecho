@@ -144,6 +144,19 @@ export const tasksService = {
     return applyDefaults(data);
   },
 
+  markAllCompletedByJobId: async (jobId: string): Promise<Task[]> => {
+    const { supabase, user } = await requireAuth();
+    const { data, error } = await supabase
+      .from("tareas")
+      .update({ completada: true })
+      .eq("trabajo_id", jobId)
+      .eq("user_id", user.id)
+      .eq("completada", false)
+      .select();
+    if (error) throw new Error(error.message);
+    return ((data as any[]) || []).map(applyDefaults);
+  },
+
   delete: async (id: string): Promise<void> => {
     const { supabase, user } = await requireAuth();
     const { error } = await supabase.from("tareas").delete().eq("id", id).eq("user_id", user.id);

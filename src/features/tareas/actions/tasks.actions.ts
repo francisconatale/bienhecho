@@ -23,5 +23,8 @@ export const tasksService_create: typeof tasksService.create = async (...args) =
 export const tasksService_update: typeof tasksService.update = async (...args) =>
   tasksService.update(...args);
 
+export const tasksService_markAllCompletedByJobId: typeof tasksService.markAllCompletedByJobId = async (...args) =>
+  tasksService.markAllCompletedByJobId(...args);
+
 export const tasksService_delete: typeof tasksService.delete = async (...args) =>
   tasksService.delete(...args);
