@@ -232,6 +232,7 @@ export function TrabajoDetail({
   };
 
   const handleDownloadWithParams = useCallback(async (params: PDFParams) => {
+    setPdfError(null);
     setPdfDownloading(true);
     try {
       const { file, fileName } = await getPDFFile(id, params);
@@ -241,12 +242,17 @@ export function TrabajoDetail({
       a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
+      if (job?.estado === "borrador") {
+        await emitirPresupuestoMutation.mutateAsync(job.id);
+      }
+      setShowPreviewModal(false);
+      setPreviewData(null);
+    } catch (err) {
+      setPdfError(err instanceof Error ? err.message : "Error al generar el PDF");
     } finally {
       setPdfDownloading(false);
     }
-    setShowPreviewModal(false);
-    setPreviewData(null);
-  }, [id, getPDFFile]);
+  }, [id, job, getPDFFile, setPdfError, emitirPresupuestoMutation]);
 
   const handleVerPDF = useCallback(() => {
     setPdfError(null);
@@ -255,11 +261,7 @@ export function TrabajoDetail({
 
   useEffect(() => {
     const onVerPdf = () => {
-      if (job?.estado === "borrador") {
-        handleEmitPresupuesto();
-      } else {
-        handleVerPDF();
-      }
+      handleVerPDF();
     };
     const onPersonalizarPdf = () => handlePersonalizarPDF();
 
@@ -438,13 +440,7 @@ export function TrabajoDetail({
                     </MenuItem>
                   )}
                   <MenuItem
-                    onAction={() => {
-                      if (job.estado === "borrador") {
-                        handleEmitPresupuesto();
-                      } else {
-                        handleVerPDF();
-                      }
-                    }}
+                    onAction={handleVerPDF}
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
                   >
                     <FileDown className="w-4 h-4 text-on-surface-variant" />
@@ -649,7 +645,7 @@ export function TrabajoDetail({
                           <button
                             type="button"
                             disabled={pdfDownloading || generatingAction !== null}
-                            onClick={handleEmitPresupuesto}
+                            onClick={handleVerPDF}
                             className="w-full py-3.5 rounded-xl font-bold text-body-sm tap-press flex items-center justify-center gap-2 bg-primary text-on-primary hover:bg-primary-dark disabled:opacity-50 cursor-pointer"
                           >
                             {pdfDownloading || generatingAction === "emitir" ? (
