@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { ChevronLeft, FileDown, Hammer, Wallet, CheckCircle, X, Loader2, Palette } from "lucide-react";
 import Link from "next/link";
 import { notFound, useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { useNavigationHistory } from "@/hooks/use-navigation-history";
 import { NavBar } from "@/components/ui/nav-bar";
 import { MenuTrigger, Button as AriaButton, Popover, Menu, MenuItem, Separator } from "react-aria-components";
-import { MoreVertical, Pencil, Trash2, Share2 } from "lucide-react";
+import { MoreVertical, Pencil, Trash2, Share2, RotateCcw } from "lucide-react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 import { TrabajoDetailSkeleton } from "./trabajo-detail-skeleton";
 import { useTrabajoDetail } from "@/app/(dashboard)/trabajos/[id]/hooks/use-trabajo-detail";
@@ -89,7 +89,9 @@ export function TrabajoDetail({
     client, 
     jobTasks, 
     cobros, 
-    updateJobMutation, 
+    updateJobMutation,
+    emitirPresupuestoMutation,
+    revertirABorradorMutation,
     addCobroMutation, 
     pdfError, 
     setPdfError, 
@@ -107,8 +109,34 @@ export function TrabajoDetail({
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [previewData, setPreviewData] = useState<PDFData | null>(null);
   const [pdfDownloading, setPdfDownloading] = useState(false);
+  const [sentToast, setSentToast] = useState<{ wasDraft: boolean } | null>(null);
+  const pendingReturnToastRef = useRef<{ wasDraft: boolean } | null>(null);
   const [headerHasChanges, setHeaderHasChanges] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleReturnToApp = () => {
+      if (document.visibilityState === "visible" && pendingReturnToastRef.current) {
+        const toastState = pendingReturnToastRef.current;
+        pendingReturnToastRef.current = null;
+        setShowPreviewModal(false);
+        setPreviewData(null);
+        setSentToast(toastState);
+      }
+    };
+    document.addEventListener("visibilitychange", handleReturnToApp);
+    window.addEventListener("focus", handleReturnToApp);
+    return () => {
+      document.removeEventListener("visibilitychange", handleReturnToApp);
+      window.removeEventListener("focus", handleReturnToApp);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sentToast) return;
+    const timer = window.setTimeout(() => setSentToast(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [sentToast]);
 
   useEffect(() => { setIsHeaderEditing(false); }, []);
   useEffect(() => {
@@ -206,23 +234,24 @@ export function TrabajoDetail({
   const handleDownloadWithParams = useCallback(async (params: PDFParams) => {
     setPdfDownloading(true);
     try {
-      await downloadPDF(id, params);
+      const { file, fileName } = await getPDFFile(id, params);
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
     } finally {
       setPdfDownloading(false);
     }
     setShowPreviewModal(false);
     setPreviewData(null);
-  }, [id, downloadPDF]);
+  }, [id, getPDFFile]);
 
-  const handleVerPDF = useCallback(async () => {
+  const handleVerPDF = useCallback(() => {
     setPdfError(null);
-    setPdfDownloading(true);
-    try {
-      await downloadPDF(job.id);
-    } finally {
-      setPdfDownloading(false);
-    }
-  }, [job, downloadPDF]);
+    handlePersonalizarPDF();
+  }, [job, client, jobTasks, jobMateriales, profile]);
 
   useEffect(() => {
     const onVerPdf = () => {
@@ -242,7 +271,7 @@ export function TrabajoDetail({
     };
   }, [job?.estado, handleVerPDF]);
 
-  const handleCompartirWhatsApp = useCallback(async () => {
+  const handleCompartirWhatsApp = useCallback(async (params?: PDFParams) => {
     if (!job) return;
     const total = job.total_estimado || job.presupuesto || 0;
     const text = `Presupuesto: ${job.titulo}\nTotal estimado: $${total.toLocaleString("es-AR")}`;
@@ -250,47 +279,71 @@ export function TrabajoDetail({
     setPdfError(null);
     setPdfDownloading(true);
     try {
-      const { file, fileName } = await getPDFFile(job.id);
+      const { file, fileName } = await getPDFFile(job.id, params);
       if (
         typeof navigator !== "undefined" &&
         navigator.share &&
         navigator.canShare?.({ files: [file] })
       ) {
+        const wasDraft = job.estado === "borrador";
         try {
+          pendingReturnToastRef.current = { wasDraft };
           await navigator.share({ files: [file] });
-          if (job.estado === "borrador") {
-            await updateJobMutation.mutateAsync({
-              id: job.id,
-              data: { estado: "presupuestado" },
-            });
+          if (wasDraft) {
+            await emitirPresupuestoMutation.mutateAsync(job.id);
           }
+          pendingReturnToastRef.current = null;
+          setShowPreviewModal(false);
+          setPreviewData(null);
+          setSentToast({ wasDraft });
           return;
         } catch (err) {
+          pendingReturnToastRef.current = null;
           if (err instanceof Error && err.name === "AbortError") return;
         }
       }
 
       // Fallback for desktop browsers that don't support sharing files via Web Share API:
       // download the PDF so the user can attach it, and open WhatsApp.
+      const wasDraft = job.estado === "borrador";
       const url = URL.createObjectURL(file);
       const a = document.createElement("a");
       a.href = url;
       a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
+      pendingReturnToastRef.current = { wasDraft };
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      if (job.estado === "borrador") {
-        await updateJobMutation.mutateAsync({
-          id: job.id,
-          data: { estado: "presupuestado" },
-        });
+      if (wasDraft) {
+        await emitirPresupuestoMutation.mutateAsync(job.id);
       }
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : "No se pudo generar el PDF para compartir");
     } finally {
       setPdfDownloading(false);
     }
-  }, [job, getPDFFile, setPdfError, updateJobMutation]);
+  }, [job, getPDFFile, setPdfError, emitirPresupuestoMutation]);
+
+  const handleRevertToDraft = useCallback(() => {
+    if (!job) return;
+    if (cobros.length > 0) {
+      setPdfError("No se puede volver a borrador: el trabajo tiene cobros registrados");
+      return;
+    }
+    confirm({
+      title: "Volver a borrador",
+      description: `¿Querés volver "${job.titulo}" a borrador? Se eliminarán los cargos automáticos generados en cuenta corriente y vas a poder seguir editándolo.`,
+      confirmText: "Volver a borrador",
+      action: async () => {
+        try {
+          setPdfError(null);
+          await revertirABorradorMutation.mutateAsync(job.id);
+        } catch (err) {
+          setPdfError(err instanceof Error ? err.message : "No se pudo volver a borrador");
+        }
+      },
+    });
+  }, [confirm, job, cobros.length, revertirABorradorMutation, setPdfError]);
 
   const handleDeleteJob = useCallback(() => {
     if (!job) return;
@@ -397,20 +450,15 @@ export function TrabajoDetail({
                     <FileDown className="w-4 h-4 text-on-surface-variant" />
                     <span>{job.estado === "borrador" ? "Generar presupuesto" : "Ver PDF"}</span>
                   </MenuItem>
-                  <MenuItem
-                    onAction={handleCompartirWhatsApp}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
-                  >
-                    <Share2 className="w-4 h-4 text-on-surface-variant" />
-                    <span>Compartir por WhatsApp</span>
-                  </MenuItem>
-                  <MenuItem
-                    onAction={handlePersonalizarPDF}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
-                  >
-                    <Palette className="w-4 h-4 text-on-surface-variant" />
-                    <span>Personalizar PDF</span>
-                  </MenuItem>
+                  {job.estado === "presupuestado" && (
+                    <MenuItem
+                      onAction={handleRevertToDraft}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-on-surface hover:bg-surface-container-high focus:bg-surface-container-high outline-none cursor-pointer"
+                    >
+                      <RotateCcw className="w-4 h-4 text-on-surface-variant" />
+                      <span>Volver a borrador</span>
+                    </MenuItem>
+                  )}
                   <Separator className="h-px bg-outline/50 my-1" />
                   <MenuItem
                     onAction={handleDeleteJob}
@@ -614,7 +662,7 @@ export function TrabajoDetail({
                           <button
                             type="button"
                             disabled={pdfDownloading}
-                            onClick={handleCompartirWhatsApp}
+                            onClick={() => handleCompartirWhatsApp()}
                             className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
                           >
                             {pdfDownloading ? (
@@ -652,7 +700,7 @@ export function TrabajoDetail({
                           <button
                             type="button"
                             disabled={pdfDownloading}
-                            onClick={handleCompartirWhatsApp}
+                            onClick={() => handleCompartirWhatsApp()}
                             className="w-full py-3 rounded-xl font-semibold text-body-sm tap-press flex items-center justify-center gap-2 bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 cursor-pointer"
                           >
                             {pdfDownloading ? (
@@ -694,8 +742,48 @@ export function TrabajoDetail({
           data={previewData}
           onCancel={() => { setShowPreviewModal(false); setPreviewData(null); }}
           onDownload={handleDownloadWithParams}
+          onShare={handleCompartirWhatsApp}
           loading={pdfDownloading}
         />
+      )}
+      {sentToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-3 px-4 py-2.5 rounded-full bg-on-surface text-surface shadow-lg text-xs font-medium whitespace-nowrap"
+        >
+          <CheckCircle className="w-4 h-4 text-primary shrink-0" />
+          <span>
+            {sentToast.wasDraft
+              ? "Presupuesto marcado como enviado"
+              : "Presupuesto compartido"}
+          </span>
+          {sentToast.wasDraft && (
+            <button
+              type="button"
+              onClick={async () => {
+                setSentToast(null);
+                try {
+                  setPdfError(null);
+                  await revertirABorradorMutation.mutateAsync(job.id);
+                } catch (err) {
+                  setPdfError(err instanceof Error ? err.message : "No se pudo volver a borrador");
+                }
+              }}
+              className="font-bold text-primary-container hover:underline cursor-pointer"
+            >
+              Deshacer
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Cerrar notificación"
+            onClick={() => setSentToast(null)}
+            className="opacity-70 hover:opacity-100 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
       )}
       <ConfirmDialog />
     </div>

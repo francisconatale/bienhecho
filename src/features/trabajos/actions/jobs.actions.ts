@@ -25,3 +25,9 @@ export const jobsService_delete: typeof jobsService.delete = async (...args) =>
 
 export const jobsService_marcarComoPagado: typeof jobsService.marcarComoPagado = async (...args) =>
   jobsService.marcarComoPagado(...args);
+
+export const jobsService_emitirPresupuesto: typeof jobsService.emitirPresupuesto = async (...args) =>
+  jobsService.emitirPresupuesto(...args);
+
+export const jobsService_revertirABorrador: typeof jobsService.revertirABorrador = async (...args) =>
+  jobsService.revertirABorrador(...args);

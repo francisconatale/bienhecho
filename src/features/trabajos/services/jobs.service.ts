@@ -168,6 +168,20 @@ export const jobsService = {
     if (error) throw new Error(error.message);
   },
 
+  emitirPresupuesto: async (id: string): Promise<Job> => {
+    const { supabase } = await requireAuth();
+    const { data, error } = await supabase.rpc("emitir_presupuesto", { p_trabajo_id: id });
+    if (error) throw new Error(error.message);
+    return data as Job;
+  },
+
+  revertirABorrador: async (id: string): Promise<Job> => {
+    const { supabase } = await requireAuth();
+    const { data, error } = await supabase.rpc("revertir_trabajo_a_borrador", { p_trabajo_id: id });
+    if (error) throw new Error(error.message);
+    return data as Job;
+  },
+
   marcarComoPagado: async ({ trabajoId, montoRestante }: MarcarTrabajoPagadoDTO): Promise<Job> => {
     if (montoRestante > 0) {
       await cobrosService.create({

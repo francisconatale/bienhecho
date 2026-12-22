@@ -1,6 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { jobsService_update } from "@/features/trabajos/actions/jobs.actions";
+import {
+  jobsService_update,
+  jobsService_emitirPresupuesto,
+  jobsService_revertirABorrador,
+} from "@/features/trabajos/actions/jobs.actions";
 import { cobrosService_create } from "@/features/finanzas/actions/cobros.actions";
 import { fetchAndSeedJobDetailBundle } from "@/features/trabajos/queries/job-detail-bundle.query";
 import { useBudgetPDF } from '@/features/trabajos/hooks/use-budget-pdf';
@@ -44,6 +48,26 @@ export function useTrabajoDetail(id: string) {
     }
   });
 
+  const emitirPresupuestoMutation = useMutation({
+    mutationFn: (trabajoId: string) => jobsService_emitirPresupuesto(trabajoId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+    },
+  });
+
+  const revertirABorradorMutation = useMutation({
+    mutationFn: (trabajoId: string) => jobsService_revertirABorrador(trabajoId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+    },
+  });
+
   const addCobroMutation = useMutation({
     mutationFn: cobrosService_create,
     onSuccess: () => {
@@ -67,11 +91,8 @@ export function useTrabajoDetail(id: string) {
     }
     try {
       await downloadPDF(job.id);
-      if (emitir && job.estado !== 'presupuestado') {
-        await updateJobMutation.mutateAsync({
-          id: job.id,
-          data: { estado: 'presupuestado' },
-        });
+      if (emitir && job.estado === 'borrador') {
+        await emitirPresupuestoMutation.mutateAsync(job.id);
       }
       setShowPdfDialog(false);
     } catch (error) {
@@ -81,7 +102,7 @@ export function useTrabajoDetail(id: string) {
     } finally {
       setGeneratingAction(null);
     }
-  }, [job, downloadPDF, updateJobMutation]);
+  }, [job, downloadPDF, emitirPresupuestoMutation]);
 
   return {
     job,
@@ -92,6 +113,8 @@ export function useTrabajoDetail(id: string) {
     jobTasks,
     cobros,
     updateJobMutation,
+    emitirPresupuestoMutation,
+    revertirABorradorMutation,
     addCobroMutation,
     pdfError,
     setPdfError,
