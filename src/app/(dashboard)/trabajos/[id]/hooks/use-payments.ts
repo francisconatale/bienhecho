@@ -29,7 +29,8 @@ export function usePayments(trabajoId: string) {
 
   const presupuestoTotal = job?.total_estimado ?? 0;
   const totalCobrado = job?.total_cobrado ?? 0;
-  const saldoPendiente = job?.saldo_pendiente ?? 0;
+  const isDraft = job?.estado === "borrador";
+  const saldoPendiente = isDraft ? 0 : (job?.saldo_pendiente ?? 0);
 
   const addMutation = useMutation({
     mutationFn: cobrosService_create,

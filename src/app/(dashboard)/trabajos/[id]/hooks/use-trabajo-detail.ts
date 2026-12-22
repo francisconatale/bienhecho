@@ -48,24 +48,24 @@ export function useTrabajoDetail(id: string) {
     }
   });
 
+  const invalidateAfterStateChange = () => {
+    queryClient.invalidateQueries({ queryKey: ['job-detail-bundle', id] });
+    queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    queryClient.invalidateQueries({ queryKey: ['cobros', id] });
+    queryClient.invalidateQueries({ queryKey: ['clients'] });
+    queryClient.invalidateQueries({ queryKey: ['client-data'] });
+    queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+  };
+
   const emitirPresupuestoMutation = useMutation({
     mutationFn: (trabajoId: string) => jobsService_emitirPresupuesto(trabajoId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['clients'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
-    },
+    onSuccess: invalidateAfterStateChange,
   });
 
   const revertirABorradorMutation = useMutation({
     mutationFn: (trabajoId: string) => jobsService_revertirABorrador(trabajoId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['clients'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
-    },
+    onSuccess: invalidateAfterStateChange,
   });
 
   const addCobroMutation = useMutation({
